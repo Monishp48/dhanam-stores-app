@@ -1,0 +1,6 @@
+{
+  "name": "Dhanam Stores",
+  "description": "Complete smart retail management system, POS billing, inventory, Dhanam Waters, print services, customer ordering, and ledger platform for Dhanam Stores, A.Kurumbapalayam.",
+  "requestFramePermissions": ["geolocation", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
