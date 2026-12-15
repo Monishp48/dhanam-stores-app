@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Printer, X, FileText, Send, MessageCircle } from 'lucide-react';
 import type { OrderRecord, StoreSettings } from '../types';
-import { apiFetch, buildWhatsAppUrl, formatDateTimeIST, formatINR, formatNumberIN } from '../lib/api';
+import { apiFetch, buildWhatsAppUrl, formatDateTimeIST, formatINR, formatNumberIN, resolveApiUrl } from '../lib/api';
 import { PrintDispatchModal, type PrintDispatchRequest } from './PrintDispatchModal';
 
 interface InvoiceModalProps {
@@ -201,7 +201,7 @@ export function InvoiceModal({ order, settings, canPrint = true, onClose }: Invo
           <div className="flex items-start gap-3">
             {settings?.store_logo_url && (
               <img
-                src={settings.store_logo_url}
+                src={resolveApiUrl(settings.store_logo_url)}
                 alt={storeName}
                 className="w-12 h-12 rounded-lg object-cover border border-slate-200 shrink-0"
               />

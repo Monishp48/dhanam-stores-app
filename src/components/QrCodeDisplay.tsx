@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
+import { resolveApiUrl } from '../lib/api';
 
 interface QrCodeDisplayProps {
   value?: string;
@@ -47,7 +48,7 @@ export function QrCodeDisplay({ value = '', src, size = 180, label, merchantName
     return (
       <div className="inline-flex flex-col items-center">
         <img
-          src={src}
+          src={resolveApiUrl(src)}
           alt={merchantName ? `${merchantName} Paytm UPI QR` : label || 'Official Store UPI Payment QR Code'}
           style={{ width: size, maxWidth: '100%' }}
           onError={() => setImgFailed(true)}

@@ -1,17 +1,80 @@
 import Database from 'better-sqlite3';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import type { StoreSettings } from '../src/types.ts';
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
-export const UPLOADS_DIR = path.join(DATA_DIR, 'uploads');
-export const DB_PATH = path.join(DATA_DIR, 'dhanam_stores.db');
+function isDirectoryWritable(dirPath: string): boolean {
+  try {
+    fs.mkdirSync(dirPath, { recursive: true });
+    fs.accessSync(dirPath, fs.constants.W_OK);
+    const probe = path.join(dirPath, `.write_probe_${process.pid}_${Date.now()}`);
+    fs.writeFileSync(probe, 'ok');
+    fs.unlinkSync(probe);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
-fs.mkdirSync(DATA_DIR, { recursive: true });
-fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+function resolveStoragePaths(): {
+  dataDir: string;
+  uploadsDir: string;
+  dbPath: string;
+  isEphemeral: boolean;
+} {
+  const configuredDbPath = String(process.env.DATABASE_PATH || '').trim();
+  const configuredDataDir = String(process.env.DATA_DIR || '').trim();
+  const projectDataDir = path.resolve(process.cwd(), 'data');
+  const preferredDataDir =
+    configuredDataDir ||
+    (configuredDbPath ? path.dirname(path.resolve(configuredDbPath)) : projectDataDir);
+
+  const runningOnVercel = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
+
+  if (!runningOnVercel && isDirectoryWritable(preferredDataDir)) {
+    const dbPath = configuredDbPath ? path.resolve(configuredDbPath) : path.join(preferredDataDir, 'dhanam_stores.db');
+    const uploadsDir = path.join(preferredDataDir, 'uploads');
+    fs.mkdirSync(uploadsDir, { recursive: true });
+    return { dataDir: preferredDataDir, uploadsDir, dbPath, isEphemeral: false };
+  }
+
+  // Fallback for read-only serverless runtimes (e.g. Vercel /var/task) unless explicit writable DATA_DIR was mounted
+  if (configuredDataDir && isDirectoryWritable(configuredDataDir)) {
+    const dbPath = configuredDbPath ? path.resolve(configuredDbPath) : path.join(configuredDataDir, 'dhanam_stores.db');
+    const uploadsDir = path.join(configuredDataDir, 'uploads');
+    fs.mkdirSync(uploadsDir, { recursive: true });
+    return { dataDir: configuredDataDir, uploadsDir, dbPath, isEphemeral: false };
+  }
+
+  const tmpDataDir = path.join(os.tmpdir(), 'dhanam-stores-data');
+  const tmpUploadsDir = path.join(tmpDataDir, 'uploads');
+  const tmpDbPath = path.join(tmpDataDir, 'dhanam_stores.db');
+  fs.mkdirSync(tmpUploadsDir, { recursive: true });
+
+  // Preserve bundled read-only SQLite seed database once on cold start if available
+  const readOnlySeedDb = path.join(projectDataDir, 'dhanam_stores.db');
+  if (!fs.existsSync(tmpDbPath) && fs.existsSync(readOnlySeedDb)) {
+    try {
+      fs.copyFileSync(readOnlySeedDb, tmpDbPath);
+    } catch {
+      // Non-fatal: SQLite will initialize tables below
+    }
+  }
+
+  return { dataDir: tmpDataDir, uploadsDir: tmpUploadsDir, dbPath: tmpDbPath, isEphemeral: true };
+}
+
+const storagePaths = resolveStoragePaths();
+const DATA_DIR = storagePaths.dataDir;
+export const UPLOADS_DIR = storagePaths.uploadsDir;
+export const DB_PATH = storagePaths.dbPath;
+export const IS_EPHEMERAL_STORAGE = storagePaths.isEphemeral;
 
 export const db = new Database(DB_PATH);
-db.pragma('journal_mode = WAL');
+if (!IS_EPHEMERAL_STORAGE) {
+  db.pragma('journal_mode = WAL');
+}
 db.pragma('foreign_keys = ON');
 db.pragma('busy_timeout = 5000');
 

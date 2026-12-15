@@ -26,11 +26,12 @@ import {
 } from '../types';
 import {
   apiFetch,
+  apiFetchRaw,
   buildMapsDirectionUrl,
   formatDateTimeIST,
   formatINR,
   formatNumberIN,
-  getAuthToken,
+  resolveApiUrl,
   todayIST,
 } from '../lib/api';
 import { EmptyState, Modal, StatusText, useToast } from '../components/UiPrimitives';
@@ -150,10 +151,8 @@ export function DeliveryPortal({ user, onLogout }: DeliveryPortalProps) {
     try {
       const fd = new FormData();
       fd.append('image', file);
-      const token = getAuthToken();
-      const res = await fetch('/api/uploads/delivery-proof', {
+      const res = await apiFetchRaw('/api/uploads/delivery-proof', {
         method: 'POST',
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
         body: fd,
       });
       const data = await res.json();
@@ -541,7 +540,7 @@ export function DeliveryPortal({ user, onLogout }: DeliveryPortalProps) {
                             </label>
                             {proofUrl && (
                               <img
-                                src={proofUrl}
+                                src={resolveApiUrl(proofUrl)}
                                 alt="Delivery proof"
                                 className="w-9 h-9 rounded-lg object-cover border border-slate-200 shrink-0"
                               />
@@ -971,7 +970,7 @@ export function DeliveryPortal({ user, onLogout }: DeliveryPortalProps) {
         {previewProofOrder?.proof_image_url && (
           <div className="space-y-3 text-xs">
             <img
-              src={previewProofOrder.proof_image_url}
+              src={resolveApiUrl(previewProofOrder.proof_image_url)}
               alt={`Proof for ${previewProofOrder.invoice_number}`}
               className="w-full max-h-[65vh] object-contain rounded-lg border border-slate-200 bg-slate-50"
             />

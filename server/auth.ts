@@ -10,11 +10,12 @@ import {
 } from '../src/types.ts';
 
 const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
-const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
+export const SESSION_COOKIE_NAME = 'dhanam_session';
 
 export interface AuthenticatedRequest extends Request {
   user?: AuthUser;
   sessionTokenHash?: string;
+  authenticatedViaCookie?: boolean;
 }
 
 export function hashPassword(password: string): string {
@@ -38,8 +39,8 @@ function hashToken(rawToken: string): string {
   return crypto.createHmac('sha256', SESSION_SECRET).update(rawToken).digest('hex');
 }
 
-const SESSION_TTL_REMEMBER_MS = 1000 * 60 * 60 * 24 * 14; // 14 days when Remember Me enabled
-const SESSION_TTL_STANDARD_MS = 1000 * 60 * 60 * 12; // 12 hours standard session
+export const SESSION_TTL_REMEMBER_MS = 1000 * 60 * 60 * 24 * 14; // 14 days when Remember Me enabled
+export const SESSION_TTL_STANDARD_MS = 1000 * 60 * 60 * 12; // 12 hours standard session
 
 export function createSession(userId: number, userAgent = '', rememberMe = true): { token: string; expiresAt: string } {
   const rawToken = crypto.randomBytes(32).toString('base64url');
@@ -50,6 +51,51 @@ export function createSession(userId: number, userAgent = '', rememberMe = true)
     'INSERT INTO sessions (token_hash, user_id, expires_at, user_agent, created_at) VALUES (?, ?, ?, ?, ?)'
   ).run(tokenHash, userId, expiresAt, userAgent.slice(0, 200), nowIso());
   return { token: rawToken, expiresAt };
+}
+
+function isRequestHttps(req: Request): boolean {
+  if (req.secure) return true;
+  const xfProto = req.headers['x-forwarded-proto'];
+  if (typeof xfProto === 'string' && xfProto.split(',')[0]?.trim().toLowerCase() === 'https') {
+    return true;
+  }
+  const origin = req.headers.origin;
+  if (typeof origin === 'string' && origin.startsWith('https://')) {
+    return true;
+  }
+  return false;
+}
+
+export function setSessionCookie(req: Request, res: Response, rawToken: string, rememberMe = true): void {
+  const isHttps = isRequestHttps(req);
+  const maxAge = rememberMe ? SESSION_TTL_REMEMBER_MS : SESSION_TTL_STANDARD_MS;
+  const parts = [
+    `${SESSION_COOKIE_NAME}=${encodeURIComponent(rawToken)}`,
+    'Path=/',
+    'HttpOnly',
+    `Max-Age=${Math.floor(maxAge / 1000)}`,
+    isHttps ? 'SameSite=None' : 'SameSite=Lax',
+  ];
+  if (isHttps) {
+    parts.push('Secure', 'Partitioned');
+  }
+  res.append('Set-Cookie', parts.join('; '));
+}
+
+export function clearSessionCookie(req: Request, res: Response): void {
+  const isHttps = isRequestHttps(req);
+  const parts = [
+    `${SESSION_COOKIE_NAME}=`,
+    'Path=/',
+    'HttpOnly',
+    'Max-Age=0',
+    'Expires=Thu, 01 Jan 1970 00:00:00 GMT',
+    isHttps ? 'SameSite=None' : 'SameSite=Lax',
+  ];
+  if (isHttps) {
+    parts.push('Secure', 'Partitioned');
+  }
+  res.append('Set-Cookie', parts.join('; '));
 }
 
 export function revokeSession(tokenHash: string): void {
@@ -165,6 +211,26 @@ export function serializeUser(row: any): AuthUser {
   };
 }
 
+export function extractCookieValue(req: Request, cookieName: string): string | null {
+  const raw = req.headers.cookie;
+  if (!raw || typeof raw !== 'string') return null;
+  for (const part of raw.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    const key = part.slice(0, idx).trim();
+    if (key === cookieName) {
+      try {
+        const val = decodeURIComponent(part.slice(idx + 1).trim());
+        return val.length > 0 ? val : null;
+      } catch {
+        const val = part.slice(idx + 1).trim();
+        return val.length > 0 ? val : null;
+      }
+    }
+  }
+  return null;
+}
+
 export function extractBearerToken(req: Request): string | null {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
@@ -173,7 +239,9 @@ export function extractBearerToken(req: Request): string | null {
 }
 
 export function requireAuth(req: AuthenticatedRequest, res: Response, next: NextFunction): void {
-  const rawToken = extractBearerToken(req);
+  const bearerToken = extractBearerToken(req);
+  const cookieToken = !bearerToken ? extractCookieValue(req, SESSION_COOKIE_NAME) : null;
+  const rawToken = bearerToken || cookieToken;
   if (!rawToken) {
     res.status(401).json({ error: 'Authentication required. Please sign in.' });
     return;
@@ -210,7 +278,100 @@ export function requireAuth(req: AuthenticatedRequest, res: Response, next: Next
 
   req.user = serializeUser(userRow);
   req.sessionTokenHash = tokenHash;
+  req.authenticatedViaCookie = Boolean(!bearerToken && cookieToken);
   next();
+}
+
+function normalizeOrigin(urlStr: string): string | null {
+  try {
+    const parsed = new URL(urlStr.trim());
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+    return parsed.origin.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+export function isOriginAllowed(req: Request, originHeader: string | undefined): boolean {
+  if (!originHeader) return false;
+  const origin = normalizeOrigin(originHeader);
+  if (!origin) return false;
+
+  const allowed = new Set<string>();
+  const addUrl = (raw?: string) => {
+    if (!raw) return;
+    const norm = normalizeOrigin(raw);
+    if (norm) allowed.add(norm);
+  };
+  const addHost = (rawHost?: string) => {
+    if (!rawHost) return;
+    const host = rawHost.split(',')[0]?.trim();
+    if (!host) return;
+    allowed.add(`https://${host.toLowerCase()}`);
+    allowed.add(`http://${host.toLowerCase()}`);
+  };
+
+  addHost(typeof req.headers['x-forwarded-host'] === 'string' ? req.headers['x-forwarded-host'] : undefined);
+  addHost(typeof req.headers.host === 'string' ? req.headers.host : undefined);
+
+  if (process.env.APP_URL && !process.env.APP_URL.includes('MY_APP_URL')) {
+    addUrl(process.env.APP_URL);
+  }
+  if (process.env.VERCEL_URL) addHost(process.env.VERCEL_URL);
+  if (process.env.VERCEL_BRANCH_URL) addHost(process.env.VERCEL_BRANCH_URL);
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) addHost(process.env.VERCEL_PROJECT_PRODUCTION_URL);
+
+  const extraOrigins = String(process.env.CORS_ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  for (const item of extraOrigins) {
+    addUrl(item);
+  }
+
+  if (process.env.NODE_ENV !== 'production') {
+    allowed.add('http://localhost:3000');
+    allowed.add('http://127.0.0.1:3000');
+    allowed.add('http://localhost:5173');
+  }
+
+  return allowed.has(origin);
+}
+
+export function cookieCsrfMiddleware(req: Request, res: Response, next: NextFunction): void {
+  const method = req.method.toUpperCase();
+  if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+    next();
+    return;
+  }
+  if (
+    req.path.startsWith('/api/payments/razorpay/webhook') ||
+    req.path.startsWith('/api/payments/paytm/webhook') ||
+    req.path.startsWith('/api/print-agent/')
+  ) {
+    next();
+    return;
+  }
+  const hasBearer = Boolean(extractBearerToken(req));
+  const hasCookie = Boolean(extractCookieValue(req, SESSION_COOKIE_NAME));
+  if (hasBearer || !hasCookie) {
+    next();
+    return;
+  }
+
+  const xrw = String(req.headers['x-requested-with'] || '');
+  if (xrw === 'DhanamStores' || xrw === 'XMLHttpRequest') {
+    next();
+    return;
+  }
+
+  const origin = typeof req.headers.origin === 'string' ? req.headers.origin : undefined;
+  if (origin && isOriginAllowed(req, origin)) {
+    next();
+    return;
+  }
+
+  res.status(403).json({ error: 'Cross-site request verification failed. Please reload the page.' });
 }
 
 export function requireRole(...roles: UserRole[]) {

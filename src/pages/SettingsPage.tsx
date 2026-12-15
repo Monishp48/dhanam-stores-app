@@ -36,10 +36,11 @@ import type {
 import {
   ApiError,
   apiFetch,
+  apiFetchRaw,
   buildWhatsAppUrl,
   downloadAuthenticatedFile,
   formatDateTimeIST,
-  getAuthToken,
+  resolveApiUrl,
   todayIST,
 } from '../lib/api';
 import { STORE_ASSETS } from '../lib/assets';
@@ -204,10 +205,8 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
     try {
       const fd = new FormData();
       fd.append('image', file);
-      const token = getAuthToken();
-      const res = await fetch('/api/uploads/store-asset', {
+      const res = await apiFetchRaw('/api/uploads/store-asset', {
         method: 'POST',
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
         body: fd,
       });
       const data = await res.json();
@@ -385,7 +384,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
             <div className="flex items-center gap-3">
               {form.store_logo_url ? (
-                <img src={form.store_logo_url} alt="Store Logo" className="w-14 h-14 rounded-xl object-cover border border-slate-200" />
+                <img src={resolveApiUrl(form.store_logo_url)} alt="Store Logo" className="w-14 h-14 rounded-xl object-cover border border-slate-200" />
               ) : (
                 <div className="w-14 h-14 rounded-xl bg-violet-50 border border-violet-200 flex items-center justify-center text-[#5B21B6] font-bold">
                   LOGO
@@ -2234,7 +2233,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
             </div>
             {form.appearance.store_banner_url && (
               <img
-                src={form.appearance.store_banner_url}
+                src={resolveApiUrl(form.appearance.store_banner_url)}
                 alt="Store Banner Preview"
                 className="h-32 w-full object-cover rounded-lg border border-slate-200"
               />

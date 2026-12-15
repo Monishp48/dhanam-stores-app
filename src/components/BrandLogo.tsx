@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { resolveApiUrl } from '../lib/api';
 import { STORE_ASSETS } from '../lib/assets';
 
 interface BrandLogoProps {
@@ -17,7 +18,7 @@ export function BrandLogo({
   darkText = true,
 }: BrandLogoProps) {
   const [imgFailed, setImgFailed] = useState(false);
-  const resolvedSrc = logoUrl && !imgFailed ? logoUrl : STORE_ASSETS.logoMark;
+  const resolvedSrc = logoUrl && !imgFailed ? resolveApiUrl(logoUrl) : STORE_ASSETS.logoMark;
 
   const boxClass =
     size === 'lg'

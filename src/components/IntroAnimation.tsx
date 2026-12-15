@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowRight, Sparkles } from 'lucide-react';
+import { resolveApiUrl } from '../lib/api';
 import { STORE_ASSETS } from '../lib/assets';
 
 interface IntroAnimationProps {
@@ -211,7 +212,7 @@ export function IntroAnimation({
                 className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/20"
               />
               <img
-                src={displayLogo}
+                src={resolveApiUrl(displayLogo)}
                 alt={title}
                 referrerPolicy="no-referrer"
                 className="h-full w-full object-cover"

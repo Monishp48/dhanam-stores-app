@@ -15,7 +15,7 @@ import {
   Upload,
   AlertTriangle,
 } from 'lucide-react';
-import { formatDateTimeIST, getAuthToken, todayIST } from '../lib/api';
+import { apiFetchRaw, formatDateTimeIST, todayIST } from '../lib/api';
 import {
   deleteDriveFile,
   downloadDriveFile,
@@ -150,10 +150,7 @@ export function GoogleDriveBackupPanel() {
   };
 
   const fetchStoreBackupPayload = async (): Promise<string> => {
-    const storeJwt = getAuthToken();
-    const res = await fetch('/api/backup/export', {
-      headers: storeJwt ? { Authorization: `Bearer ${storeJwt}` } : {},
-    });
+    const res = await apiFetchRaw('/api/backup/export');
     if (!res.ok) {
       throw new Error('Could not export store backup from the Dhanam Stores server.');
     }

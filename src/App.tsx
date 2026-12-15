@@ -128,13 +128,35 @@ function AppContent() {
   const [routePath, setRoutePath] = useState<string>(() =>
     typeof window !== 'undefined' ? window.location.pathname : '/'
   );
-  const [activeNav, setActiveNav] = useState<NavKey>('dashboard');
+  const [activeNav, setActiveNavState] = useState<NavKey>(() => {
+    try {
+      if (typeof window !== 'undefined') {
+        const saved = sessionStorage.getItem('dhanam_active_nav');
+        if (saved) return saved as NavKey;
+      }
+    } catch {
+      // Ignore storage access restrictions
+    }
+    return 'dashboard';
+  });
   const [introDone, setIntroDone] = useState(false);
   const [publicSettingsLoaded, setPublicSettingsLoaded] = useState(false);
+  const [sessionChecked, setSessionChecked] = useState(false);
   const [authStatusLoaded, setAuthStatusLoaded] = useState(false);
   const [pendingCalculatorItem, setPendingCalculatorItem] = useState<PosTransferItem | null>(null);
   const [verifyOrderId, setVerifyOrderId] = useState<number | null>(null);
   const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
+
+  const setActiveNav = useCallback((nav: NavKey) => {
+    setActiveNavState(nav);
+    try {
+      if (typeof window !== 'undefined') {
+        sessionStorage.setItem('dhanam_active_nav', nav);
+      }
+    } catch {
+      // Ignore storage access restrictions
+    }
+  }, []);
 
   const navigateToPath = useCallback((path: string, replace = false) => {
     if (typeof window !== 'undefined') {
@@ -188,7 +210,14 @@ function AppContent() {
       setUser(null);
       setSettings(null);
       setPendingCalculatorItem(null);
-      setActiveNav('dashboard');
+      setActiveNavState('dashboard');
+      try {
+        if (typeof window !== 'undefined') {
+          sessionStorage.removeItem('dhanam_active_nav');
+        }
+      } catch {
+        // Ignore storage errors
+      }
       navigateToPath(`/${roleToReturn}/login`, true);
       loadPublicSettings();
     },
@@ -214,16 +243,53 @@ function AppContent() {
     }
   }, []);
 
+  // Restore authenticated session seamlessly on page refresh via HttpOnly session cookie
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const res = await apiFetch<{ user: AuthUser }>('/api/auth/me');
+        if (!active || !res?.user) return;
+        setUser(res.user);
+        const currentParsed = parseAppRoute(window.location.pathname);
+        if (currentParsed.isRootOrLogin) {
+          navigateToPath(`/${res.user.role}/dashboard`, true);
+        }
+        if (res.user.role === 'admin' || res.user.role === 'staff') {
+          let restoredNav: NavKey | null = null;
+          try {
+            const saved = sessionStorage.getItem('dhanam_active_nav') as NavKey | null;
+            if (saved && SIDEBAR_ITEMS.some((i) => i.key === saved && i.visible(res.user))) {
+              restoredNav = saved;
+            }
+          } catch {
+            // Ignore storage errors
+          }
+          setActiveNav(restoredNav || getDefaultNav(res.user));
+        }
+        loadSettings(res.user.role);
+      } catch {
+        // Not signed in yet — AuthPortal will handle login
+      } finally {
+        if (active) setSessionChecked(true);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [loadSettings, navigateToPath, setActiveNav]);
+
   const handleAuthenticated = useCallback(
     (authUser: AuthUser) => {
       setUser(authUser);
+      setSessionChecked(true);
       if (authUser.role === 'admin' || authUser.role === 'staff') {
         setActiveNav(getDefaultNav(authUser));
       }
       navigateToPath(`/${authUser.role}/dashboard`, true);
       loadSettings(authUser.role);
     },
-    [loadSettings, navigateToPath]
+    [loadSettings, navigateToPath, setActiveNav]
   );
 
   const handleLogout = useCallback(async () => {
@@ -280,7 +346,16 @@ function AppContent() {
 
   let content: ReactNode;
 
-  if (!user) {
+  if (!sessionChecked) {
+    content = (
+      <div className="min-h-screen bg-[#FAF7F2] flex items-center justify-center p-6">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <div className="w-8 h-8 rounded-full border-2 border-[#5B21B6] border-t-transparent animate-spin" />
+          <p className="text-xs font-medium text-slate-600">Loading Dhanam Stores...</p>
+        </div>
+      </div>
+    );
+  } else if (!user) {
     content = (
       <AuthPortal
         portal={parsedRoute.portal}
@@ -522,7 +597,7 @@ function AppContent() {
           logoUrl={settings?.store_logo_url || publicSettings?.store_logo_url || ''}
           enabled={introEnabled}
           reducedMotionSetting={introReducedMotion}
-          resourcesReady={publicSettingsLoaded && (Boolean(user) || authStatusLoaded)}
+          resourcesReady={publicSettingsLoaded && sessionChecked && (Boolean(user) || authStatusLoaded)}
           onComplete={handleIntroComplete}
         />
       )}

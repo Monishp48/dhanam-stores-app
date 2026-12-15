@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { CheckCircle2, AlertCircle, Info, X, Package } from 'lucide-react';
+import { resolveApiUrl } from '../lib/api';
 
 interface ToastItem {
   id: number;
@@ -185,7 +186,9 @@ export function SafeImage({
 }) {
   const [failed, setFailed] = useState(false);
 
-  if (!src || failed) {
+  const resolvedSrc = resolveApiUrl(src);
+
+  if (!resolvedSrc || failed) {
     return (
       <div
         className={`flex flex-col items-center justify-center bg-slate-100 text-slate-400 select-none ${className}`}
@@ -203,7 +206,7 @@ export function SafeImage({
 
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}

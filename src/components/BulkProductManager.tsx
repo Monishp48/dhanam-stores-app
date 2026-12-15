@@ -24,7 +24,7 @@ import type {
   Product,
   StoreSettings,
 } from '../types';
-import { apiFetch, getAuthToken } from '../lib/api';
+import { apiFetch, apiFetchRaw } from '../lib/api';
 import {
   TEMPLATE_METAS,
   detectExcelTemplateType,
@@ -408,7 +408,6 @@ export function BulkProductManager({
     const accumulated: BulkPhotoMatch[] = [];
 
     try {
-      const token = getAuthToken();
       for (let b = 0; b < totalBatches; b += 1) {
         const chunk = fileList.slice(b * BATCH_SIZE, (b + 1) * BATCH_SIZE);
         setUploadProgress({
@@ -421,9 +420,8 @@ export function BulkProductManager({
         const fd = new FormData();
         chunk.forEach((f) => fd.append('images', f));
 
-        const res = await fetch('/api/products/bulk-photos', {
+        const res = await apiFetchRaw('/api/products/bulk-photos', {
           method: 'POST',
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
           body: fd,
         });
         const data = await res.json();

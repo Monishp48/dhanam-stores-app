@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Printer, Truck, CheckCircle2, MessageSquarePlus, RefreshCw, Image as ImageIcon, ClipboardCheck } from 'lucide-react';
 import { ORDER_STATUSES, type OrderRecord, type ProductRequestRecord, type StoreSettings } from '../types';
-import { apiFetch, formatDateTimeIST, formatINR } from '../lib/api';
+import { apiFetch, formatDateTimeIST, formatINR, resolveApiUrl } from '../lib/api';
 import { ConfirmModal, EmptyState, Modal, StatusText, TableSkeleton, useToast } from '../components/UiPrimitives';
 import { InvoiceModal } from '../components/InvoiceModal';
 import { PrintDispatchModal, type PrintDispatchRequest } from '../components/PrintDispatchModal';
@@ -454,7 +454,7 @@ export function OrdersPage({
         {proofPreviewOrder && (
           <div className="space-y-3 text-xs">
             <img
-              src={proofPreviewOrder.proof_image_url}
+              src={resolveApiUrl(proofPreviewOrder.proof_image_url)}
               alt="Delivery proof"
               className="w-full max-h-96 object-contain rounded-lg border border-slate-200 bg-slate-50"
             />

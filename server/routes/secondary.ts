@@ -4,6 +4,7 @@ import { z } from 'zod';
 import {
   db,
   DB_PATH,
+  IS_EPHEMERAL_STORAGE,
   UPLOADS_DIR,
   createNotification,
   generatePrintCode,
@@ -2293,11 +2294,14 @@ export function registerSecondaryRoutes(app: Express, printUpload: multer.Multer
 
     res.json({
       database: {
-        engine: 'SQLite (better-sqlite3, WAL mode)',
+        engine: IS_EPHEMERAL_STORAGE ? 'SQLite (better-sqlite3, serverless /tmp mode)' : 'SQLite (better-sqlite3, WAL mode)',
         connected: fs.existsSync(DB_PATH),
-        path: 'data/dhanam_stores.db',
+        path: DB_PATH,
+        ephemeral_storage: IS_EPHEMERAL_STORAGE,
         firebase_configured: Boolean(process.env.FIREBASE_PROJECT_ID),
-        note: 'All store records persist in the real local server SQLite database with ACID transactions. Export regular JSON backups or sync to Google Drive from Settings.',
+        note: IS_EPHEMERAL_STORAGE
+          ? 'Serverless temporary /tmp SQLite storage is active (data resets on cold start). Connect VITE_API_BASE_URL to a persistent Node server with your data/dhanam_stores.db for durable multi-session storage.'
+          : 'All store records persist in the real local server SQLite database with ACID transactions. Export regular JSON backups or sync to Google Drive from Settings.',
       },
       razorpay: {
         configured: Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET),

@@ -67,6 +67,7 @@ import {
   formatDateTimeIST,
   formatINR,
   formatNumberIN,
+  resolveApiUrl,
 } from '../lib/api';
 import { STORE_ASSETS } from '../lib/assets';
 import { captureCurrentLocationWithAddress } from '../lib/geolocation';
@@ -1634,7 +1635,7 @@ export function CustomerPortal({ user, settings, onUserUpdated, onLogout }: Cust
             {/* Storefront Hero Banner + WhatsApp Support */}
             <section className="relative rounded-2xl overflow-hidden bg-[#0F172A] min-h-[250px] sm:min-h-[290px] flex items-end shadow-sm">
               <img
-                src={settings?.appearance?.store_banner_url || STORE_ASSETS.storeShowcase}
+                src={resolveApiUrl(settings?.appearance?.store_banner_url) || STORE_ASSETS.storeShowcase}
                 alt="Dhanam Stores shelves and essentials"
                 referrerPolicy="no-referrer"
                 className="absolute inset-0 w-full h-full object-cover"

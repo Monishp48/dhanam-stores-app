@@ -1,6 +1,20 @@
 import * as XLSX from 'xlsx';
 
-// Keep auth token strictly in JS memory (never persisted to localStorage/sessionStorage)
+export const API_BASE_URL = String(import.meta.env.VITE_API_BASE_URL || '')
+  .trim()
+  .replace(/\/+$/, '');
+
+export function resolveApiUrl(url: string | null | undefined): string {
+  const raw = String(url || '').trim();
+  if (!raw) return '';
+  if (/^(https?:|data:|blob:)/i.test(raw)) return raw;
+  if (raw === '/api' || raw.startsWith('/api/')) {
+    return API_BASE_URL ? `${API_BASE_URL}${raw}` : raw;
+  }
+  return raw;
+}
+
+// Keep in-memory Bearer token alongside HttpOnly session cookie (never stored in localStorage/sessionStorage)
 let authToken: string | null = null;
 let onUnauthorizedCallback: (() => void) | null = null;
 
@@ -43,11 +57,14 @@ export function normalizeFriendlyError(raw: unknown, status?: number): string {
   return msg.replace(/^HTTP\s*\d+\s*:\s*/i, '');
 }
 
-export async function apiFetch<T = any>(
+export async function apiFetchRaw(
   url: string,
   options: RequestInit & { json?: unknown } = {}
-): Promise<T> {
+): Promise<Response> {
   const headers = new Headers(options.headers || {});
+  if (!headers.has('X-Requested-With')) {
+    headers.set('X-Requested-With', 'DhanamStores');
+  }
   if (authToken && !headers.has('Authorization')) {
     headers.set('Authorization', `Bearer ${authToken}`);
   }
@@ -57,13 +74,21 @@ export async function apiFetch<T = any>(
     body = JSON.stringify(options.json);
   }
 
+  return fetch(resolveApiUrl(url), {
+    ...options,
+    credentials: options.credentials || 'include',
+    headers,
+    body,
+  });
+}
+
+export async function apiFetch<T = any>(
+  url: string,
+  options: RequestInit & { json?: unknown } = {}
+): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(url, {
-      ...options,
-      headers,
-      body,
-    });
+    res = await apiFetchRaw(url, options);
   } catch (err) {
     throw new ApiError(normalizeFriendlyError(err), 0);
   }
@@ -72,7 +97,14 @@ export async function apiFetch<T = any>(
   const data = contentType.includes('application/json') ? await res.json().catch(() => ({})) : await res.text();
 
   if (!res.ok) {
-    if (res.status === 401 && onUnauthorizedCallback && !url.includes('/api/auth/login') && !url.includes('/api/auth/reset-password')) {
+    const isAuthBootstrapOrLogin =
+      url.includes('/api/auth/login') ||
+      url.includes('/api/auth/me') ||
+      url.includes('/api/auth/status') ||
+      url.includes('/api/auth/register-customer') ||
+      url.includes('/api/auth/setup-admin') ||
+      url.includes('/api/auth/reset-password');
+    if (res.status === 401 && onUnauthorizedCallback && !isAuthBootstrapOrLogin) {
       onUnauthorizedCallback();
     }
     const rawMsg =
@@ -85,9 +117,7 @@ export async function apiFetch<T = any>(
 }
 
 export async function downloadAuthenticatedFile(url: string, filename: string): Promise<void> {
-  const headers = new Headers();
-  if (authToken) headers.set('Authorization', `Bearer ${authToken}`);
-  const res = await fetch(url, { headers });
+  const res = await apiFetchRaw(url);
   if (!res.ok) throw new Error('Download failed.');
   const blob = await res.blob();
   const objUrl = URL.createObjectURL(blob);
@@ -101,9 +131,7 @@ export async function downloadAuthenticatedFile(url: string, filename: string): 
 }
 
 export async function fetchAuthenticatedBlobUrl(url: string): Promise<{ url: string; mime: string }> {
-  const headers = new Headers();
-  if (authToken) headers.set('Authorization', `Bearer ${authToken}`);
-  const res = await fetch(url, { headers });
+  const res = await apiFetchRaw(url);
   if (!res.ok) throw new Error('Unable to load document.');
   const blob = await res.blob();
   return { url: URL.createObjectURL(blob), mime: blob.type || 'application/octet-stream' };

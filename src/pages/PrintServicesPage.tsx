@@ -16,7 +16,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import type { PrintAgentStatus, PrintJob, PrintRequest, StoreSettings } from '../types';
-import { apiFetch, fetchAuthenticatedBlobUrl, formatDateTimeIST, formatINR, getAuthToken } from '../lib/api';
+import { apiFetch, apiFetchRaw, fetchAuthenticatedBlobUrl, formatDateTimeIST, formatINR } from '../lib/api';
 import { STORE_ASSETS } from '../lib/assets';
 import { ConfirmModal, EmptyState, Modal, StatusText, useToast } from '../components/UiPrimitives';
 import { PrintDispatchModal, type PrintDispatchRequest } from '../components/PrintDispatchModal';
@@ -274,10 +274,7 @@ export function PrintServicesPage({
 
   const handleDownloadAgentScript = async () => {
     try {
-      const token = getAuthToken();
-      const resp = await fetch('/api/print-agent/script', {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
+      const resp = await apiFetchRaw('/api/print-agent/script');
       if (!resp.ok) throw new Error('Only Store Admin can download the Windows agent script.');
       const blob = await resp.blob();
       const url = URL.createObjectURL(blob);
