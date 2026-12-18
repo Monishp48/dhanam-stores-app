@@ -210,7 +210,7 @@ export function BarcodeSheetModal({
           const price = `${settings.currency_symbol || '₹'}${Number(lbl.product.selling_price || 0).toFixed(2)}`;
           return `<div style="width:${config.label_width_mm}mm;height:${config.label_height_mm}mm;border:1px dashed #cbd5e1;padding:1.5mm;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;box-sizing:border-box;overflow:hidden;page-break-inside:avoid;">
             <div style="width:100%;line-height:1.15;">
-              ${config.show_store_name ? `<div style="font-size:7px;font-weight:700;text-transform:uppercase;color:#4C1D95;">${settings.store_name.replace(/</g, '&lt;')}</div>` : ''}
+              ${config.show_store_name ? `<div style="font-size:7px;font-weight:700;text-transform:uppercase;color:#174D35;">${settings.store_name.replace(/</g, '&lt;')}</div>` : ''}
               ${config.show_product_name ? `<div style="font-size:8.5px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${lbl.product.english_name.replace(/</g, '&lt;')}</div>` : ''}
               ${config.show_tamil_name && lbl.product.tamil_name ? `<div style="font-size:7.5px;color:#475569;">${lbl.product.tamil_name.replace(/</g, '&lt;')}</div>` : ''}
             </div>
@@ -255,7 +255,7 @@ export function BarcodeSheetModal({
         {/* Modal Header (Hidden when printing) */}
         <div className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-3.5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#5B21B6] text-white">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#174D35] text-white">
               <QrCode className="h-5 w-5" />
             </div>
             <div>
@@ -272,7 +272,7 @@ export function BarcodeSheetModal({
               type="button"
               disabled={queuing}
               onClick={handleQueuePrintJob}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#5B21B6] bg-violet-50 px-3 text-xs font-semibold text-[#4C1D95] hover:bg-violet-100 disabled:opacity-50"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#174D35]/40 bg-[#F5EDD6]/60 px-3 text-xs font-semibold text-[#174D35] hover:bg-[#F5EDD6] disabled:opacity-50"
             >
               <Send className="h-3.5 w-3.5" />
               {queuing ? 'Queuing...' : 'Queue to Agent'}
@@ -288,7 +288,7 @@ export function BarcodeSheetModal({
             <button
               type="button"
               onClick={handlePrintA4}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#5B21B6] px-3.5 text-xs font-semibold text-white hover:bg-[#4C1D95]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#174D35] px-3.5 text-xs font-semibold text-white hover:bg-[#113B29]"
             >
               <Printer className="h-4 w-4" />
               Print A4 Sheet
@@ -363,7 +363,7 @@ export function BarcodeSheetModal({
                       }
                       className={`h-7 rounded border px-2 text-[11px] font-medium transition-colors ${
                         active
-                          ? 'border-[#5B21B6] bg-violet-50 text-[#4C1D95]'
+                          ? 'border-[#174D35] bg-[#F5EDD6]/70 text-[#174D35]'
                           : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
                       }`}
                     >
@@ -448,7 +448,7 @@ export function BarcodeSheetModal({
                     type="checkbox"
                     checked={config.show_store_name}
                     onChange={(e) => setConfig({ ...config, show_store_name: e.target.checked })}
-                    className="rounded accent-[#5B21B6]"
+                    className="rounded accent-[#174D35]"
                   />
                   Store Name
                 </label>
@@ -457,7 +457,7 @@ export function BarcodeSheetModal({
                     type="checkbox"
                     checked={config.show_product_name}
                     onChange={(e) => setConfig({ ...config, show_product_name: e.target.checked })}
-                    className="rounded accent-[#5B21B6]"
+                    className="rounded accent-[#174D35]"
                   />
                   Product Name
                 </label>
@@ -466,7 +466,7 @@ export function BarcodeSheetModal({
                     type="checkbox"
                     checked={config.show_tamil_name}
                     onChange={(e) => setConfig({ ...config, show_tamil_name: e.target.checked })}
-                    className="rounded accent-[#5B21B6]"
+                    className="rounded accent-[#174D35]"
                   />
                   Tamil Name
                 </label>
@@ -475,7 +475,7 @@ export function BarcodeSheetModal({
                     type="checkbox"
                     checked={config.show_price}
                     onChange={(e) => setConfig({ ...config, show_price: e.target.checked })}
-                    className="rounded accent-[#5B21B6]"
+                    className="rounded accent-[#174D35]"
                   />
                   Price (₹)
                 </label>
@@ -484,7 +484,7 @@ export function BarcodeSheetModal({
                     type="checkbox"
                     checked={config.show_product_id}
                     onChange={(e) => setConfig({ ...config, show_product_id: e.target.checked })}
-                    className="rounded accent-[#5B21B6]"
+                    className="rounded accent-[#174D35]"
                   />
                   Product ID
                 </label>
@@ -592,7 +592,7 @@ export function BarcodeSheetModal({
                     >
                       <div className="w-full leading-tight">
                         {config.show_store_name && (
-                          <p className="truncate text-[8px] font-bold uppercase tracking-wider text-[#4C1D95]">
+                          <p className="truncate text-[8px] font-bold uppercase tracking-wider text-[#174D35]">
                             {settings.store_name}
                           </p>
                         )}

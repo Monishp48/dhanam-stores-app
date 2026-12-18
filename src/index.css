@@ -3,24 +3,36 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+  --font-editorial: "Fraunces", "Noto Sans Tamil", Georgia, serif;
   --font-display: "Plus Jakarta Sans", "Noto Sans Tamil", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "DM Sans", "Noto Sans Tamil", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 :root {
-  --brand-primary: #5B21B6;
-  --brand-secondary: #EA580C;
+  --brand-primary: #174D35;
+  --brand-secondary: #39865A;
+  --brand-accent: #D5A642;
+  --brand-bg: #FAF8F0;
+  --brand-ink: #252B27;
+  --brand-muted: #5A635C;
+  --brand-border: #E6E2D3;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    background-color: var(--brand-bg);
+    color: var(--brand-ink);
   }
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
+  }
+
+  .font-editorial {
+    font-family: var(--font-editorial);
   }
 
   .tabular-nums {
@@ -32,7 +44,7 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid var(--brand-primary, #5B21B6);
+    outline: 2px solid var(--brand-primary, #174D35);
     outline-offset: 2px;
   }
 }
@@ -46,74 +58,131 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #cfc9b6;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #9fa89f;
 }
 
-/* Brand Intro Compositor Keyframes */
-@keyframes introSweep {
-  0% {
-    transform: translateX(-140%) skewX(-20deg);
+/* Lightweight CSS-only compositor keyframes (no continuous infinite loops) */
+@keyframes dsFadeIn {
+  from {
     opacity: 0;
   }
-  20% {
-    opacity: 0.7;
+  to {
+    opacity: 1;
   }
-  80% {
-    opacity: 0.55;
-  }
-  100% {
-    transform: translateX(240%) skewX(-20deg);
+}
+
+@keyframes dsLogoReveal {
+  from {
     opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
-@keyframes introLogoSheen {
+@keyframes dsSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dsRibbonGlide {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes dsProgressFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes dsDrawerSlide {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes dsCartPop {
   0% {
-    transform: translateX(-160%) skewX(-22deg);
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.14);
   }
   100% {
-    transform: translateX(260%) skewX(-22deg);
+    transform: scale(1);
   }
 }
 
-@keyframes introFloat {
-  0%, 100% {
-    transform: translate3d(0, 0, 0);
-    opacity: 0.22;
-  }
-  50% {
-    transform: translate3d(0, -16px, 0);
-    opacity: 0.65;
-  }
+.ds-fade-in {
+  animation: dsFadeIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-@keyframes introBarSlide {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(260%);
-  }
+.ds-logo-reveal {
+  animation: dsLogoReveal 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.intro-light-sweep {
-  animation: introSweep 2.4s cubic-bezier(0.22, 1, 0.36, 1) 0.5s forwards;
+.ds-slide-up {
+  animation: dsSlideUp 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.intro-logo-sheen {
-  animation: introLogoSheen 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.65s forwards;
+.ds-slide-up-delay-1 {
+  animation: dsSlideUp 340ms 80ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.intro-particle {
-  animation: introFloat 4.4s ease-in-out infinite;
+.ds-slide-up-delay-2 {
+  animation: dsSlideUp 360ms 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.intro-loader-bar {
-  animation: introBarSlide 1.35s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+.ds-ribbon-glide {
+  animation: dsRibbonGlide 460ms 120ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ds-progress-fill {
+  transform-origin: left center;
+  animation: dsProgressFill 680ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ds-drawer-slide {
+  animation: dsDrawerSlide 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ds-cart-pop {
+  animation: dsCartPop 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Canon PIXMA G3010 A4 Invoice & Barcode Sheet Printing */
@@ -169,6 +238,7 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
@@ -181,22 +251,22 @@
   -webkit-appearance: none;
   background-color: #ffffff;
   background-image: none;
-  border: 1px solid #747775;
-  border-radius: 8px;
+  border: 1px solid #d5d0bf;
+  border-radius: 10px;
   box-sizing: border-box;
-  color: #1f1f1f;
+  color: #252b27;
   cursor: pointer;
-  font-family: 'Roboto', var(--font-sans);
+  font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 500;
-  height: 40px;
-  letter-spacing: 0.25px;
+  height: 42px;
+  letter-spacing: 0.15px;
   outline: none;
   overflow: hidden;
   padding: 0 14px;
   position: relative;
   text-align: center;
-  transition: background-color 0.218s, border-color 0.218s, box-shadow 0.218s;
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
   vertical-align: middle;
   white-space: nowrap;
   display: inline-flex;
@@ -210,8 +280,9 @@
 }
 
 .gsi-material-button:not(:disabled):hover {
-  box-shadow: 0 1px 2px 0 rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
-  background-color: #f8fafc;
+  box-shadow: 0 1px 3px 0 rgba(23, 77, 53, 0.12);
+  background-color: #faf8f0;
+  border-color: #b7c6bd;
 }
 
 .gsi-material-button .gsi-material-button-content-wrapper {
@@ -231,4 +302,3 @@
   width: 18px;
   min-width: 18px;
 }
-

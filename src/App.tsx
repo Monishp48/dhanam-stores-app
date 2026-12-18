@@ -6,6 +6,7 @@ import { Component, useCallback, useEffect, useState, type ErrorInfo, type React
 import { AlertCircle, RefreshCw, ShieldAlert } from 'lucide-react';
 import type { AuthUser, PosTransferItem, StoreSettings, UserRole } from './types';
 import { apiFetch, setAuthToken, setOnUnauthorized } from './lib/api';
+import { resolveBrandColors } from './lib/theme';
 import { ToastProvider } from './components/UiPrimitives';
 import { AuthPortal } from './components/AuthPortal';
 import { StoreMapsProvider } from './components/GoogleMapsWidgets';
@@ -48,17 +49,17 @@ class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryStat
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#FAF7F2] flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-white border border-slate-200 rounded-xl p-6 text-center space-y-3 shadow-sm">
+        <div className="min-h-screen bg-[#FAF8F0] flex items-center justify-center p-6">
+          <div className="max-w-md w-full bg-white border border-[#E6E2D3] rounded-2xl p-6 text-center space-y-3 shadow-sm">
             <div className="w-10 h-10 rounded-lg bg-red-50 text-red-600 flex items-center justify-center mx-auto">
               <AlertCircle className="w-5 h-5" />
             </div>
-            <h1 className="font-display text-base font-bold text-[#0F172A]">Something went wrong</h1>
-            <p className="text-xs text-slate-600 leading-relaxed">{this.state.message}</p>
+            <h1 className="font-display text-base font-bold text-[#252B27]">Something went wrong</h1>
+            <p className="text-xs text-[#5A635C] leading-relaxed">{this.state.message}</p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-medium"
+              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium transition-colors"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               Reload Application
@@ -74,35 +75,37 @@ class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryStat
 interface ParsedRoute {
   portal: UserRole;
   isDashboard: boolean;
-  isRootOrLogin: boolean;
+  isStorefrontRoot: boolean;
+  isLoginPage: boolean;
 }
 
 function parseAppRoute(pathname: string): ParsedRoute {
   const clean = (pathname || '/').replace(/\/+$/, '') || '/';
   switch (clean) {
     case '/':
+      return { portal: 'customer', isDashboard: false, isStorefrontRoot: true, isLoginPage: false };
     case '/customer':
     case '/customer/login':
-      return { portal: 'customer', isDashboard: false, isRootOrLogin: true };
+      return { portal: 'customer', isDashboard: false, isStorefrontRoot: false, isLoginPage: true };
     case '/customer/dashboard':
-      return { portal: 'customer', isDashboard: true, isRootOrLogin: false };
+      return { portal: 'customer', isDashboard: true, isStorefrontRoot: false, isLoginPage: false };
     case '/admin':
     case '/admin/login':
-      return { portal: 'admin', isDashboard: false, isRootOrLogin: true };
+      return { portal: 'admin', isDashboard: false, isStorefrontRoot: false, isLoginPage: true };
     case '/admin/dashboard':
-      return { portal: 'admin', isDashboard: true, isRootOrLogin: false };
+      return { portal: 'admin', isDashboard: true, isStorefrontRoot: false, isLoginPage: false };
     case '/staff':
     case '/staff/login':
-      return { portal: 'staff', isDashboard: false, isRootOrLogin: true };
+      return { portal: 'staff', isDashboard: false, isStorefrontRoot: false, isLoginPage: true };
     case '/staff/dashboard':
-      return { portal: 'staff', isDashboard: true, isRootOrLogin: false };
+      return { portal: 'staff', isDashboard: true, isStorefrontRoot: false, isLoginPage: false };
     case '/delivery':
     case '/delivery/login':
-      return { portal: 'delivery', isDashboard: false, isRootOrLogin: true };
+      return { portal: 'delivery', isDashboard: false, isStorefrontRoot: false, isLoginPage: true };
     case '/delivery/dashboard':
-      return { portal: 'delivery', isDashboard: true, isRootOrLogin: false };
+      return { portal: 'delivery', isDashboard: true, isStorefrontRoot: false, isLoginPage: false };
     default:
-      return { portal: 'customer', isDashboard: false, isRootOrLogin: true };
+      return { portal: 'customer', isDashboard: false, isStorefrontRoot: true, isLoginPage: false };
   }
 }
 
@@ -115,8 +118,7 @@ function applyAppearanceToDocument(settings: Partial<StoreSettings> | null) {
   if (typeof document === 'undefined') return;
   const themeMode = settings?.appearance?.theme_mode || 'light';
   document.documentElement.classList.toggle('dark', themeMode === 'dark');
-  const primary = settings?.appearance?.primary_color || '#5B21B6';
-  const secondary = settings?.appearance?.secondary_color || '#EA580C';
+  const { primary, secondary } = resolveBrandColors(settings?.appearance);
   document.documentElement.style.setProperty('--brand-primary', primary);
   document.documentElement.style.setProperty('--brand-secondary', secondary);
 }
@@ -252,7 +254,7 @@ function AppContent() {
         if (!active || !res?.user) return;
         setUser(res.user);
         const currentParsed = parseAppRoute(window.location.pathname);
-        if (currentParsed.isRootOrLogin) {
+        if (currentParsed.isStorefrontRoot || currentParsed.isLoginPage) {
           navigateToPath(`/${res.user.role}/dashboard`, true);
         }
         if (res.user.role === 'admin' || res.user.role === 'staff') {
@@ -332,10 +334,10 @@ function AppContent() {
 
   // Redirect authenticated users visiting '/' or any login page directly to their own authorized dashboard
   useEffect(() => {
-    if (user && parsedRoute.isRootOrLogin) {
+    if (user && (parsedRoute.isStorefrontRoot || parsedRoute.isLoginPage)) {
       navigateToPath(`/${user.role}/dashboard`, true);
     }
-  }, [user, parsedRoute.isRootOrLogin, navigateToPath]);
+  }, [user, parsedRoute.isStorefrontRoot, parsedRoute.isLoginPage, navigateToPath]);
 
   const storeTitle = settings?.store_name || publicSettings?.store_name || 'Dhanam Stores';
   const activeAppearance = settings?.appearance || publicSettings?.appearance;
@@ -348,12 +350,22 @@ function AppContent() {
 
   if (!sessionChecked) {
     content = (
-      <div className="min-h-screen bg-[#FAF7F2] flex items-center justify-center p-6">
+      <div className="min-h-screen bg-[#FAF8F0] flex items-center justify-center p-6">
         <div className="flex flex-col items-center gap-3 text-center">
-          <div className="w-8 h-8 rounded-full border-2 border-[#5B21B6] border-t-transparent animate-spin" />
-          <p className="text-xs font-medium text-slate-600">Loading Dhanam Stores...</p>
+          <div className="w-8 h-8 rounded-full border-2 border-[#174D35] border-t-transparent animate-spin" />
+          <p className="text-xs font-medium text-[#5A635C]">Loading Dhanam Stores...</p>
         </div>
       </div>
+    );
+  } else if (!user && parsedRoute.isStorefrontRoot) {
+    content = (
+      <CustomerPortal
+        user={null}
+        settings={publicSettings as StoreSettings | null}
+        onUserUpdated={setUser}
+        onLogout={handleLogout}
+        onRequestLogin={() => navigateToPath('/customer/login')}
+      />
     );
   } else if (!user) {
     content = (
@@ -361,19 +373,20 @@ function AppContent() {
         portal={parsedRoute.portal}
         onAuthenticated={handleAuthenticated}
         onAuthStatusLoaded={handleAuthStatusLoaded}
+        onBackToStorefront={parsedRoute.portal === 'customer' ? () => navigateToPath('/') : undefined}
         publicSettings={publicSettings}
       />
     );
   } else if (parsedRoute.isDashboard && parsedRoute.portal !== user.role) {
     content = (
-      <div className="min-h-screen bg-[#FAF7F2] flex items-center justify-center p-6">
-        <div className="max-w-md w-full bg-white border border-slate-200 rounded-2xl p-6 text-center space-y-4 shadow-sm">
-          <div className="w-12 h-12 rounded-xl bg-[#0F172A] text-[#FB923C] flex items-center justify-center mx-auto">
+      <div className="min-h-screen bg-[#FAF8F0] flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-white border border-[#E6E2D3] rounded-2xl p-6 text-center space-y-4 shadow-sm">
+          <div className="w-12 h-12 rounded-xl bg-[#174D35] text-[#D5A642] flex items-center justify-center mx-auto">
             <ShieldAlert className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="font-display text-lg font-bold text-[#0F172A]">Unauthorized Portal Access</h1>
-            <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
+            <h1 className="font-display text-lg font-bold text-[#252B27]">Unauthorized Portal Access</h1>
+            <p className="text-xs text-[#5A635C] mt-1.5 leading-relaxed">
               You are currently signed in as a <strong className="capitalize">{user.role}</strong> account and cannot
               access the <strong className="capitalize">{parsedRoute.portal}</strong> dashboard.
             </p>
@@ -382,14 +395,14 @@ function AppContent() {
             <button
               type="button"
               onClick={() => navigateToPath(`/${user.role}/dashboard`, true)}
-              className="h-9 px-4 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-semibold"
+              className="h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-semibold transition-colors"
             >
               Go to My Dashboard
             </button>
             <button
               type="button"
               onClick={handleLogout}
-              className="h-9 px-4 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="h-9 px-4 rounded-lg border border-[#E6E2D3] text-xs font-medium text-[#252B27] hover:bg-[#FAF8F0] transition-colors"
             >
               Sign Out
             </button>
@@ -547,7 +560,7 @@ function AppContent() {
             settings ? (
               <SettingsPage settings={settings} onSettingsUpdated={setSettings} isAdmin={isAdmin} />
             ) : (
-              <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-xs text-slate-500">
+              <div className="bg-white border border-[#E6E2D3] rounded-xl p-8 text-center text-xs text-[#5A635C]">
                 Loading store settings...
               </div>
             )
@@ -597,7 +610,11 @@ function AppContent() {
           logoUrl={settings?.store_logo_url || publicSettings?.store_logo_url || ''}
           enabled={introEnabled}
           reducedMotionSetting={introReducedMotion}
-          resourcesReady={publicSettingsLoaded && sessionChecked && (Boolean(user) || authStatusLoaded)}
+          resourcesReady={
+            publicSettingsLoaded &&
+            sessionChecked &&
+            (Boolean(user) || parsedRoute.isStorefrontRoot || authStatusLoaded)
+          }
           onComplete={handleIntroComplete}
         />
       )}

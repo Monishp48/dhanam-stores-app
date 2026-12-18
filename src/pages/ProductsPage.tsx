@@ -675,19 +675,19 @@ export function ProductsPage({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-xl font-bold text-slate-900 tracking-tight">Products &amp; Combos</h1>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h1 className="font-editorial text-2xl font-bold text-[#252B27] tracking-tight">Products &amp; Combos</h1>
+          <p className="text-xs text-[#5A635C] mt-0.5">
             {products.length} active products · {combos.length} custom combo packs
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+          <div className="flex items-center gap-1 p-1 bg-[#EFECE0] rounded-lg">
             <button
               type="button"
               onClick={() => setTab('products')}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                tab === 'products' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+                tab === 'products' ? 'bg-white text-[#174D35] font-semibold shadow-sm' : 'text-[#5A635C]'
               }`}
             >
               Products
@@ -696,7 +696,7 @@ export function ProductsPage({
               type="button"
               onClick={() => setTab('combos')}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                tab === 'combos' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+                tab === 'combos' ? 'bg-white text-[#174D35] font-semibold shadow-sm' : 'text-[#5A635C]'
               }`}
             >
               Combo Offers
@@ -747,7 +747,7 @@ export function ProductsPage({
                     onClick={handleBulkGenerateMissing}
                     className="inline-flex items-center gap-1 h-9 px-2.5 hover:bg-slate-50 disabled:opacity-50 text-xs font-medium text-slate-700 whitespace-nowrap"
                   >
-                    <Wand2 className="w-3.5 h-3.5 text-[#5B21B6]" />
+                    <Wand2 className="w-3.5 h-3.5 text-[#174D35]" />
                     {bulkGenerating ? 'Generating...' : 'Auto-Gen Missing'}
                   </button>
                 </div>
@@ -755,7 +755,7 @@ export function ProductsPage({
               <button
                 type="button"
                 onClick={handleExportProducts}
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#E6E2D3] bg-white hover:bg-[#FAF8F0] text-xs font-medium text-[#252B27] whitespace-nowrap"
               >
                 <Download className="w-3.5 h-3.5" />
                 Export Excel
@@ -769,7 +769,7 @@ export function ProductsPage({
                       setImportResult(null);
                       setImportOpen(true);
                     }}
-                    className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#E6E2D3] bg-white hover:bg-[#FAF8F0] text-xs font-medium text-[#252B27] whitespace-nowrap"
                   >
                     <Upload className="w-3.5 h-3.5" />
                     Import Excel
@@ -777,7 +777,7 @@ export function ProductsPage({
                   <button
                     type="button"
                     onClick={openAdd}
-                    className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-medium whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium whitespace-nowrap"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Add Product
@@ -793,7 +793,7 @@ export function ProductsPage({
                   setComboItems(products[0] ? [{ product_id: products[0].id, quantity: 1 }] : []);
                   setComboOpen(true);
                 }}
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-medium whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium whitespace-nowrap"
               >
                 <Layers className="w-3.5 h-3.5" />
                 Create Combo
@@ -804,9 +804,9 @@ export function ProductsPage({
       </div>
 
       {tab === 'products' ? (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div className="bg-white border border-[#E6E2D3] rounded-xl overflow-hidden shadow-xs">
           {/* Filter Toolbar */}
-          <div className="p-4 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center gap-3">
+          <div className="p-4 border-b border-[#E6E2D3] flex flex-col lg:flex-row lg:items-center gap-3">
             <div className="flex flex-1 gap-2">
               <div className="relative flex-1">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -821,9 +821,9 @@ export function ProductsPage({
               <button
                 type="button"
                 onClick={() => setScannerMode('search')}
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#E6E2D3] bg-white hover:bg-[#FAF8F0] text-xs font-medium text-[#252B27] whitespace-nowrap"
               >
-                <Camera className="w-3.5 h-3.5 text-[#5B21B6]" />
+                <Camera className="w-3.5 h-3.5 text-[#174D35]" />
                 Scan
               </button>
             </div>
@@ -831,7 +831,7 @@ export function ProductsPage({
               <select
                 value={catFilter}
                 onChange={(e) => setCatFilter(e.target.value)}
-                className="h-9 px-3 text-xs rounded-lg border border-slate-300 bg-white text-slate-700"
+                className="h-9 px-3 text-xs rounded-lg border border-[#E6E2D3] bg-white text-[#252B27]"
                 aria-label="Filter by category"
               >
                 <option value="All">All Categories</option>
@@ -839,7 +839,7 @@ export function ProductsPage({
                   <option key={c} value={c}>{c}</option>
                 ))}
               </select>
-              <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+              <div className="flex items-center gap-1 p-1 bg-[#EFECE0] rounded-lg">
                 {(
                   [
                     ['all', 'All Stock'],
@@ -852,7 +852,7 @@ export function ProductsPage({
                     type="button"
                     onClick={() => setStockFilter(k)}
                     className={`px-2.5 py-1 text-xs font-medium rounded-md whitespace-nowrap ${
-                      stockFilter === k ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+                      stockFilter === k ? 'bg-white text-[#174D35] font-semibold shadow-sm' : 'text-[#5A635C]'
                     }`}
                   >
                     {lbl}
@@ -879,14 +879,14 @@ export function ProductsPage({
                     <button
                       type="button"
                       onClick={openAdd}
-                      className="h-9 px-3.5 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-medium"
+                      className="h-9 px-3.5 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium"
                     >
                       Add First Product
                     </button>
                     <button
                       type="button"
                       onClick={() => setImportOpen(true)}
-                      className="h-9 px-3.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium"
+                      className="h-9 px-3.5 rounded-lg border border-[#E6E2D3] bg-white hover:bg-[#FAF8F0] text-[#252B27] text-xs font-medium"
                     >
                       Bulk Excel Import
                     </button>
@@ -897,7 +897,7 @@ export function ProductsPage({
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+                <thead className="bg-[#FAF8F0] border-b border-[#E6E2D3] text-[#5A635C]">
                   <tr>
                     <th className="px-4 py-2.5 text-left font-medium">Product</th>
                     <th className="px-4 py-2.5 text-left font-medium">Barcode / Rack</th>
@@ -966,7 +966,7 @@ export function ProductsPage({
                             )}
                           </div>
                           {Boolean(p.offer_active) && (
-                            <div className="mt-0.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-orange-50 text-[#EA580C] border border-orange-200 text-[10px] font-sans font-semibold">
+                            <div className="mt-0.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#F5EDD6] text-[#8C6518] border border-[#D5A642]/50 text-[10px] font-sans font-semibold">
                               <Tag className="w-2.5 h-2.5" />
                               {p.offer_badge ||
                                 (p.offer_type === 'percentage'
@@ -998,7 +998,7 @@ export function ProductsPage({
                                 type="button"
                                 onClick={() => setBarcodeProduct(p)}
                                 title="View / Print barcode label"
-                                className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-md"
+                                className="p-1.5 text-slate-500 hover:text-[#252B27] hover:bg-[#FAF8F0] rounded-md"
                               >
                                 <Barcode className="w-3.5 h-3.5" />
                               </button>
@@ -1009,7 +1009,7 @@ export function ProductsPage({
                                   type="button"
                                   onClick={() => openEdit(p)}
                                   title="Edit product"
-                                  className="p-1.5 text-slate-500 hover:text-[#5B21B6] hover:bg-violet-50 rounded-md"
+                                  className="p-1.5 text-slate-500 hover:text-[#174D35] hover:bg-[#F5EDD6]/60 rounded-md"
                                 >
                                   <Edit2 className="w-3.5 h-3.5" />
                                 </button>
@@ -1037,7 +1037,7 @@ export function ProductsPage({
         /* COMBO OFFERS TAB */
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {combos.length === 0 ? (
-            <div className="md:col-span-2 xl:col-span-3 bg-white border border-slate-200 rounded-xl">
+            <div className="md:col-span-2 xl:col-span-3 bg-white border border-[#E6E2D3] rounded-xl">
               <EmptyState
                 icon={<Layers className="w-5 h-5" />}
                 title="No custom combos created yet"
@@ -1054,7 +1054,7 @@ export function ProductsPage({
                         setComboItems([{ product_id: products[0].id, quantity: 1 }]);
                         setComboOpen(true);
                       }}
-                      className="h-9 px-3.5 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-medium"
+                      className="h-9 px-3.5 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium"
                     >
                       Create First Combo
                     </button>
@@ -1185,7 +1185,7 @@ export function ProductsPage({
                   className="inline-flex items-center gap-1 h-9 px-2.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-700 whitespace-nowrap"
                   title="Scan barcode via camera"
                 >
-                  <Camera className="w-3.5 h-3.5 text-[#5B21B6]" />
+                  <Camera className="w-3.5 h-3.5 text-[#174D35]" />
                 </button>
                 <button
                   type="button"
@@ -1423,7 +1423,7 @@ export function ProductsPage({
                 type="checkbox"
                 checked={form.is_weight_based}
                 onChange={(e) => setForm({ ...form, is_weight_based: e.target.checked })}
-                className="rounded border-slate-300 accent-[#5B21B6]"
+                className="rounded border-[#E6E2D3] accent-[#174D35]"
               />
               Weight-based pricing in POS (100g–1kg, ₹10/₹20/₹30)
             </label>
@@ -1432,7 +1432,7 @@ export function ProductsPage({
                 type="checkbox"
                 checked={form.is_quick_item}
                 onChange={(e) => setForm({ ...form, is_quick_item: e.target.checked })}
-                className="rounded border-slate-300 accent-[#5B21B6]"
+                className="rounded border-[#E6E2D3] accent-[#174D35]"
               />
               Pin as Quick Product button in POS
             </label>
@@ -1441,7 +1441,7 @@ export function ProductsPage({
                 type="checkbox"
                 checked={form.is_visible}
                 onChange={(e) => setForm({ ...form, is_visible: e.target.checked })}
-                className="rounded border-slate-300 accent-[#5B21B6]"
+                className="rounded border-[#E6E2D3] accent-[#174D35]"
               />
               Visible in Customer Online Storefront
             </label>
@@ -1450,23 +1450,23 @@ export function ProductsPage({
                 type="checkbox"
                 checked={form.is_available}
                 onChange={(e) => setForm({ ...form, is_available: e.target.checked })}
-                className="rounded border-slate-300 accent-[#5B21B6]"
+                className="rounded border-[#E6E2D3] accent-[#174D35]"
               />
               Available for online ordering
             </label>
           </div>
 
           {/* Product-Level Offer & Promotion Pricing */}
-          <div className="rounded-xl border border-violet-200 bg-violet-50/40 p-4 space-y-3">
+          <div className="rounded-xl border border-[#D5A642]/50 bg-[#F5EDD6]/50 p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Tag className="w-4 h-4 text-[#5B21B6]" />
+                <Tag className="w-4 h-4 text-[#174D35]" />
                 <div>
-                  <p className="text-xs font-semibold text-slate-900">Offer &amp; Promotion Pricing</p>
-                  <p className="text-[11px] text-slate-500">Show MRP strikethrough, BOGO deals, or quantity discounts across Storefront &amp; POS</p>
+                  <p className="text-xs font-semibold text-[#252B27]">Offer &amp; Promotion Pricing</p>
+                  <p className="text-[11px] text-[#5A635C]">Show MRP strikethrough, BOGO deals, or quantity discounts across Storefront &amp; POS</p>
                 </div>
               </div>
-              <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#4C1D95] cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#174D35] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={form.offer_active}
@@ -1477,7 +1477,7 @@ export function ProductsPage({
                       offer_type: e.target.checked && form.offer_type === 'none' ? 'percentage' : form.offer_type,
                     })
                   }
-                  className="rounded border-slate-300 accent-[#5B21B6]"
+                  className="rounded border-[#E6E2D3] accent-[#174D35]"
                 />
                 Enable Product Offer
               </label>
@@ -1636,7 +1636,7 @@ export function ProductsPage({
             <button
               type="submit"
               disabled={saving}
-              className="h-9 px-4 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-medium disabled:opacity-60"
+              className="h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium disabled:opacity-60"
             >
               {saving ? 'Saving...' : editing ? 'Save Changes' : 'Create Product'}
             </button>
@@ -1668,7 +1668,7 @@ export function ProductsPage({
                   setSheetInitialIds([id]);
                   setSheetOpen(true);
                 }}
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-medium"
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium"
               >
                 <Printer className="w-3.5 h-3.5" />
                 Open A4 Sheet / PDF
@@ -1735,7 +1735,7 @@ export function ProductsPage({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] text-white font-medium"
+                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white font-medium"
               >
                 <Upload className="w-3.5 h-3.5" />
                 Select Excel File
@@ -1769,7 +1769,7 @@ export function ProductsPage({
                   type="button"
                   onClick={handleConfirmImport}
                   disabled={importing || previewRows.filter((r) => !r.issue).length === 0}
-                  className="h-8 px-4 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] disabled:opacity-50 text-white font-medium"
+                  className="h-8 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] disabled:opacity-50 text-white font-medium"
                 >
                   {importing ? 'Importing...' : `Import ${previewRows.filter((r) => !r.issue).length} Valid Row(s)`}
                 </button>
@@ -1885,7 +1885,7 @@ export function ProductsPage({
                 onClick={() =>
                   products[0] && setComboItems((prev) => [...prev, { product_id: products[0].id, quantity: 1 }])
                 }
-                className="text-xs font-medium text-[#5B21B6] hover:underline"
+                className="text-xs font-medium text-[#174D35] hover:underline"
               >
                 + Add Ingredient
               </button>
@@ -1945,7 +1945,7 @@ export function ProductsPage({
             <button
               type="submit"
               disabled={saving}
-              className="h-9 px-4 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-medium"
+              className="h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium"
             >
               {saving ? 'Creating...' : 'Save Combo Pack'}
             </button>

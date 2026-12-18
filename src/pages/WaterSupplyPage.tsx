@@ -206,8 +206,8 @@ export function WaterSupplyPage({
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-xl font-bold text-slate-900 tracking-tight">Dhanam Waters</h1>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h1 className="font-editorial text-2xl font-bold text-[#252B27] tracking-tight">Dhanam Waters</h1>
+          <p className="text-xs text-[#5A635C] mt-0.5">
             20 Litre Drinking Water Can supply, empty can returns, deposits &amp; monthly ledger
           </p>
         </div>
@@ -215,7 +215,7 @@ export function WaterSupplyPage({
           <button
             type="button"
             onClick={() => setAddCustOpen(true)}
-            className="h-9 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700"
+            className="h-9 px-3 rounded-lg border border-[#E6E2D3] bg-white hover:bg-[#FAF8F0] text-xs font-medium text-[#252B27]"
           >
             + Water Customer
           </button>
@@ -234,7 +234,7 @@ export function WaterSupplyPage({
               setPaidAmount(String(p));
               setModalOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-medium"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium"
           >
             <Plus className="w-3.5 h-3.5" />
             Log Can Delivery
@@ -243,8 +243,8 @@ export function WaterSupplyPage({
       </div>
 
       {/* Product Identity & Single Unique 1D Barcode Card */}
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
-        <div className="lg:col-span-3 bg-slate-100">
+      <div className="bg-white border border-[#E6E2D3] rounded-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
+        <div className="lg:col-span-3 bg-[#EFECE0]">
           <img
             src={STORE_ASSETS.waterCan}
             alt="20 Litre Drinking Water Can"
@@ -254,28 +254,28 @@ export function WaterSupplyPage({
         </div>
         <div className="lg:col-span-5 p-5 flex flex-col justify-between gap-3">
           <div>
-            <p className="text-xs text-[#5B21B6] font-medium">Standard SKU · Drinking Water Supply</p>
-            <h2 className="font-display text-lg font-bold text-slate-900 mt-0.5">20 Litre Drinking Water Can</h2>
-            <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+            <p className="text-xs text-[#174D35] font-semibold">Standard SKU · Drinking Water Supply</p>
+            <h2 className="font-editorial text-lg font-bold text-[#252B27] mt-0.5">20 Litre Drinking Water Can</h2>
+            <p className="text-xs text-[#5A635C] mt-1 leading-relaxed">
               This single 1D product barcode identifies the 20L water can SKU for quick POS scanning. Physical empty can counts are tracked per customer account below rather than individual plastic jar serials.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-6 pt-3 border-t border-slate-100 text-xs">
+          <div className="flex flex-wrap items-center gap-6 pt-3 border-t border-[#EFECE0] text-xs">
             <div>
-              <span className="text-slate-500">Default Refill Rate</span>
-              <p className="font-mono font-bold text-slate-900 text-sm">{formatINR(data?.config.unit_price ?? 40)} / can</p>
+              <span className="text-[#5A635C]">Default Refill Rate</span>
+              <p className="font-mono font-bold text-[#252B27] text-sm">{formatINR(data?.config.unit_price ?? 40)} / can</p>
             </div>
             <div>
-              <span className="text-slate-500">Refundable Deposit</span>
-              <p className="font-mono font-bold text-slate-900 text-sm">
+              <span className="text-[#5A635C]">Refundable Deposit</span>
+              <p className="font-mono font-bold text-[#252B27] text-sm">
                 {data?.config.deposit_enabled ? `${formatINR(data?.config.deposit_amount ?? 150)} (optional)` : 'Disabled'}
               </p>
             </div>
           </div>
         </div>
-        <div className="lg:col-span-4 p-5 border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col items-center justify-center bg-slate-50/50">
-          <p className="text-[11px] font-medium text-slate-500 mb-2">Unique 1D Product Barcode (DHN-WTR20L)</p>
-          <div className="bg-white border border-slate-200 rounded-lg p-3">
+        <div className="lg:col-span-4 p-5 border-t lg:border-t-0 lg:border-l border-[#E6E2D3] flex flex-col items-center justify-center bg-[#FAF8F0]">
+          <p className="text-[11px] font-medium text-[#5A635C] mb-2">Unique 1D Product Barcode (DHN-WTR20L)</p>
+          <div className="bg-white border border-[#E6E2D3] rounded-lg p-3">
             <BarcodeDisplay value={data?.config.barcode || '8906001200017'} height={48} />
           </div>
           <div className="mt-2.5 flex flex-wrap items-center justify-center gap-3 no-print">
@@ -294,7 +294,7 @@ export function WaterSupplyPage({
                     fontSize: 11,
                   });
                   const cell = `<div style="width:60mm;height:36mm;border:1px dashed #cbd5e1;padding:3mm;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;">
-                    <div style="font-size:9px;font-weight:700;color:#4C1D95;">${(settings?.store_name || 'DHANAM STORES').replace(/</g, '&lt;')}</div>
+                    <div style="font-size:9px;font-weight:700;color:#174D35;">${(settings?.store_name || 'DHANAM STORES').replace(/</g, '&lt;')}</div>
                     <div style="font-size:10px;font-weight:700;">20 Litre Drinking Water Can</div>
                     <div>${svg.outerHTML}</div>
                     <div style="font-size:9px;font-weight:700;">₹${price} / can · DHN-WTR20L</div>
@@ -306,7 +306,7 @@ export function WaterSupplyPage({
                     bodyHtml: `<div style="display:flex;flex-wrap:wrap;gap:4mm;">${Array(6).fill(cell).join('')}</div>`,
                   });
                 }}
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#5B21B6] hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#174D35] hover:underline"
               >
                 <Printer className="w-3.5 h-3.5" />
                 Print product barcode
@@ -315,50 +315,50 @@ export function WaterSupplyPage({
             <button
               type="button"
               onClick={() => setScannerOpen(true)}
-              className="inline-flex items-center gap-1 text-xs font-medium text-slate-700 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#252B27] hover:underline"
             >
-              <Camera className="w-3.5 h-3.5 text-[#5B21B6]" />
+              <Camera className="w-3.5 h-3.5 text-[#174D35]" />
               Scan Can Barcode
             </button>
           </div>
           {isAdmin && (
-            <p className="text-[10px] text-slate-400 mt-1">Change barcode or deposit under Settings</p>
+            <p className="text-[10px] text-[#5A635C] mt-1">Change barcode or deposit under Settings</p>
           )}
         </div>
       </div>
 
       {/* KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <p className="text-xs text-slate-500">Total Cans Delivered</p>
-          <p className="text-xl font-bold font-mono tabular-nums text-slate-900 mt-1">
+        <div className="bg-white border border-[#E6E2D3] rounded-xl p-4">
+          <p className="text-xs text-[#5A635C]">Total Cans Delivered</p>
+          <p className="text-xl font-bold font-mono tabular-nums text-[#252B27] mt-1">
             {formatNumberIN(s?.total_delivered, 0)}
           </p>
         </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <p className="text-xs text-slate-500">Pending Empty Cans</p>
+        <div className="bg-white border border-[#E6E2D3] rounded-xl p-4">
+          <p className="text-xs text-[#5A635C]">Pending Empty Cans</p>
           <p className="text-xl font-bold font-mono tabular-nums text-amber-700 mt-1">
             {formatNumberIN(s?.pending_empty_cans, 0)}
           </p>
         </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <p className="text-xs text-slate-500">Customer Water Balance Due</p>
+        <div className="bg-white border border-[#E6E2D3] rounded-xl p-4">
+          <p className="text-xs text-[#5A635C]">Customer Water Balance Due</p>
           <p className="text-xl font-bold font-mono tabular-nums text-amber-700 mt-1">
             {formatINR(s?.pending_water_balance)}
           </p>
         </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <p className="text-xs text-slate-500">Refundable Deposits Held</p>
-          <p className="text-xl font-bold font-mono tabular-nums text-emerald-700 mt-1">
+        <div className="bg-white border border-[#E6E2D3] rounded-xl p-4">
+          <p className="text-xs text-[#5A635C]">Refundable Deposits Held</p>
+          <p className="text-xl font-bold font-mono tabular-nums text-[#39865A] mt-1">
             {formatINR(s?.total_deposits_held)}
           </p>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2 overflow-x-auto">
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+      <div className="bg-white border border-[#E6E2D3] rounded-xl overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#E6E2D3] flex items-center justify-between gap-2 overflow-x-auto">
+          <div className="flex items-center gap-1 p-1 bg-[#EFECE0] border border-[#E6E2D3] rounded-lg">
             {(
               [
                 ['deliveries', 'Delivery Log'],
@@ -372,7 +372,7 @@ export function WaterSupplyPage({
                 type="button"
                 onClick={() => setTab(k)}
                 className={`px-3 py-1 text-xs font-medium rounded-md whitespace-nowrap ${
-                  tab === k ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+                  tab === k ? 'bg-white text-[#174D35] font-semibold shadow-sm' : 'text-[#5A635C]'
                 }`}
               >
                 {lbl}
@@ -424,7 +424,7 @@ export function WaterSupplyPage({
                           <button
                             type="button"
                             onClick={() => handleMarkDelivered(w)}
-                            className="h-7 px-2.5 rounded-md bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-[11px] font-medium"
+                            className="h-7 px-2.5 rounded-md bg-[#174D35] hover:bg-[#113B29] text-white text-[11px] font-medium"
                           >
                             Mark Delivered
                           </button>
@@ -645,8 +645,8 @@ export function WaterSupplyPage({
           </div>
 
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={() => setModalOpen(false)} className="h-9 px-3.5 rounded-lg border border-slate-200 text-xs font-medium">Cancel</button>
-            <button type="submit" className="h-9 px-4 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-medium">Save Record</button>
+            <button type="button" onClick={() => setModalOpen(false)} className="h-9 px-3.5 rounded-lg border border-[#E6E2D3] text-xs font-medium text-[#252B27]">Cancel</button>
+            <button type="submit" className="h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium">Save Record</button>
           </div>
         </form>
       </Modal>
@@ -655,20 +655,20 @@ export function WaterSupplyPage({
       <Modal open={addCustOpen} onClose={() => setAddCustOpen(false)} title="Add Water Customer" size="sm">
         <form onSubmit={handleQuickAddCustomer} className="space-y-3">
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Full Name *</label>
-            <input required value={newCust.full_name} onChange={(e) => setNewCust({ ...newCust, full_name: e.target.value })} className="w-full h-9 px-3 text-sm rounded-lg border border-slate-300" />
+            <label className="block text-xs font-medium text-[#252B27] mb-1">Full Name *</label>
+            <input required value={newCust.full_name} onChange={(e) => setNewCust({ ...newCust, full_name: e.target.value })} className="w-full h-9 px-3 text-sm rounded-lg border border-[#E6E2D3]" />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Mobile *</label>
-            <input required value={newCust.mobile} onChange={(e) => setNewCust({ ...newCust, mobile: e.target.value })} className="w-full h-9 px-3 text-sm font-mono rounded-lg border border-slate-300" />
+            <label className="block text-xs font-medium text-[#252B27] mb-1">Mobile *</label>
+            <input required value={newCust.mobile} onChange={(e) => setNewCust({ ...newCust, mobile: e.target.value })} className="w-full h-9 px-3 text-sm font-mono rounded-lg border border-[#E6E2D3]" />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Delivery Address</label>
-            <textarea rows={2} value={newCust.address} onChange={(e) => setNewCust({ ...newCust, address: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 resize-none" />
+            <label className="block text-xs font-medium text-[#252B27] mb-1">Delivery Address</label>
+            <textarea rows={2} value={newCust.address} onChange={(e) => setNewCust({ ...newCust, address: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-[#E6E2D3] resize-none" />
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={() => setAddCustOpen(false)} className="h-9 px-3.5 rounded-lg border border-slate-200 text-xs font-medium">Cancel</button>
-            <button type="submit" className="h-9 px-4 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-medium">Save</button>
+            <button type="button" onClick={() => setAddCustOpen(false)} className="h-9 px-3.5 rounded-lg border border-[#E6E2D3] text-xs font-medium text-[#252B27]">Cancel</button>
+            <button type="submit" className="h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium">Save</button>
           </div>
         </form>
       </Modal>
@@ -677,21 +677,21 @@ export function WaterSupplyPage({
       <Modal open={Boolean(payCust)} onClose={() => setPayCust(null)} title={payCust ? `Collect Water Balance · ${payCust.full_name}` : 'Pay'} size="sm">
         {payCust && (
           <form onSubmit={handleCollectWaterPayment} className="space-y-3">
-            <p className="text-xs text-slate-600">Water balance due: <strong className="font-mono text-amber-700">{formatINR(payCust.water_balance)}</strong></p>
+            <p className="text-xs text-[#5A635C]">Water balance due: <strong className="font-mono text-amber-700">{formatINR(payCust.water_balance)}</strong></p>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Amount Collected (₹) *</label>
-              <input type="number" step="0.5" min="1" required value={payAmt} onChange={(e) => setPayAmt(e.target.value)} className="w-full h-9 px-3 text-sm font-mono rounded-lg border border-slate-300" />
+              <label className="block text-xs font-medium text-[#252B27] mb-1">Amount Collected (₹) *</label>
+              <input type="number" step="0.5" min="1" required value={payAmt} onChange={(e) => setPayAmt(e.target.value)} className="w-full h-9 px-3 text-sm font-mono rounded-lg border border-[#E6E2D3]" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Payment Method</label>
-              <select value={payMethod} onChange={(e) => setPayMethod(e.target.value)} className="w-full h-9 px-3 text-xs rounded-lg border border-slate-300 bg-white">
+              <label className="block text-xs font-medium text-[#252B27] mb-1">Payment Method</label>
+              <select value={payMethod} onChange={(e) => setPayMethod(e.target.value)} className="w-full h-9 px-3 text-xs rounded-lg border border-[#E6E2D3] bg-white">
                 <option value="cash">Cash</option>
                 <option value="paytm">Paytm / UPI</option>
               </select>
             </div>
             <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={() => setPayCust(null)} className="h-9 px-3.5 rounded-lg border border-slate-200 text-xs font-medium">Cancel</button>
-              <button type="submit" className="h-9 px-4 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-medium">Record Payment</button>
+              <button type="button" onClick={() => setPayCust(null)} className="h-9 px-3.5 rounded-lg border border-[#E6E2D3] text-xs font-medium text-[#252B27]">Cancel</button>
+              <button type="submit" className="h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium">Record Payment</button>
             </div>
           </form>
         )}

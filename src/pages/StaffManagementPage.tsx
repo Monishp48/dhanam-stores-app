@@ -503,10 +503,10 @@ export function StaffManagementPage({ embedded = false }: StaffManagementPagePro
       {!embedded && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="font-display text-xl font-bold text-slate-900 tracking-tight">
+            <h1 className="font-editorial text-2xl font-bold text-[#252B27] tracking-tight">
               Staff &amp; Delivery Team Control
             </h1>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-[#5A635C] mt-0.5">
               Create staff &amp; delivery logins, enforce 25 granular permissions, inspect activity logs, and assign delivery routes.
             </p>
           </div>
@@ -515,7 +515,7 @@ export function StaffManagementPage({ embedded = false }: StaffManagementPagePro
               type="button"
               onClick={loadData}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700"
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#E6E2D3] bg-white hover:bg-[#FAF8F0] text-xs font-medium text-[#252B27]"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               Refresh
@@ -523,7 +523,7 @@ export function StaffManagementPage({ embedded = false }: StaffManagementPagePro
             <button
               type="button"
               onClick={() => setCreateOpen(true)}
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-medium"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium shadow-sm"
             >
               <UserPlus className="w-3.5 h-3.5" />
               Add Staff / Delivery User
@@ -534,13 +534,13 @@ export function StaffManagementPage({ embedded = false }: StaffManagementPagePro
 
       {embedded && (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-[#5A635C]">
             Manage Staff, Delivery &amp; Admin accounts, employee IDs, password reset codes, customer portal status &amp; permissions.
           </p>
           <button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-medium"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium shadow-sm"
           >
             <UserPlus className="w-3.5 h-3.5" />
             Add Staff / Delivery User
@@ -550,36 +550,36 @@ export function StaffManagementPage({ embedded = false }: StaffManagementPagePro
 
       {/* KPI Summary & Sub-section Switcher */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        <div className="bg-white border border-slate-200 rounded-xl p-3">
-          <p className="text-[11px] text-slate-500">Total Team</p>
-          <p className="text-lg font-bold font-mono text-slate-900 mt-0.5">{counts.total}</p>
+        <div className="bg-white border border-[#E6E2D3] rounded-xl p-3">
+          <p className="text-[11px] text-[#5A635C]">Total Team</p>
+          <p className="text-lg font-bold font-mono text-[#252B27] mt-0.5">{counts.total}</p>
         </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-3">
-          <p className="text-[11px] text-slate-500">Store Staff</p>
-          <p className="text-lg font-bold font-mono text-[#5B21B6] mt-0.5">{counts.staff}</p>
+        <div className="bg-white border border-[#E6E2D3] rounded-xl p-3">
+          <p className="text-[11px] text-[#5A635C]">Store Staff</p>
+          <p className="text-lg font-bold font-mono text-[#174D35] mt-0.5">{counts.staff}</p>
         </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-3">
-          <p className="text-[11px] text-slate-500">Delivery Team</p>
-          <p className="text-lg font-bold font-mono text-sky-700 mt-0.5">{counts.delivery}</p>
+        <div className="bg-white border border-[#E6E2D3] rounded-xl p-3">
+          <p className="text-[11px] text-[#5A635C]">Delivery Team</p>
+          <p className="text-lg font-bold font-mono text-[#39865A] mt-0.5">{counts.delivery}</p>
         </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-3">
-          <p className="text-[11px] text-slate-500">Customer Accounts</p>
-          <p className="text-lg font-bold font-mono text-slate-900 mt-0.5">{customerUsers.length}</p>
+        <div className="bg-white border border-[#E6E2D3] rounded-xl p-3">
+          <p className="text-[11px] text-[#5A635C]">Customer Accounts</p>
+          <p className="text-lg font-bold font-mono text-[#252B27] mt-0.5">{customerUsers.length}</p>
         </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-3 col-span-2 sm:col-span-1">
-          <p className="text-[11px] text-slate-500">Active Deliveries</p>
-          <p className="text-lg font-bold font-mono text-amber-700 mt-0.5">{pendingDeliveryOrders.length}</p>
+        <div className="bg-white border border-[#E6E2D3] rounded-xl p-3 col-span-2 sm:col-span-1">
+          <p className="text-[11px] text-[#5A635C]">Active Deliveries</p>
+          <p className="text-lg font-bold font-mono text-[#8C6518] mt-0.5">{pendingDeliveryOrders.length}</p>
         </div>
       </div>
 
       {/* Section Tabs + Search */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-slate-200/70 rounded-lg">
+        <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#EFECE0] rounded-lg">
           <button
             type="button"
             onClick={() => setSection('team')}
-            className={`h-8 px-3.5 rounded-md text-xs font-medium ${
-              section === 'team' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+            className={`h-8 px-3.5 rounded-md text-xs font-medium transition-colors ${
+              section === 'team' ? 'bg-white text-[#174D35] shadow-sm font-semibold' : 'text-[#5A635C] hover:text-[#252B27]'
             }`}
           >
             Team Accounts &amp; Permissions ({teamUsers.length})
@@ -587,8 +587,8 @@ export function StaffManagementPage({ embedded = false }: StaffManagementPagePro
           <button
             type="button"
             onClick={() => setSection('assignments')}
-            className={`inline-flex items-center gap-1.5 h-8 px-3.5 rounded-md text-xs font-medium ${
-              section === 'assignments' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+            className={`inline-flex items-center gap-1.5 h-8 px-3.5 rounded-md text-xs font-medium transition-colors ${
+              section === 'assignments' ? 'bg-white text-[#174D35] shadow-sm font-semibold' : 'text-[#5A635C] hover:text-[#252B27]'
             }`}
           >
             <Truck className="w-3.5 h-3.5" />
@@ -597,8 +597,8 @@ export function StaffManagementPage({ embedded = false }: StaffManagementPagePro
           <button
             type="button"
             onClick={() => setSection('resets')}
-            className={`inline-flex items-center gap-1.5 h-8 px-3.5 rounded-md text-xs font-medium ${
-              section === 'resets' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+            className={`inline-flex items-center gap-1.5 h-8 px-3.5 rounded-md text-xs font-medium transition-colors ${
+              section === 'resets' ? 'bg-white text-[#174D35] shadow-sm font-semibold' : 'text-[#5A635C] hover:text-[#252B27]'
             }`}
           >
             <KeyRound className="w-3.5 h-3.5" />
@@ -607,8 +607,8 @@ export function StaffManagementPage({ embedded = false }: StaffManagementPagePro
           <button
             type="button"
             onClick={() => setSection('customers')}
-            className={`inline-flex items-center gap-1.5 h-8 px-3.5 rounded-md text-xs font-medium ${
-              section === 'customers' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+            className={`inline-flex items-center gap-1.5 h-8 px-3.5 rounded-md text-xs font-medium transition-colors ${
+              section === 'customers' ? 'bg-white text-[#174D35] shadow-sm font-semibold' : 'text-[#5A635C] hover:text-[#252B27]'
             }`}
           >
             <UserCheck className="w-3.5 h-3.5" />
@@ -618,14 +618,14 @@ export function StaffManagementPage({ embedded = false }: StaffManagementPagePro
 
         {section === 'team' && (
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center gap-1 p-1 bg-slate-200/70 rounded-lg">
+            <div className="inline-flex items-center gap-1 p-1 bg-[#EFECE0] rounded-lg">
               {(['all', 'staff', 'delivery', 'admin'] as const).map((rf) => (
                 <button
                   key={rf}
                   type="button"
                   onClick={() => setRoleFilter(rf)}
                   className={`h-7 px-2.5 rounded text-xs font-medium capitalize ${
-                    roleFilter === rf ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+                    roleFilter === rf ? 'bg-white text-[#174D35] shadow-sm font-semibold' : 'text-[#5A635C]'
                   }`}
                 >
                   {rf}
@@ -677,28 +677,28 @@ export function StaffManagementPage({ embedded = false }: StaffManagementPagePro
               const statusVal: AccountStatus = (u.status || (u.is_active ? 'active' : 'inactive')) as AccountStatus;
               const statusDisplay = statusVal === 'active' ? 'Active' : statusVal === 'suspended' ? 'Suspended' : 'Inactive';
               return (
-                <div key={u.id} className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 space-y-4">
+                <div key={u.id} className="bg-white border border-[#E6E2D3] rounded-xl p-4 sm:p-5 space-y-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-sm font-semibold text-slate-900">{u.full_name}</h3>
+                        <h3 className="text-sm font-semibold text-[#252B27]">{u.full_name}</h3>
                         {u.employee_code && (
-                          <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-violet-50 text-[#4C1D95] border border-violet-200">
+                          <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-[#F5EDD6] text-[#174D35] border border-[#D5A642]/50">
                             {u.employee_code}
                           </span>
                         )}
-                        <span className="text-[11px] font-semibold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                        <span className="text-[11px] font-semibold uppercase px-2 py-0.5 rounded bg-[#EFECE0] text-[#252B27]">
                           {u.role}
                         </span>
                         <StatusText status={statusDisplay} />
                         {u.role === 'delivery' && u.delivery_area && (
-                          <span className="inline-flex items-center gap-1 text-[11px] text-sky-700 font-medium">
+                          <span className="inline-flex items-center gap-1 text-[11px] text-[#39865A] font-medium">
                             <MapPin className="w-3 h-3" />
                             {u.delivery_area}
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-slate-500 font-mono">
+                      <p className="text-xs text-[#5A635C] font-mono">
                         {u.email}
                         {u.mobile ? ` · ${u.mobile}` : ''}
                         {u.last_login_at ? ` · Last login: ${formatDateTimeIST(u.last_login_at)}` : ' · Never logged in'}
@@ -709,7 +709,7 @@ export function StaffManagementPage({ embedded = false }: StaffManagementPagePro
                       <button
                         type="button"
                         onClick={() => openEditModal(u)}
-                        className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700"
+                        className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-[#E6E2D3] hover:bg-[#FAF8F0] text-xs font-medium text-[#252B27]"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                         Edit / Reset Password
@@ -717,7 +717,7 @@ export function StaffManagementPage({ embedded = false }: StaffManagementPagePro
                       <button
                         type="button"
                         onClick={() => openActivityModal(u)}
-                        className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700"
+                        className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-[#E6E2D3] hover:bg-[#FAF8F0] text-xs font-medium text-[#252B27]"
                       >
                         <History className="w-3.5 h-3.5" />
                         Activity
@@ -726,7 +726,7 @@ export function StaffManagementPage({ embedded = false }: StaffManagementPagePro
                         aria-label={`Account status for ${u.full_name}`}
                         value={statusVal}
                         onChange={(e) => handleStatusChange(u, e.target.value as AccountStatus)}
-                        className="h-8 px-2 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700"
+                        className="h-8 px-2 rounded-lg border border-[#E6E2D3] bg-white text-xs font-medium text-[#252B27]"
                       >
                         <option value="active">Active</option>
                         <option value="inactive">Inactive</option>
@@ -745,45 +745,45 @@ export function StaffManagementPage({ embedded = false }: StaffManagementPagePro
 
                   {/* Staff 25-Permission Matrix */}
                   {u.role === 'staff' && (
-                    <div className="pt-3 border-t border-slate-100 space-y-3">
+                    <div className="pt-3 border-t border-[#EFECE0] space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-[11px] font-semibold text-slate-600 flex items-center gap-1.5">
-                          <ShieldCheck className="w-3.5 h-3.5 text-[#5B21B6]" />
+                        <p className="text-[11px] font-semibold text-[#5A635C] flex items-center gap-1.5">
+                          <ShieldCheck className="w-3.5 h-3.5 text-[#174D35]" />
                           Granular Staff Permissions (25 controls · strictly enforced on server &amp; UI):
                         </p>
                         <div className="flex flex-wrap items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => handleApplyStaffPreset(u, 'cashier')}
-                            className="h-6 px-2 rounded border border-slate-200 hover:bg-slate-100 text-[11px] font-medium text-slate-700"
+                            className="h-6 px-2 rounded border border-[#E6E2D3] hover:bg-[#FAF8F0] text-[11px] font-medium text-[#252B27]"
                           >
                             Preset: Cashier
                           </button>
                           <button
                             type="button"
                             onClick={() => handleApplyStaffPreset(u, 'inventory')}
-                            className="h-6 px-2 rounded border border-slate-200 hover:bg-slate-100 text-[11px] font-medium text-slate-700"
+                            className="h-6 px-2 rounded border border-[#E6E2D3] hover:bg-[#FAF8F0] text-[11px] font-medium text-[#252B27]"
                           >
                             Preset: Inventory
                           </button>
                           <button
                             type="button"
                             onClick={() => handleApplyStaffPreset(u, 'print')}
-                            className="h-6 px-2 rounded border border-slate-200 hover:bg-slate-100 text-[11px] font-medium text-slate-700"
+                            className="h-6 px-2 rounded border border-[#E6E2D3] hover:bg-[#FAF8F0] text-[11px] font-medium text-[#252B27]"
                           >
                             Preset: Print Desk
                           </button>
                           <button
                             type="button"
                             onClick={() => handleApplyStaffPreset(u, 'manager')}
-                            className="h-6 px-2 rounded border border-violet-200 bg-violet-50 hover:bg-violet-100 text-[11px] font-medium text-[#4C1D95]"
+                            className="h-6 px-2 rounded border border-[#D5A642]/50 bg-[#F5EDD6] hover:bg-[#EFECE0] text-[11px] font-medium text-[#174D35]"
                           >
                             Preset: Manager
                           </button>
                           <button
                             type="button"
                             onClick={() => handleApplyStaffPreset(u, 'clear')}
-                            className="h-6 px-2 rounded border border-slate-200 hover:bg-rose-50 text-[11px] font-medium text-rose-700"
+                            className="h-6 px-2 rounded border border-[#E6E2D3] hover:bg-rose-50 text-[11px] font-medium text-rose-700"
                           >
                             Clear All
                           </button>
@@ -792,18 +792,18 @@ export function StaffManagementPage({ embedded = false }: StaffManagementPagePro
 
                       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                         {PERMISSION_GROUPS.map((grp) => (
-                          <div key={grp.title} className="rounded-lg border border-slate-200 bg-slate-50/50 p-3 space-y-2">
-                            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                          <div key={grp.title} className="rounded-lg border border-[#E6E2D3] bg-[#FAF8F0]/70 p-3 space-y-2">
+                            <p className="text-[11px] font-semibold uppercase tracking-wide text-[#5A635C]">
                               {grp.title}
                             </p>
                             <div className="space-y-1.5">
                               {grp.keys.map((pk) => (
-                                <label key={pk} className="flex items-start gap-2 text-xs text-slate-700 cursor-pointer">
+                                <label key={pk} className="flex items-start gap-2 text-xs text-[#252B27] cursor-pointer">
                                   <input
                                     type="checkbox"
                                     checked={Boolean(u.permissions?.[pk])}
                                     onChange={() => handleToggleStaffPerm(u, pk)}
-                                    className="mt-0.5 rounded border-slate-300 accent-[#5B21B6]"
+                                    className="mt-0.5 rounded border-[#E6E2D3] accent-[#174D35]"
                                   />
                                   <span className="leading-snug">{STAFF_PERMISSION_LABELS[pk]}</span>
                                 </label>
@@ -817,9 +817,9 @@ export function StaffManagementPage({ embedded = false }: StaffManagementPagePro
 
                   {/* Delivery 6-Permission Matrix */}
                   {u.role === 'delivery' && (
-                    <div className="pt-3 border-t border-slate-100 space-y-2">
-                      <p className="text-[11px] font-semibold text-slate-600 flex items-center gap-1.5">
-                        <Truck className="w-3.5 h-3.5 text-sky-700" />
+                    <div className="pt-3 border-t border-[#EFECE0] space-y-2">
+                      <p className="text-[11px] font-semibold text-[#5A635C] flex items-center gap-1.5">
+                        <Truck className="w-3.5 h-3.5 text-[#39865A]" />
                         Delivery Person Access &amp; Field Restrictions:
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -829,13 +829,13 @@ export function StaffManagementPage({ embedded = false }: StaffManagementPagePro
                           return (
                             <label
                               key={dk}
-                              className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs text-slate-700 cursor-pointer"
+                              className="flex items-center gap-2 rounded-lg border border-[#E6E2D3] bg-[#FAF8F0]/70 px-3 py-2 text-xs text-[#252B27] cursor-pointer"
                             >
                               <input
                                 type="checkbox"
                                 checked={Boolean(checked)}
                                 onChange={() => handleToggleDeliveryPerm(u, dk)}
-                                className="rounded border-slate-300 accent-[#5B21B6]"
+                                className="rounded border-[#E6E2D3] accent-[#174D35]"
                               />
                               <span>{DELIVERY_PERMISSION_LABELS[dk]}</span>
                             </label>
@@ -947,16 +947,16 @@ export function StaffManagementPage({ embedded = false }: StaffManagementPagePro
                           </p>
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
-                          <span className="uppercase text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                          <span className="uppercase text-[11px] font-semibold px-2 py-0.5 rounded bg-[#EFECE0] text-[#252B27]">
                             {r.role}
                           </span>
                           {r.employee_code && (
-                            <span className="ml-1.5 font-mono text-[11px] text-[#5B21B6] font-semibold">
+                            <span className="ml-1.5 font-mono text-[11px] text-[#174D35] font-semibold">
                               {r.employee_code}
                             </span>
                           )}
                         </td>
-                        <td className="px-4 py-3 font-mono text-slate-700">{r.identifier}</td>
+                        <td className="px-4 py-3 font-mono text-[#252B27]">{r.identifier}</td>
                         <td className="px-4 py-3">
                           <StatusText
                             status={
@@ -970,13 +970,13 @@ export function StaffManagementPage({ embedded = false }: StaffManagementPagePro
                             }
                           />
                         </td>
-                        <td className="px-4 py-3 text-slate-500 whitespace-nowrap">
+                        <td className="px-4 py-3 text-[#5A635C] whitespace-nowrap">
                           {formatDateTimeIST(r.created_at)}
                         </td>
                         <td className="px-4 py-3 text-right whitespace-nowrap">
                           {issued ? (
-                            <div className="inline-flex items-center gap-2 bg-violet-50 border border-violet-200 rounded-lg px-2.5 py-1.5">
-                              <span className="font-mono font-bold text-sm text-[#4C1D95] tracking-wider">
+                            <div className="inline-flex items-center gap-2 bg-[#F5EDD6] border border-[#D5A642]/50 rounded-lg px-2.5 py-1.5">
+                              <span className="font-mono font-bold text-sm text-[#174D35] tracking-wider">
                                 {issued.reset_code}
                               </span>
                               <button
@@ -985,17 +985,17 @@ export function StaffManagementPage({ embedded = false }: StaffManagementPagePro
                                   navigator.clipboard?.writeText(issued.reset_code).catch(() => {});
                                   notify(`Copied reset code ${issued.reset_code}`, 'info');
                                 }}
-                                className="p-1 text-[#5B21B6] hover:bg-violet-100 rounded"
+                                className="p-1 text-[#174D35] hover:bg-[#EFECE0] rounded"
                                 title="Copy reset code"
                               >
                                 <Copy className="w-3.5 h-3.5" />
                               </button>
-                              <span className="text-[10px] text-slate-500">
+                              <span className="text-[10px] text-[#5A635C]">
                                 Exp {formatDateTimeIST(issued.expires_at)}
                               </span>
                             </div>
                           ) : r.status === 'Completed' ? (
-                            <span className="text-[11px] text-slate-400">
+                            <span className="text-[11px] text-[#5A635C]">
                               Completed {r.resolved_at ? formatDateTimeIST(r.resolved_at) : ''}
                             </span>
                           ) : (
@@ -1003,7 +1003,7 @@ export function StaffManagementPage({ embedded = false }: StaffManagementPagePro
                               type="button"
                               disabled={issuingId === r.id}
                               onClick={() => handleIssueResetCode(r.id)}
-                              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] disabled:opacity-50 text-white text-xs font-medium"
+                              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[#174D35] hover:bg-[#113B29] disabled:opacity-50 text-white text-xs font-medium"
                             >
                               <KeyRound className="w-3.5 h-3.5" />
                               {issuingId === r.id
@@ -1026,7 +1026,7 @@ export function StaffManagementPage({ embedded = false }: StaffManagementPagePro
 
       {/* CUSTOMER PORTAL ACCOUNTS TAB */}
       {section === 'customers' && (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div className="bg-white border border-[#E6E2D3] rounded-xl overflow-hidden">
           {filteredCustomerUsers.length === 0 ? (
             <EmptyState
               icon={<UserCheck className="w-5 h-5" />}
@@ -1036,29 +1036,29 @@ export function StaffManagementPage({ embedded = false }: StaffManagementPagePro
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+                <thead className="bg-[#FAF8F0] border-b border-[#E6E2D3] text-[#5A635C]">
                   <tr>
-                    <th className="px-4 py-2.5 text-left font-medium">Customer</th>
-                    <th className="px-4 py-2.5 text-left font-medium">Email &amp; Mobile</th>
-                    <th className="px-4 py-2.5 text-left font-medium">Tier / Address</th>
-                    <th className="px-4 py-2.5 text-left font-medium">Last Login</th>
-                    <th className="px-4 py-2.5 text-left font-medium">Portal Status</th>
-                    <th className="px-4 py-2.5 text-right font-medium">Control</th>
+                    <th className="px-4 py-2.5 text-left font-semibold">Customer</th>
+                    <th className="px-4 py-2.5 text-left font-semibold">Email &amp; Mobile</th>
+                    <th className="px-4 py-2.5 text-left font-semibold">Tier / Address</th>
+                    <th className="px-4 py-2.5 text-left font-semibold">Last Login</th>
+                    <th className="px-4 py-2.5 text-left font-semibold">Portal Status</th>
+                    <th className="px-4 py-2.5 text-right font-semibold">Control</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#EFECE0]">
                   {filteredCustomerUsers.map((cu) => {
                     const st: AccountStatus = (cu.status || (cu.is_active ? 'active' : 'inactive')) as AccountStatus;
                     const display = st === 'active' ? 'Active' : st === 'suspended' ? 'Suspended' : 'Inactive';
                     return (
                       <tr key={cu.id}>
-                        <td className="px-4 py-3 font-semibold text-slate-900">{cu.full_name}</td>
-                        <td className="px-4 py-3 font-mono text-slate-600">
+                        <td className="px-4 py-3 font-semibold text-[#252B27]">{cu.full_name}</td>
+                        <td className="px-4 py-3 font-mono text-[#5A635C]">
                           <div>{cu.email}</div>
-                          <div className="text-[11px] text-slate-500">{cu.mobile || '—'}</div>
+                          <div className="text-[11px] text-[#5A635C]">{cu.mobile || '—'}</div>
                         </td>
-                        <td className="px-4 py-3 text-slate-600 max-w-xs">
-                          <span className="capitalize font-medium text-[#5B21B6]">{cu.pricing_tier || 'retail'}</span>
+                        <td className="px-4 py-3 text-[#5A635C] max-w-xs">
+                          <span className="capitalize font-medium text-[#174D35]">{cu.pricing_tier || 'retail'}</span>
                           {cu.address && <p className="text-[11px] text-slate-500 truncate">{cu.address}</p>}
                         </td>
                         <td className="px-4 py-3 text-slate-500 whitespace-nowrap">
@@ -1218,20 +1218,20 @@ export function StaffManagementPage({ embedded = false }: StaffManagementPagePro
                   <button
                     type="button"
                     onClick={() => setCreateForm({ ...createForm, permissions: { ...FULL_ADMIN_PERMISSIONS } })}
-                    className="inline-flex items-center gap-1 h-6 px-2 rounded border border-violet-200 bg-violet-50 text-[11px] text-[#4C1D95]"
+                    className="inline-flex items-center gap-1 h-6 px-2 rounded border border-[#D5A642]/50 bg-[#F5EDD6] text-[11px] text-[#174D35]"
                   >
                     <CheckSquare className="w-3 h-3" /> All
                   </button>
                   <button
                     type="button"
                     onClick={() => setCreateForm({ ...createForm, permissions: presetPermissions('clear') })}
-                    className="inline-flex items-center gap-1 h-6 px-2 rounded border border-slate-200 text-[11px]"
+                    className="inline-flex items-center gap-1 h-6 px-2 rounded border border-[#E6E2D3] text-[11px]"
                   >
                     <Square className="w-3 h-3" /> None
                   </button>
                 </div>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-60 overflow-y-auto p-2 bg-slate-50 rounded-lg border border-slate-200">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-60 overflow-y-auto p-2 bg-[#FAF8F0] rounded-lg border border-[#E6E2D3]">
                 {(Object.keys(STAFF_PERMISSION_LABELS) as Array<keyof StaffPermissions>).map((pk) => (
                   <label key={pk} className="flex items-start gap-2 cursor-pointer">
                     <input
@@ -1243,7 +1243,7 @@ export function StaffManagementPage({ embedded = false }: StaffManagementPagePro
                           permissions: { ...createForm.permissions, [pk]: e.target.checked },
                         })
                       }
-                      className="mt-0.5 rounded accent-[#5B21B6]"
+                      className="mt-0.5 rounded accent-[#174D35]"
                     />
                     <span>{STAFF_PERMISSION_LABELS[pk]}</span>
                   </label>
@@ -1253,8 +1253,8 @@ export function StaffManagementPage({ embedded = false }: StaffManagementPagePro
           )}
 
           {createForm.role === 'delivery' && (
-            <div className="pt-3 border-t border-slate-200 space-y-2">
-              <p className="font-semibold text-slate-900">Delivery Field Permissions</p>
+            <div className="pt-3 border-t border-[#E6E2D3] space-y-2">
+              <p className="font-semibold text-[#252B27]">Delivery Field Permissions</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {(Object.keys(DELIVERY_PERMISSION_LABELS) as Array<keyof DeliveryPermissions>).map((dk) => (
                   <label key={dk} className="flex items-center gap-2 cursor-pointer">
@@ -1267,7 +1267,7 @@ export function StaffManagementPage({ embedded = false }: StaffManagementPagePro
                           delivery_permissions: { ...createForm.delivery_permissions, [dk]: e.target.checked },
                         })
                       }
-                      className="rounded accent-[#5B21B6]"
+                      className="rounded accent-[#174D35]"
                     />
                     <span>{DELIVERY_PERMISSION_LABELS[dk]}</span>
                   </label>
@@ -1280,14 +1280,14 @@ export function StaffManagementPage({ embedded = false }: StaffManagementPagePro
             <button
               type="button"
               onClick={() => setCreateOpen(false)}
-              className="h-9 px-3.5 rounded-lg border border-slate-200 font-medium"
+              className="h-9 px-3.5 rounded-lg border border-[#E6E2D3] font-medium"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={creating}
-              className="h-9 px-4 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] disabled:opacity-50 text-white font-medium"
+              className="h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] disabled:opacity-50 text-white font-medium"
             >
               {creating ? 'Creating...' : 'Create Account'}
             </button>
@@ -1389,7 +1389,7 @@ export function StaffManagementPage({ embedded = false }: StaffManagementPagePro
             <button
               type="submit"
               disabled={savingEdit}
-              className="h-9 px-4 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] disabled:opacity-50 text-white font-medium"
+              className="h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] disabled:opacity-50 text-white font-medium"
             >
               {savingEdit ? 'Saving...' : 'Save Changes'}
             </button>

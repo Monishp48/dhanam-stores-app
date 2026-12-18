@@ -275,7 +275,7 @@ export async function buildTemplateWorkbookBuffer(
     cell.fill = {
       type: 'pattern',
       pattern: 'solid',
-      fgColor: { argb: col.required ? 'FF5B21B6' : 'FF1E293B' },
+      fgColor: { argb: col.required ? 'FF174D35' : 'FF252B27' },
     };
     cell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
     cell.border = {
@@ -305,7 +305,7 @@ export async function buildTemplateWorkbookBuffer(
         cell.fill = {
           type: 'pattern',
           pattern: 'solid',
-          fgColor: { argb: 'FFF5F3FF' },
+          fgColor: { argb: 'FFFAF8F0' },
         };
       }
     });
@@ -357,7 +357,7 @@ export async function buildTemplateWorkbookBuffer(
 
   inst.mergeCells('A2:C2');
   const subCell = inst.getCell('A2');
-  subCell.value = `${meta.subtitle} Mandatory columns have purple headers in "${meta.sheetName}". Do not rename column headers.`;
+  subCell.value = `${meta.subtitle} Mandatory columns have forest green headers in "${meta.sheetName}". Do not rename column headers.`;
   subCell.font = { name: 'Calibri', size: 10.5, italic: true, color: { argb: 'FF334155' } };
   subCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } };
   inst.getRow(2).height = 24;
@@ -380,7 +380,7 @@ export async function buildTemplateWorkbookBuffer(
       name: 'Calibri',
       size: 10.5,
       bold: col.required,
-      color: { argb: col.required ? 'FF5B21B6' : 'FF64748B' },
+      color: { argb: col.required ? 'FF174D35' : 'FF64748B' },
     };
   });
 

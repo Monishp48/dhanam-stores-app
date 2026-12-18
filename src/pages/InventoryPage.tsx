@@ -241,13 +241,13 @@ export function InventoryPage({
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-xl font-bold text-slate-900 tracking-tight">Inventory &amp; Suppliers</h1>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h1 className="font-editorial text-2xl font-bold text-[#252B27] tracking-tight">Inventory &amp; Suppliers</h1>
+          <p className="text-xs text-[#5A635C] mt-0.5">
             Stock adjustments, expiry alerts, supplier directory &amp; confirmed purchase entries
           </p>
         </div>
 
-        <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg self-start sm:self-auto overflow-x-auto max-w-full">
+        <div className="flex items-center gap-1 p-1 bg-[#EFECE0] border border-[#E6E2D3] rounded-lg self-start sm:self-auto overflow-x-auto max-w-full">
           {(
             [
               ['stock', 'Stock Levels'],
@@ -262,7 +262,7 @@ export function InventoryPage({
               type="button"
               onClick={() => setTab(key)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap transition-colors ${
-                tab === key ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+                tab === key ? 'bg-white text-[#174D35] font-semibold shadow-sm' : 'text-[#5A635C] hover:text-[#252B27]'
               }`}
             >
               {label}
@@ -273,22 +273,22 @@ export function InventoryPage({
 
       {/* Valuation Summary Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <p className="text-xs text-slate-500">Active SKUs</p>
-          <p className="text-xl font-bold font-mono tabular-nums text-slate-900 mt-1">{products.length}</p>
+        <div className="bg-white border border-[#E6E2D3] rounded-xl p-4">
+          <p className="text-xs text-[#5A635C]">Active SKUs</p>
+          <p className="text-xl font-bold font-mono tabular-nums text-[#252B27] mt-1">{products.length}</p>
         </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <p className="text-xs text-slate-500">Inventory Cost Value</p>
-          <p className="text-xl font-bold font-mono tabular-nums text-slate-900 mt-1">
+        <div className="bg-white border border-[#E6E2D3] rounded-xl p-4">
+          <p className="text-xs text-[#5A635C]">Inventory Cost Value</p>
+          <p className="text-xl font-bold font-mono tabular-nums text-[#252B27] mt-1">
             {canViewFinancials ? formatINR(totalCostVal) : 'Restricted'}
           </p>
         </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <p className="text-xs text-slate-500">Inventory Retail Value</p>
-          <p className="text-xl font-bold font-mono tabular-nums text-[#5B21B6] mt-1">{formatINR(totalRetailVal)}</p>
+        <div className="bg-white border border-[#E6E2D3] rounded-xl p-4">
+          <p className="text-xs text-[#5A635C]">Inventory Retail Value</p>
+          <p className="text-xl font-bold font-mono tabular-nums text-[#174D35] mt-1">{formatINR(totalRetailVal)}</p>
         </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <p className="text-xs text-slate-500">Supplier Balance Due</p>
+        <div className="bg-white border border-[#E6E2D3] rounded-xl p-4">
+          <p className="text-xs text-[#5A635C]">Supplier Balance Due</p>
           <p className="text-xl font-bold font-mono tabular-nums text-amber-700 mt-1">
             {canViewFinancials
               ? formatINR(suppliers.reduce((s, x) => s + Number(x.outstanding_balance || 0), 0))
@@ -298,25 +298,25 @@ export function InventoryPage({
       </div>
 
       {tab === 'stock' && (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <div className="p-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
+        <div className="bg-white border border-[#E6E2D3] rounded-xl overflow-hidden">
+          <div className="p-3.5 border-b border-[#E6E2D3] flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex items-center gap-2 flex-1 min-w-[220px]">
               <div className="relative flex-1">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[#5A635C] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={stockSearch}
                   onChange={(e) => setStockSearch(e.target.value)}
                   placeholder="Filter stock by product name, Tamil name, barcode or rack..."
-                  className="w-full h-9 pl-9 pr-3 text-xs rounded-lg border border-slate-300 bg-white"
+                  className="w-full h-9 pl-9 pr-3 text-xs rounded-lg border border-[#E6E2D3] bg-[#FAF8F0] focus:bg-white focus:border-[#174D35] focus:outline-none"
                 />
               </div>
               <button
                 type="button"
                 onClick={() => setScannerOpen(true)}
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#E6E2D3] bg-white hover:bg-[#FAF8F0] text-xs font-medium text-[#252B27] whitespace-nowrap"
               >
-                <Camera className="w-3.5 h-3.5 text-[#5B21B6]" />
+                <Camera className="w-3.5 h-3.5 text-[#174D35]" />
                 Scan Barcode
               </button>
             </div>
@@ -327,9 +327,9 @@ export function InventoryPage({
                     type="button"
                     onClick={() => setSheetOpen(true)}
                     disabled={products.length === 0}
-                    className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-50 text-xs font-medium text-slate-700 whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#E6E2D3] bg-white hover:bg-[#FAF8F0] disabled:opacity-50 text-xs font-medium text-[#252B27] whitespace-nowrap"
                   >
-                    <Barcode className="w-3.5 h-3.5" />
+                    <Barcode className="w-3.5 h-3.5 text-[#174D35]" />
                     Print Barcode Labels
                   </button>
                 )}
@@ -337,7 +337,7 @@ export function InventoryPage({
                   type="button"
                   onClick={handlePrintInventoryReport}
                   disabled={filteredStockProducts.length === 0}
-                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] disabled:opacity-50 text-white text-xs font-medium whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#174D35] hover:bg-[#113B29] disabled:opacity-50 text-white text-xs font-medium whitespace-nowrap"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   Print Inventory Report
@@ -350,7 +350,7 @@ export function InventoryPage({
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+                <thead className="bg-[#FAF8F0] border-b border-[#E6E2D3] text-[#5A635C]">
                   <tr>
                     <th className="px-4 py-2.5 text-left font-medium">Product</th>
                     <th className="px-4 py-2.5 text-left font-medium">Category · Rack</th>
@@ -361,7 +361,7 @@ export function InventoryPage({
                     {isAdmin && <th className="px-4 py-2.5 text-right font-medium">Adjust</th>}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#EFECE0]">
                   {filteredStockProducts.map((p) => (
                     <tr key={p.id} className="hover:bg-slate-50/70">
                       <td className="px-4 py-2.5">
@@ -521,14 +521,14 @@ export function InventoryPage({
               <button
                 type="button"
                 onClick={() => setSupModal(true)}
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-medium"
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add Supplier
               </button>
             </div>
           )}
-          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+          <div className="bg-white border border-[#E6E2D3] rounded-xl overflow-hidden">
             {suppliers.length === 0 ? (
               <EmptyState
                 icon={<Truck className="w-5 h-5" />}
@@ -538,7 +538,7 @@ export function InventoryPage({
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+                  <thead className="bg-[#FAF8F0] border-b border-[#E6E2D3] text-[#5A635C]">
                     <tr>
                       <th className="px-4 py-2.5 text-left font-medium">Supplier</th>
                       <th className="px-4 py-2.5 text-left font-medium">Contact</th>
@@ -547,20 +547,20 @@ export function InventoryPage({
                       {isAdmin && <th className="px-4 py-2.5 text-right font-medium">Actions</th>}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#EFECE0]">
                     {suppliers.map((s) => (
                       <tr key={s.id}>
                         <td className="px-4 py-2.5">
-                          <p className="font-semibold text-slate-900">{s.name}</p>
-                          {s.gstin && <p className="text-[11px] font-mono text-slate-400">GSTIN: {s.gstin}</p>}
+                          <p className="font-semibold text-[#252B27]">{s.name}</p>
+                          {s.gstin && <p className="text-[11px] font-mono text-[#5A635C]">GSTIN: {s.gstin}</p>}
                         </td>
-                        <td className="px-4 py-2.5 text-slate-600">
+                        <td className="px-4 py-2.5 text-[#5A635C]">
                           <p className="font-mono">{s.mobile || '—'}</p>
-                          <p className="text-[11px] text-slate-400 truncate max-w-[200px]">{s.address}</p>
+                          <p className="text-[11px] text-[#5A635C]/80 truncate max-w-[200px]">{s.address}</p>
                         </td>
-                        <td className="px-4 py-2.5 text-slate-600 max-w-[220px] truncate">{s.products_supplied || '—'}</td>
+                        <td className="px-4 py-2.5 text-[#5A635C] max-w-[220px] truncate">{s.products_supplied || '—'}</td>
                         {canViewFinancials && (
-                          <td className={`px-4 py-2.5 text-right font-mono tabular-nums font-semibold ${s.outstanding_balance > 0 ? 'text-amber-700' : 'text-emerald-700'}`}>
+                          <td className={`px-4 py-2.5 text-right font-mono tabular-nums font-semibold ${s.outstanding_balance > 0 ? 'text-amber-700' : 'text-[#39865A]'}`}>
                             {formatINR(s.outstanding_balance)}
                           </td>
                         )}
@@ -580,7 +580,7 @@ export function InventoryPage({
                                   setPurStatus('confirmed');
                                   setPurItems([{ product_id: products[0].id, quantity: 10, buying_price: products[0].buying_price }]);
                                 }}
-                                className="h-7 px-2.5 rounded-md bg-[#5B21B6] hover:bg-[#4C1D95] text-white font-medium"
+                                className="h-7 px-2.5 rounded-md bg-[#174D35] hover:bg-[#113B29] text-white font-medium"
                               >
                                 Record Purchase
                               </button>
@@ -591,7 +591,7 @@ export function InventoryPage({
                                     setPaySup(s);
                                     setPayAmt(String(s.outstanding_balance));
                                   }}
-                                  className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md border border-slate-200 hover:bg-slate-50 text-slate-700 font-medium"
+                                  className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md border border-[#E6E2D3] hover:bg-[#FAF8F0] text-[#252B27] font-medium"
                                 >
                                   <IndianRupee className="w-3 h-3" />
                                   Pay
@@ -692,8 +692,8 @@ export function InventoryPage({
               />
             </div>
             <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={() => setAdjProduct(null)} className="h-9 px-3.5 rounded-lg border border-slate-200 text-xs font-medium">Cancel</button>
-              <button type="submit" className="h-9 px-4 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-medium">Update Stock</button>
+              <button type="button" onClick={() => setAdjProduct(null)} className="h-9 px-3.5 rounded-lg border border-[#E6E2D3] text-xs font-medium text-[#252B27]">Cancel</button>
+              <button type="submit" className="h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium">Update Stock</button>
             </div>
           </form>
         )}
@@ -725,8 +725,8 @@ export function InventoryPage({
             <textarea rows={2} value={supForm.address} onChange={(e) => setSupForm({ ...supForm, address: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 resize-none" />
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={() => setSupModal(false)} className="h-9 px-3.5 rounded-lg border border-slate-200 text-xs font-medium">Cancel</button>
-            <button type="submit" className="h-9 px-4 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-medium">Save Supplier</button>
+            <button type="button" onClick={() => setSupModal(false)} className="h-9 px-3.5 rounded-lg border border-[#E6E2D3] text-xs font-medium text-[#252B27]">Cancel</button>
+            <button type="submit" className="h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium">Save Supplier</button>
           </div>
         </form>
       </Modal>
@@ -771,7 +771,7 @@ export function InventoryPage({
                   products[0] &&
                   setPurItems((prev) => [...prev, { product_id: products[0].id, quantity: 1, buying_price: products[0].buying_price }])
                 }
-                className="text-xs font-medium text-[#5B21B6] hover:underline"
+                className="text-xs font-medium text-[#174D35] hover:underline"
               >
                 + Add Item
               </button>
@@ -831,8 +831,8 @@ export function InventoryPage({
           </div>
 
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setPurModal(null)} className="h-9 px-3.5 rounded-lg border border-slate-200 text-xs font-medium">Cancel</button>
-            <button type="submit" className="h-9 px-4 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-medium">Save Purchase</button>
+            <button type="button" onClick={() => setPurModal(null)} className="h-9 px-3.5 rounded-lg border border-[#E6E2D3] text-xs font-medium text-[#252B27]">Cancel</button>
+            <button type="submit" className="h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium">Save Purchase</button>
           </div>
         </form>
       </Modal>
@@ -841,26 +841,26 @@ export function InventoryPage({
       <Modal open={Boolean(paySup)} onClose={() => setPaySup(null)} title={paySup ? `Pay Supplier · ${paySup.name}` : 'Pay'} size="sm">
         {paySup && (
           <form onSubmit={handleSupplierPay} className="space-y-3.5">
-            <p className="text-xs text-slate-600">Outstanding: <strong className="font-mono text-amber-700">{formatINR(paySup.outstanding_balance)}</strong></p>
+            <p className="text-xs text-[#5A635C]">Outstanding: <strong className="font-mono text-amber-700">{formatINR(paySup.outstanding_balance)}</strong></p>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Amount Paid (₹) *</label>
-              <input type="number" step="0.01" min="1" required value={payAmt} onChange={(e) => setPayAmt(e.target.value)} className="w-full h-9 px-3 text-sm font-mono rounded-lg border border-slate-300" />
+              <label className="block text-xs font-medium text-[#252B27] mb-1">Amount Paid (₹) *</label>
+              <input type="number" step="0.01" min="1" required value={payAmt} onChange={(e) => setPayAmt(e.target.value)} className="w-full h-9 px-3 text-sm font-mono rounded-lg border border-[#E6E2D3]" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Method</label>
-              <select value={payMethod} onChange={(e) => setPayMethod(e.target.value)} className="w-full h-9 px-3 text-xs rounded-lg border border-slate-300 bg-white">
+              <label className="block text-xs font-medium text-[#252B27] mb-1">Method</label>
+              <select value={payMethod} onChange={(e) => setPayMethod(e.target.value)} className="w-full h-9 px-3 text-xs rounded-lg border border-[#E6E2D3] bg-white">
                 <option value="cash">Cash</option>
                 <option value="upi">UPI / Paytm</option>
                 <option value="bank">Bank Transfer</option>
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Reference No.</label>
-              <input value={payRef} onChange={(e) => setPayRef(e.target.value)} className="w-full h-9 px-3 text-sm font-mono rounded-lg border border-slate-300" />
+              <label className="block text-xs font-medium text-[#252B27] mb-1">Reference No.</label>
+              <input value={payRef} onChange={(e) => setPayRef(e.target.value)} className="w-full h-9 px-3 text-sm font-mono rounded-lg border border-[#E6E2D3]" />
             </div>
             <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={() => setPaySup(null)} className="h-9 px-3.5 rounded-lg border border-slate-200 text-xs font-medium">Cancel</button>
-              <button type="submit" className="h-9 px-4 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-medium">Record Payment</button>
+              <button type="button" onClick={() => setPaySup(null)} className="h-9 px-3.5 rounded-lg border border-[#E6E2D3] text-xs font-medium text-[#252B27]">Cancel</button>
+              <button type="submit" className="h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium">Record Payment</button>
             </div>
           </form>
         )}

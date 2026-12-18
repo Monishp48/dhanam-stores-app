@@ -234,7 +234,7 @@ export function GoogleDriveBackupPanel() {
     <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <Cloud className="w-5 h-5 text-[#5B21B6]" />
+          <Cloud className="w-5 h-5 text-[#174D35]" />
           <div>
             <h2 className="text-sm font-semibold text-slate-900">Google Drive Cloud Backup &amp; Archive</h2>
             <p className="text-xs text-slate-500">
@@ -278,14 +278,14 @@ export function GoogleDriveBackupPanel() {
                 type="button"
                 onClick={handleBackupStoreToDrive}
                 disabled={backingUp}
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] disabled:opacity-60 text-white text-xs font-medium"
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#174D35] hover:bg-[#113B29] disabled:opacity-60 text-white text-xs font-medium"
               >
                 <CloudUpload className="w-3.5 h-3.5" />
                 {backingUp ? 'Uploading Backup...' : 'Save JSON Backup to Drive'}
               </button>
 
               <label className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-800 cursor-pointer">
-                <Upload className="w-3.5 h-3.5 text-[#5B21B6]" />
+                <Upload className="w-3.5 h-3.5 text-[#174D35]" />
                 {uploadingFile ? 'Uploading...' : 'Upload Document'}
                 <input type="file" className="hidden" disabled={uploadingFile} onChange={handleUploadLocalFile} />
               </label>
@@ -374,7 +374,7 @@ export function GoogleDriveBackupPanel() {
                       <tr key={f.id} className="hover:bg-slate-50/70">
                         <td className="px-4 py-2.5">
                           <div className="flex items-center gap-2 min-w-0">
-                            <FileText className="w-3.5 h-3.5 text-[#5B21B6] shrink-0" />
+                            <FileText className="w-3.5 h-3.5 text-[#174D35] shrink-0" />
                             <span className="font-medium text-slate-900 truncate max-w-xs">{f.name}</span>
                           </div>
                         </td>
@@ -482,7 +482,7 @@ export function GoogleDriveBackupPanel() {
                 });
                 setRenameTarget(null);
               }}
-              className="h-9 px-4 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] disabled:opacity-50 text-white text-xs font-medium"
+              className="h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] disabled:opacity-50 text-white text-xs font-medium"
             >
               Continue
             </button>
@@ -551,7 +551,7 @@ export function GoogleDriveBackupPanel() {
                 className={`h-9 px-4 rounded-lg text-white text-xs font-medium ${
                   pendingMutation.type === 'delete'
                     ? 'bg-red-600 hover:bg-red-700'
-                    : 'bg-[#5B21B6] hover:bg-[#4C1D95]'
+                    : 'bg-[#174D35] hover:bg-[#113B29]'
                 } disabled:opacity-60`}
               >
                 {executingMutation

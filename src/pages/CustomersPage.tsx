@@ -135,31 +135,31 @@ export function CustomersPage() {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-xl font-bold text-slate-900 tracking-tight">Customers &amp; Credit Ledger</h1>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h1 className="font-editorial text-2xl font-bold text-[#252B27] tracking-tight">Customers &amp; Credit Ledger</h1>
+          <p className="text-xs text-[#5A635C] mt-0.5">
             {customers.length} customers · Grocery credit due {formatINR(totalCredit)} · Water balance due {formatINR(totalWaterDue)}
           </p>
         </div>
         <button
           type="button"
           onClick={() => setAddOpen(true)}
-          className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-medium self-start sm:self-auto"
+          className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium self-start sm:self-auto"
         >
           <Plus className="w-3.5 h-3.5" />
           Add Customer
         </button>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <div className="p-4 border-b border-slate-200">
+      <div className="bg-white border border-[#E6E2D3] rounded-xl overflow-hidden">
+        <div className="p-4 border-b border-[#E6E2D3]">
           <div className="relative max-w-md">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#5A635C] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search name, mobile, or email..."
-              className="w-full h-9 pl-9 pr-3 text-xs rounded-lg border border-slate-300"
+              className="w-full h-9 pl-9 pr-3 text-xs rounded-lg border border-[#E6E2D3] bg-[#FAF8F0] focus:bg-white focus:border-[#174D35] focus:outline-none"
             />
           </div>
         </div>
@@ -173,7 +173,7 @@ export function CustomersPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+              <thead className="bg-[#FAF8F0] border-b border-[#E6E2D3] text-[#5A635C]">
                 <tr>
                   <th className="px-4 py-2.5 text-left font-medium">Customer</th>
                   <th className="px-4 py-2.5 text-left font-medium">Mobile / Address</th>
@@ -184,7 +184,7 @@ export function CustomersPage() {
                   <th className="px-4 py-2.5 text-right font-medium">Ledger</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#EFECE0]">
                 {filtered.map((c) => (
                   <tr key={c.id} className="hover:bg-slate-50/70">
                     <td className="px-4 py-2.5">
@@ -267,8 +267,8 @@ export function CustomersPage() {
             <textarea rows={2} value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 resize-none" />
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={() => setAddOpen(false)} className="h-9 px-3.5 rounded-lg border border-slate-200 text-xs font-medium">Cancel</button>
-            <button type="submit" className="h-9 px-4 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-medium">Save Customer</button>
+            <button type="button" onClick={() => setAddOpen(false)} className="h-9 px-3.5 rounded-lg border border-[#E6E2D3] text-xs font-medium text-[#252B27]">Cancel</button>
+            <button type="submit" className="h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium">Save Customer</button>
           </div>
         </form>
       </Modal>
@@ -329,7 +329,7 @@ export function CustomersPage() {
               <div className="flex flex-wrap items-center gap-2.5">
                 <input value={entryNotes} onChange={(e) => setEntryNotes(e.target.value)} placeholder="Notes (optional)" className="flex-1 min-w-[200px] h-9 px-2.5 text-xs rounded-lg border border-slate-300" />
                 <input type="date" value={entryDue} onChange={(e) => setEntryDue(e.target.value)} className="h-9 px-2.5 text-xs font-mono rounded-lg border border-slate-300" title="Update due date" />
-                <button type="submit" className="h-9 px-4 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-medium whitespace-nowrap">
+                <button type="submit" className="h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium whitespace-nowrap">
                   Post Entry
                 </button>
               </div>

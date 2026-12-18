@@ -119,10 +119,10 @@ export function AddressAutocompleteField({
           onChange={(e) => setQuery(e.target.value)}
           placeholder={placeholder}
           disabled={!placesLib || selecting}
-          className="w-full h-8 pl-8 pr-8 text-xs border border-slate-300 rounded-lg bg-slate-50/70 focus:bg-white transition-colors"
+          className="w-full h-8 pl-8 pr-8 text-xs border border-[#D8D3C2] rounded-lg bg-[#FAF8F0] focus:bg-white transition-colors"
         />
         {(isLoading || selecting) && (
-          <Loader2 className="w-3.5 h-3.5 text-[#5B21B6] animate-spin absolute right-2.5" />
+          <Loader2 className="w-3.5 h-3.5 text-[#174D35] animate-spin absolute right-2.5" />
         )}
       </div>
 
@@ -150,9 +150,9 @@ export function AddressAutocompleteField({
                 <button
                   type="button"
                   onClick={() => void handleSelectSuggestion(suggestion)}
-                  className="w-full px-3 py-2 text-left text-xs text-slate-700 hover:bg-violet-50 hover:text-[#4C1D95] flex items-start gap-2 transition-colors"
+                  className="w-full px-3 py-2 text-left text-xs text-[#252B27] hover:bg-[#FAF8F0] hover:text-[#174D35] flex items-start gap-2 transition-colors"
                 >
-                  <MapPin className="w-3.5 h-3.5 text-[#5B21B6] shrink-0 mt-0.5" />
+                  <MapPin className="w-3.5 h-3.5 text-[#174D35] shrink-0 mt-0.5" />
                   <span className="leading-snug">{pred.text.text}</span>
                 </button>
               </li>
@@ -245,12 +245,12 @@ export function DeliveryPinMap({
             title={storeName}
             onClick={() => setOpenInfo('store')}
           >
-            <Pin background="#5B21B6" borderColor="#4C1D95" glyphColor="#ffffff" scale={0.95} />
+            <Pin background="#174D35" borderColor="#113B29" glyphColor="#D5A642" scale={0.95} />
           </AdvancedMarker>
           {openInfo === 'store' && storeMarker && (
             <InfoWindow anchor={storeMarker} maxWidth={220} onCloseClick={() => setOpenInfo(null)}>
-              <div className="text-xs text-slate-800 space-y-0.5">
-                <p className="font-semibold text-[#4C1D95] flex items-center gap-1">
+              <div className="text-xs text-[#252B27] space-y-0.5">
+                <p className="font-semibold text-[#174D35] flex items-center gap-1">
                   <Store className="w-3.5 h-3.5" />
                   {storeName}
                 </p>
@@ -407,7 +407,7 @@ function RoutePolylineOverlay({
         const newPolylines = primaryRoute.createPolylines();
         newPolylines.forEach((polyline: google.maps.Polyline) => {
           polyline.setOptions({
-            strokeColor: '#5B21B6',
+            strokeColor: '#174D35',
             strokeWeight: 5,
           });
           polyline.setMap(map);
@@ -521,12 +521,12 @@ export function DeliveryRouteMap({
           internalUsageAttributionIds={GMP_ATTRIBUTION_IDS}
         >
           <AdvancedMarker position={DHANAM_STORE_COORDS} title="DHANAM STORES">
-            <Pin background="#5B21B6" borderColor="#4C1D95" glyphColor="#ffffff" scale={0.9} />
+            <Pin background="#174D35" borderColor="#113B29" glyphColor="#D5A642" scale={0.9} />
           </AdvancedMarker>
 
           {hasCoords && (
             <AdvancedMarker position={destination as google.maps.LatLngLiteral} title={customerName}>
-              <Pin background="#b45309" borderColor="#78350f" glyphColor="#ffffff" />
+              <Pin background="#D5A642" borderColor="#8E6B1E" glyphColor="#252B27" />
             </AdvancedMarker>
           )}
 
@@ -542,17 +542,17 @@ export function DeliveryRouteMap({
         </GoogleMap>
       </div>
 
-      <div className="px-3 py-2 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div className="px-3 py-2 bg-white border-t border-[#E6E2D3] flex flex-wrap items-center justify-between gap-2 text-xs">
         {routeLoading ? (
-          <span className="text-slate-500 flex items-center gap-1.5">
-            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#5B21B6]" />
+          <span className="text-[#5A635C] flex items-center gap-1.5">
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#174D35]" />
             Calculating delivery route...
           </span>
         ) : routeError ? (
           <span className="text-amber-800">{routeError}</span>
         ) : routeSummary ? (
-          <div className="flex items-center gap-3 text-slate-700">
-            <span className="inline-flex items-center gap-1 font-medium text-[#4C1D95]">
+          <div className="flex items-center gap-3 text-[#252B27]">
+            <span className="inline-flex items-center gap-1 font-medium text-[#174D35]">
               <Navigation className="w-3.5 h-3.5" />
               {(routeSummary.distanceMeters / 1000).toFixed(2)} km
             </span>

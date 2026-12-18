@@ -959,8 +959,8 @@ export function PosBilling({
       {/* Compact POS Action Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="font-display text-xl font-bold text-slate-900 tracking-tight">POS Billing Counter</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="font-editorial text-2xl font-bold text-[#252B27] tracking-tight">POS Billing Counter</h1>
+          <p className="text-xs text-[#5A635C]">
             Keyboard-first billing · USB barcode scanner ready · Tamil &amp; English voice search
           </p>
         </div>
@@ -968,7 +968,7 @@ export function PosBilling({
           <button
             type="button"
             onClick={() => setShortcutsOpen(true)}
-            className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700"
+            className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-[#E6E2D3] bg-white hover:bg-[#FAF8F0] text-xs font-medium text-[#252B27]"
           >
             <Keyboard className="w-3.5 h-3.5" />
             Shortcuts (F1–F10)
@@ -976,7 +976,7 @@ export function PosBilling({
           <button
             type="button"
             onClick={() => setHeldModal(true)}
-            className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700"
+            className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-[#E6E2D3] bg-white hover:bg-[#FAF8F0] text-xs font-medium text-[#252B27]"
           >
             <PlayCircle className="w-3.5 h-3.5" />
             Resume ({heldBills.length}) · F7
@@ -984,7 +984,7 @@ export function PosBilling({
           <button
             type="button"
             onClick={resetBill}
-            className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700"
+            className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-[#E6E2D3] bg-white hover:bg-[#FAF8F0] text-xs font-medium text-[#252B27]"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             New Bill · F1
@@ -995,7 +995,7 @@ export function PosBilling({
       {/* Main 2-Column POS Split */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
         {/* LEFT SECTION: Search, Barcode, Voice, Categories, Product Grid */}
-        <div className="xl:col-span-7 2xl:col-span-8 bg-white border border-slate-200 rounded-xl p-4 flex flex-col gap-3.5 min-h-[620px]">
+        <div className="xl:col-span-7 2xl:col-span-8 bg-white border border-[#E6E2D3] rounded-xl p-4 flex flex-col gap-3.5 min-h-[620px]">
           {/* Dual Input Bar: Search (F2) + Barcode Scanner (F3) */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
             <div className="md:col-span-7 relative flex gap-1.5">
@@ -1037,7 +1037,7 @@ export function PosBilling({
             {canBarcode && (
               <div className="md:col-span-5 flex items-center gap-1.5">
                 <div className="relative flex-1">
-                  <ScanBarcode className="w-4 h-4 text-[#5B21B6] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <ScanBarcode className="w-4 h-4 text-[#174D35] absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     ref={barcodeRef}
                     type="text"
@@ -1045,14 +1045,14 @@ export function PosBilling({
                     onChange={(e) => setBarcodeInput(e.target.value)}
                     onKeyDown={handleBarcodeScan}
                     placeholder="USB scan / enter barcode (F3)"
-                    className="w-full h-10 pl-9 pr-3 text-sm font-mono rounded-lg border border-violet-300 bg-violet-50/30 focus:bg-white"
+                    className="w-full h-10 pl-9 pr-3 text-sm font-mono rounded-lg border border-[#39865A]/45 bg-[#FAF8F0] focus:bg-white"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={() => setCameraScanOpen(true)}
                   title="Scan barcode using phone or device camera"
-                  className="inline-flex items-center gap-1.5 h-10 px-3 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-medium shrink-0"
+                  className="inline-flex items-center gap-1.5 h-10 px-3 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium shrink-0"
                 >
                   <Camera className="w-4 h-4" />
                   <span className="hidden sm:inline">Camera</span>
@@ -1076,7 +1076,7 @@ export function PosBilling({
                     <button
                       type="button"
                       onClick={() => openQuickRegisterModal(unknownBarcode.code)}
-                      className="h-7 px-2.5 rounded-md bg-[#5B21B6] hover:bg-[#4C1D95] text-white font-medium"
+                      className="h-7 px-2.5 rounded-md bg-[#174D35] hover:bg-[#113B29] text-white font-medium"
                     >
                       Quick Register Product
                     </button>
@@ -1108,21 +1108,21 @@ export function PosBilling({
 
           {/* Live Barcode Match / Last Scanned Preview */}
           {(liveBarcodeMatch || lastScannedProduct) && (
-            <div className="px-3 py-2 rounded-lg bg-violet-50/70 border border-violet-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="px-3 py-2 rounded-lg bg-[#F5EDD6]/70 border border-[#D5A642]/50 flex flex-wrap items-center justify-between gap-2 text-xs">
               {(() => {
                 const target = liveBarcodeMatch || lastScannedProduct!;
                 return (
                   <>
                     <div className="flex items-center gap-2 min-w-0">
-                      <ScanBarcode className="w-3.5 h-3.5 text-[#5B21B6] shrink-0" />
-                      <span className="font-mono text-[11px] text-[#4C1D95] shrink-0">
+                      <ScanBarcode className="w-3.5 h-3.5 text-[#174D35] shrink-0" />
+                      <span className="font-mono text-[11px] text-[#174D35] font-semibold shrink-0">
                         {target.barcode || target.product_code}
                       </span>
-                      <span className="font-semibold text-slate-900 truncate">
+                      <span className="font-semibold text-[#252B27] truncate">
                         {target.english_name}
                         {target.tamil_name ? ` (${target.tamil_name})` : ''}
                       </span>
-                      <span className="font-mono text-slate-600 shrink-0">
+                      <span className="font-mono text-[#5A635C] shrink-0">
                         {formatINR(target.selling_price)}/{target.unit} · Stock {formatNumberIN(target.stock_quantity, 2)}
                       </span>
                     </div>
@@ -1135,7 +1135,7 @@ export function PosBilling({
                             setLastScannedProduct(liveBarcodeMatch);
                             setBarcodeInput('');
                           }}
-                          className="h-7 px-2.5 rounded-md bg-[#5B21B6] hover:bg-[#4C1D95] text-white font-medium"
+                          className="h-7 px-2.5 rounded-md bg-[#174D35] hover:bg-[#113B29] text-white font-medium"
                         >
                           Add to Bill
                         </button>
@@ -1144,7 +1144,7 @@ export function PosBilling({
                         <button
                           type="button"
                           onClick={() => setLastScannedProduct(null)}
-                          className="text-slate-500 hover:text-slate-800"
+                          className="text-[#5A635C] hover:text-[#252B27]"
                         >
                           Dismiss
                         </button>
@@ -1158,12 +1158,12 @@ export function PosBilling({
 
           {/* Manual Confirmation Banner for Voice Billing */}
           {voiceParsed && (
-            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="p-3 rounded-lg bg-[#FAF8F0] border border-[#E6E2D3] flex flex-wrap items-center justify-between gap-2 text-xs">
               <div>
-                <span className="text-slate-500">Heard:</span>{' '}
-                <strong className="text-slate-900">&ldquo;{voiceParsed.raw}&rdquo;</strong>
+                <span className="text-[#5A635C]">Heard:</span>{' '}
+                <strong className="text-[#252B27]">&ldquo;{voiceParsed.raw}&rdquo;</strong>
                 {voiceParsed.quantity !== null && (
-                  <span className="text-[#5B21B6] font-mono ml-2">
+                  <span className="text-[#174D35] font-mono ml-2">
                     Qty detected: {voiceParsed.weightLabel || voiceParsed.quantity}
                   </span>
                 )}
@@ -1181,7 +1181,7 @@ export function PosBilling({
                       setVoiceParsed(null);
                       setSearch('');
                     }}
-                    className="h-7 px-3 rounded-md bg-[#5B21B6] hover:bg-[#4C1D95] text-white font-medium"
+                    className="h-7 px-3 rounded-md bg-[#174D35] hover:bg-[#113B29] text-white font-medium"
                   >
                     Confirm &amp; Add {visibleProducts[0].english_name}
                   </button>
@@ -1192,7 +1192,7 @@ export function PosBilling({
                     setVoiceParsed(null);
                     setSearch('');
                   }}
-                  className="text-slate-500 hover:text-slate-900"
+                  className="text-[#5A635C] hover:text-[#252B27]"
                 >
                   Clear
                 </button>
@@ -1201,13 +1201,13 @@ export function PosBilling({
           )}
 
           {/* Mode Tabs & Category Shortcuts */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
-            <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#E6E2D3]">
+            <div className="flex items-center gap-1 p-1 bg-[#EFECE0] rounded-lg">
               <button
                 type="button"
                 onClick={() => setCatalogMode('products')}
                 className={`px-2.5 py-1 text-xs font-medium rounded-md ${
-                  catalogMode === 'products' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+                  catalogMode === 'products' ? 'bg-white text-[#174D35] font-semibold shadow-sm' : 'text-[#5A635C]'
                 }`}
               >
                 All ({products.length})
@@ -1216,7 +1216,7 @@ export function PosBilling({
                 type="button"
                 onClick={() => setCatalogMode('quick')}
                 className={`px-2.5 py-1 text-xs font-medium rounded-md ${
-                  catalogMode === 'quick' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+                  catalogMode === 'quick' ? 'bg-white text-[#174D35] font-semibold shadow-sm' : 'text-[#5A635C]'
                 }`}
               >
                 Quick Items
@@ -1225,7 +1225,7 @@ export function PosBilling({
                 type="button"
                 onClick={() => setCatalogMode('combos')}
                 className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md ${
-                  catalogMode === 'combos' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+                  catalogMode === 'combos' ? 'bg-white text-[#174D35] font-semibold shadow-sm' : 'text-[#5A635C]'
                 }`}
               >
                 <Layers className="w-3 h-3" />
@@ -1242,8 +1242,8 @@ export function PosBilling({
                     onClick={() => setCategory(cat)}
                     className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                       category === cat
-                        ? 'bg-slate-900 text-white'
-                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                        ? 'bg-[#174D35] text-white'
+                        : 'text-[#5A635C] hover:bg-[#EFECE0] hover:text-[#252B27]'
                     }`}
                   >
                     {cat}
@@ -1258,7 +1258,7 @@ export function PosBilling({
             {loading ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                 {Array.from({ length: 8 }).map((_, i) => (
-                  <div key={i} className="h-32 rounded-lg bg-slate-100 animate-pulse" />
+                  <div key={i} className="h-32 rounded-lg bg-[#EFECE0] animate-pulse" />
                 ))}
               </div>
             ) : catalogMode === 'combos' ? (
@@ -1272,18 +1272,18 @@ export function PosBilling({
                       type="button"
                       disabled={c.available_stock <= 0}
                       onClick={() => addComboToCart(c)}
-                      className="text-left p-3 rounded-lg border border-slate-200 hover:border-[#5B21B6] hover:bg-violet-50/30 disabled:opacity-50 transition-colors flex flex-col justify-between min-h-[116px]"
+                      className="text-left p-3 rounded-lg border border-[#E6E2D3] hover:border-[#174D35] hover:bg-[#FAF8F0] disabled:opacity-50 transition-colors flex flex-col justify-between min-h-[116px]"
                     >
                       <div>
-                        <p className="text-xs font-semibold text-slate-900 line-clamp-1">{c.name}</p>
-                        {c.tamil_name && <p className="text-[11px] text-slate-500 line-clamp-1">{c.tamil_name}</p>}
-                        <p className="text-[10px] text-slate-400 mt-1">{c.items.length} ingredients</p>
+                        <p className="text-xs font-semibold text-[#252B27] line-clamp-1">{c.name}</p>
+                        {c.tamil_name && <p className="text-[11px] text-[#5A635C] line-clamp-1">{c.tamil_name}</p>}
+                        <p className="text-[10px] text-[#5A635C] mt-1">{c.items.length} ingredients</p>
                       </div>
-                      <div className="flex items-end justify-between mt-3 pt-2 border-t border-slate-100">
-                        <span className="text-sm font-mono font-bold text-slate-900 tabular-nums">
+                      <div className="flex items-end justify-between mt-3 pt-2 border-t border-[#E6E2D3]">
+                        <span className="text-sm font-mono font-bold text-[#252B27] tabular-nums">
                           {formatINR(c.selling_price)}
                         </span>
-                        <span className={`text-[10px] font-mono ${c.available_stock > 0 ? 'text-emerald-700' : 'text-red-700'}`}>
+                        <span className={`text-[10px] font-mono ${c.available_stock > 0 ? 'text-[#174D35]' : 'text-red-700'}`}>
                           {c.available_stock} left
                         </span>
                       </div>
@@ -1312,18 +1312,18 @@ export function PosBilling({
                       type="button"
                       disabled={out}
                       onClick={() => handleProductClick(p)}
-                      className="text-left rounded-lg border border-slate-200 hover:border-[#5B21B6] hover:bg-violet-50/25 disabled:opacity-45 disabled:cursor-not-allowed transition-colors overflow-hidden flex flex-col bg-white"
+                      className="text-left rounded-lg border border-[#E6E2D3] hover:border-[#174D35] hover:bg-[#FAF8F0] disabled:opacity-45 disabled:cursor-not-allowed transition-colors overflow-hidden flex flex-col bg-white"
                     >
                       {p.image_url && (
-                        <SafeImage src={p.image_url} alt={p.english_name} className="w-full h-20 object-cover border-b border-slate-100" />
+                        <SafeImage src={p.image_url} alt={p.english_name} className="w-full h-20 object-cover border-b border-[#E6E2D3]" />
                       )}
                       <div className="p-2.5 flex-1 flex flex-col justify-between gap-2">
                         <div>
-                          <p className="text-xs font-semibold text-slate-900 line-clamp-2 leading-snug">
+                          <p className="text-xs font-semibold text-[#252B27] line-clamp-2 leading-snug">
                             {p.english_name}
                           </p>
                           {(p.brand || p.product_size) && (
-                            <p className="text-[10px] font-medium text-[#5B21B6] line-clamp-1 mt-0.5">
+                            <p className="text-[10px] font-medium text-[#39865A] line-clamp-1 mt-0.5">
                               {[p.brand, p.product_size].filter(Boolean).join(' · ')}
                             </p>
                           )}
@@ -1500,7 +1500,7 @@ export function PosBilling({
                     </div>
                   )}
                   {pricingResult.applied_rules.length > 0 && (
-                    <p className="text-[10px] text-[#5B21B6] leading-snug">
+                    <p className="text-[10px] text-[#174D35] leading-snug">
                       Applied: {pricingResult.applied_rules.join(' · ')}
                     </p>
                   )}
@@ -1545,7 +1545,7 @@ export function PosBilling({
                       type="button"
                       disabled={!couponInput.trim() || cart.length === 0}
                       onClick={() => setAppliedCouponCode(couponInput.trim().toUpperCase())}
-                      className="h-7 px-2.5 rounded bg-[#5B21B6] hover:bg-[#4C1D95] disabled:opacity-45 text-white text-[11px] font-medium"
+                      className="h-7 px-2.5 rounded bg-[#174D35] hover:bg-[#113B29] disabled:opacity-45 text-white text-[11px] font-medium"
                     >
                       Apply
                     </button>
@@ -1584,9 +1584,9 @@ export function PosBilling({
                   <span className="font-mono tabular-nums">{formatINR(taxAmount)}</span>
                 </div>
               )}
-              <div className="flex justify-between text-base font-bold text-slate-900 pt-2 border-t border-slate-200">
+              <div className="flex justify-between text-base font-bold text-[#252B27] pt-2 border-t border-[#E6E2D3]">
                 <span>Total Payable {pricingLoading && cart.length > 0 ? '…' : ''}</span>
-                <span className="font-mono tabular-nums text-[#5B21B6]">{formatINR(grandTotal)}</span>
+                <span className="font-mono tabular-nums text-[#174D35]">{formatINR(grandTotal)}</span>
               </div>
             </div>
 
@@ -1598,8 +1598,8 @@ export function PosBilling({
                 onClick={() => setPaymentMethod('cash')}
                 className={`flex items-center justify-center gap-1 h-9 rounded-lg text-xs font-medium border transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
                   paymentMethod === 'cash'
-                    ? 'bg-[#0F172A] text-white border-[#0F172A]'
-                    : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                    ? 'bg-[#174D35] text-white border-[#174D35]'
+                    : 'bg-white text-[#252B27] border-[#E6E2D3] hover:bg-[#FAF8F0]'
                 }`}
               >
                 <Banknote className="w-3.5 h-3.5" />
@@ -1614,8 +1614,8 @@ export function PosBilling({
                 }}
                 className={`flex items-center justify-center gap-1 h-9 rounded-lg text-xs font-medium border transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
                   paymentMethod === 'paytm_upi'
-                    ? 'bg-[#0F172A] text-white border-[#0F172A]'
-                    : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                    ? 'bg-[#174D35] text-white border-[#174D35]'
+                    : 'bg-white text-[#252B27] border-[#E6E2D3] hover:bg-[#FAF8F0]'
                 }`}
               >
                 <QrCode className="w-3.5 h-3.5" />
@@ -1626,8 +1626,8 @@ export function PosBilling({
                 onClick={() => setPaymentMethod('credit')}
                 className={`flex items-center justify-center gap-1 h-9 rounded-lg text-xs font-medium border transition-colors ${
                   paymentMethod === 'credit'
-                    ? 'bg-[#0F172A] text-white border-[#0F172A]'
-                    : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                    ? 'bg-[#174D35] text-white border-[#174D35]'
+                    : 'bg-white text-[#252B27] border-[#E6E2D3] hover:bg-[#FAF8F0]'
                 }`}
               >
                 <BookOpen className="w-3.5 h-3.5" />
@@ -1637,10 +1637,10 @@ export function PosBilling({
 
             {/* Contextual Payment Inputs */}
             {paymentMethod === 'paytm_upi' && (
-              <div className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-2 text-xs">
+              <div className="p-2.5 rounded-lg bg-white border border-[#E6E2D3] space-y-2 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="font-medium text-slate-700">Paytm / UPI Reference</span>
-                  <button type="button" onClick={() => setQrModal(true)} className="text-[#5B21B6] hover:underline font-medium">
+                  <span className="font-medium text-[#252B27]">Paytm / UPI Reference</span>
+                  <button type="button" onClick={() => setQrModal(true)} className="text-[#174D35] hover:underline font-medium">
                     Show Store QR
                   </button>
                 </div>
@@ -1649,14 +1649,14 @@ export function PosBilling({
                   value={paymentRef}
                   onChange={(e) => setPaymentRef(e.target.value)}
                   placeholder="UTR / Paytm transaction ref"
-                  className="w-full h-8 px-2.5 font-mono text-xs rounded border border-slate-300"
+                  className="w-full h-8 px-2.5 font-mono text-xs rounded border border-[#E6E2D3]"
                 />
-                <label className="flex items-start gap-2 text-[11px] text-slate-600 cursor-pointer">
+                <label className="flex items-start gap-2 text-[11px] text-[#5A635C] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={soundboxVerified}
                     onChange={(e) => setSoundboxVerified(e.target.checked)}
-                    className="mt-0.5 rounded border-slate-300 accent-[#5B21B6]"
+                    className="mt-0.5 rounded border-[#E6E2D3] accent-[#174D35]"
                   />
                   <span>
                     Confirmed on Paytm Soundbox / merchant app
@@ -1669,9 +1669,9 @@ export function PosBilling({
             )}
 
             {paymentMethod === 'credit' && (
-              <div className="p-2.5 rounded-lg bg-white border border-slate-200 grid grid-cols-2 gap-2 text-xs">
+              <div className="p-2.5 rounded-lg bg-white border border-[#E6E2D3] grid grid-cols-2 gap-2 text-xs">
                 <div>
-                  <label className="block text-[11px] text-slate-500 mb-0.5">Paid Now (₹)</label>
+                  <label className="block text-[11px] text-[#5A635C] mb-0.5">Paid Now (₹)</label>
                   <input
                     type="number"
                     min="0"
@@ -1679,16 +1679,16 @@ export function PosBilling({
                     value={paidNow}
                     onChange={(e) => setPaidNow(e.target.value)}
                     placeholder="0"
-                    className="w-full h-8 px-2 font-mono rounded border border-slate-300"
+                    className="w-full h-8 px-2 font-mono rounded border border-[#E6E2D3]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-slate-500 mb-0.5">Due Date</label>
+                  <label className="block text-[11px] text-[#5A635C] mb-0.5">Due Date</label>
                   <input
                     type="date"
                     value={creditDueDate}
                     onChange={(e) => setCreditDueDate(e.target.value)}
-                    className="w-full h-8 px-2 font-mono rounded border border-slate-300"
+                    className="w-full h-8 px-2 font-mono rounded border border-[#E6E2D3]"
                   />
                 </div>
               </div>
@@ -1700,7 +1700,7 @@ export function PosBilling({
                 type="button"
                 onClick={handleHoldBill}
                 disabled={cart.length === 0}
-                className="col-span-4 inline-flex items-center justify-center gap-1 h-10 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50 text-xs font-medium text-slate-700"
+                className="col-span-4 inline-flex items-center justify-center gap-1 h-10 rounded-lg border border-[#E6E2D3] bg-white hover:bg-[#FAF8F0] disabled:opacity-50 text-xs font-medium text-[#252B27]"
               >
                 <PauseCircle className="w-3.5 h-3.5" />
                 Hold · F6
@@ -1710,7 +1710,7 @@ export function PosBilling({
                 onClick={handleCompleteBill}
                 disabled={!canCreateBills || checkingOut || cart.length === 0}
                 title={!canCreateBills ? 'Requires Create Bills permission' : undefined}
-                className="col-span-8 inline-flex items-center justify-center gap-1.5 h-10 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] disabled:opacity-50 text-white text-xs font-semibold transition-colors"
+                className="col-span-8 inline-flex items-center justify-center gap-1.5 h-10 rounded-lg bg-[#174D35] hover:bg-[#113B29] disabled:opacity-50 text-white text-xs font-semibold transition-colors"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 {!canCreateBills
@@ -1751,10 +1751,10 @@ export function PosBilling({
                         addProductToCart(weightProduct, w.qtyKg, w.label, true);
                         setWeightProduct(null);
                       }}
-                      className="py-2 px-1 rounded-lg border border-slate-200 hover:border-[#5B21B6] hover:bg-violet-50 text-center"
+                      className="py-2 px-1 rounded-lg border border-[#E6E2D3] hover:border-[#174D35] hover:bg-[#F5EDD6]/60 text-center"
                     >
-                      <div className="text-xs font-semibold text-slate-900">{w.label}</div>
-                      <div className="text-[10px] font-mono text-slate-500">₹{(rate * w.qtyKg).toFixed(0)}</div>
+                      <div className="text-xs font-semibold text-[#252B27]">{w.label}</div>
+                      <div className="text-[10px] font-mono text-[#5A635C]">₹{(rate * w.qtyKg).toFixed(0)}</div>
                     </button>
                   );
                 })}
@@ -1762,7 +1762,7 @@ export function PosBilling({
             </div>
 
             <div>
-              <p className="text-xs font-medium text-slate-700 mb-2">Preset Rupee Amounts</p>
+              <p className="text-xs font-medium text-[#252B27] mb-2">Preset Rupee Amounts</p>
               <div className="grid grid-cols-3 gap-2">
                 {RUPEE_PRESETS.map((rs) => {
                   const rate = weightProduct.selling_price || 1;
@@ -1775,19 +1775,19 @@ export function PosBilling({
                         addProductToCart(weightProduct, kg, `₹${rs} (${Math.round(kg * 1000)}g)`, true);
                         setWeightProduct(null);
                       }}
-                      className="py-2 rounded-lg border border-slate-200 hover:border-[#5B21B6] hover:bg-violet-50 text-center"
+                      className="py-2 rounded-lg border border-[#E6E2D3] hover:border-[#174D35] hover:bg-[#F5EDD6]/60 text-center"
                     >
-                      <div className="text-xs font-mono font-bold text-slate-900">₹{rs}</div>
-                      <div className="text-[10px] font-mono text-slate-500">≈ {Math.round(kg * 1000)}g</div>
+                      <div className="text-xs font-mono font-bold text-[#252B27]">₹{rs}</div>
+                      <div className="text-[10px] font-mono text-[#5A635C]">≈ {Math.round(kg * 1000)}g</div>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-200">
+            <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#E6E2D3]">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Custom Grams (g)</label>
+                <label className="block text-xs font-medium text-[#252B27] mb-1">Custom Grams (g)</label>
                 <div className="flex gap-1.5">
                   <input
                     type="number"
@@ -1795,7 +1795,7 @@ export function PosBilling({
                     value={customGrams}
                     onChange={(e) => setCustomGrams(e.target.value)}
                     placeholder="e.g., 350"
-                    className="w-full h-9 px-2.5 text-xs font-mono rounded-lg border border-slate-300"
+                    className="w-full h-9 px-2.5 text-xs font-mono rounded-lg border border-[#E6E2D3]"
                   />
                   <button
                     type="button"
@@ -1806,14 +1806,14 @@ export function PosBilling({
                         setWeightProduct(null);
                       }
                     }}
-                    className="px-2.5 h-9 rounded-lg bg-[#0F172A] text-white text-xs font-medium"
+                    className="px-2.5 h-9 rounded-lg bg-[#252B27] hover:bg-[#174D35] text-white text-xs font-medium"
                   >
                     Add
                   </button>
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Custom Amount (₹)</label>
+                <label className="block text-xs font-medium text-[#252B27] mb-1">Custom Amount (₹)</label>
                 <div className="flex gap-1.5">
                   <input
                     type="number"
@@ -1821,7 +1821,7 @@ export function PosBilling({
                     value={customRupees}
                     onChange={(e) => setCustomRupees(e.target.value)}
                     placeholder="e.g., 50"
-                    className="w-full h-9 px-2.5 text-xs font-mono rounded-lg border border-slate-300"
+                    className="w-full h-9 px-2.5 text-xs font-mono rounded-lg border border-[#E6E2D3]"
                   />
                   <button
                     type="button"
@@ -1834,7 +1834,7 @@ export function PosBilling({
                         setWeightProduct(null);
                       }
                     }}
-                    className="px-2.5 h-9 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-medium"
+                    className="px-2.5 h-9 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium"
                   >
                     Add
                   </button>
@@ -1907,7 +1907,7 @@ export function PosBilling({
                 className="h-9 px-3 text-xs font-mono rounded-lg border border-slate-300"
               />
             </div>
-            <button type="submit" className="h-9 px-4 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-medium">
+            <button type="submit" className="h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium">
               Add &amp; Select Customer
             </button>
           </form>
@@ -1932,7 +1932,7 @@ export function PosBilling({
                   <button
                     type="button"
                     onClick={() => handleResumeBill(hb)}
-                    className="h-8 px-3 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] text-white font-medium"
+                    className="h-8 px-3 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white font-medium"
                   >
                     Resume
                   </button>
@@ -1957,7 +1957,7 @@ export function PosBilling({
           <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2.5">
             <div className="text-left">
               <p className="text-[11px] text-slate-500">Payable Amount</p>
-              <p className="text-2xl font-bold font-mono tabular-nums text-[#5B21B6]">{formatINR(grandTotal)}</p>
+              <p className="text-2xl font-bold font-mono tabular-nums text-[#174D35]">{formatINR(grandTotal)}</p>
             </div>
             <div className="text-right">
               <p className="text-xs font-bold text-slate-900">{settings?.paytm_merchant_name || 'KAMALESH P'}</p>
@@ -1971,7 +1971,7 @@ export function PosBilling({
                     navigator.clipboard?.writeText(settings?.paytm_upi_id || 'paytm.s38mno4@pty').catch(() => {});
                     notify('UPI ID copied to clipboard.', 'success');
                   }}
-                  className="p-1 text-slate-500 hover:text-[#5B21B6]"
+                  className="p-1 text-slate-500 hover:text-[#174D35]"
                   title="Copy UPI ID"
                 >
                   <Copy className="w-3.5 h-3.5" />
@@ -2014,7 +2014,7 @@ export function PosBilling({
                 type="checkbox"
                 checked={soundboxVerified}
                 onChange={(e) => setSoundboxVerified(e.target.checked)}
-                className="mt-0.5 rounded border-slate-300 accent-[#5B21B6]"
+                className="mt-0.5 rounded border-slate-300 accent-[#174D35]"
               />
               <span>
                 I heard the Paytm Soundbox alert / verified credit in the merchant app.
@@ -2028,7 +2028,7 @@ export function PosBilling({
             type="button"
             onClick={handleCompleteBill}
             disabled={checkingOut || cart.length === 0}
-            className="w-full h-10 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-semibold"
+            className="w-full h-10 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-semibold"
           >
             {checkingOut
               ? 'Saving...'
@@ -2205,7 +2205,7 @@ export function PosBilling({
               type="checkbox"
               checked={quickRegForm.is_weight_based}
               onChange={(e) => setQuickRegForm({ ...quickRegForm, is_weight_based: e.target.checked })}
-              className="rounded accent-[#5B21B6]"
+              className="rounded accent-[#174D35]"
             />
             Loose / weight-based item (sold by grams/kg)
           </label>
@@ -2216,7 +2216,7 @@ export function PosBilling({
             <button
               type="submit"
               disabled={quickRegSaving}
-              className="h-9 px-4 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] text-white font-semibold"
+              className="h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white font-semibold"
             >
               {quickRegSaving ? 'Saving...' : 'Save & Add to Bill'}
             </button>

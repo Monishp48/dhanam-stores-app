@@ -151,6 +151,87 @@ export function registerOffersAndPricingRoutes(app: Express): void {
   });
 
   // =========================================================================
+  // PUBLIC STOREFRONT CATALOGUE FOR HOMEPAGE `/` (READ-ONLY, NON-SENSITIVE)
+  // =========================================================================
+  app.get('/api/storefront/public', (_req, res: Response) => {
+    const nowMs = Date.now();
+    const rawProducts = db
+      .prepare('SELECT * FROM products WHERE is_active = 1 AND is_visible = 1 ORDER BY is_quick_item DESC, english_name ASC')
+      .all() as any[];
+
+    const products = rawProducts.map(
+      ({ buying_price: _bp, supplier_id: _sid, supplier_name: _sn, ...pub }) => pub
+    );
+
+    const rawCombos = db
+      .prepare('SELECT * FROM combos WHERE is_active = 1 ORDER BY id DESC')
+      .all() as any[];
+    const combos = rawCombos.map((c) => {
+      const rows = db
+        .prepare(
+          `SELECT ci.id, ci.product_id, ci.quantity, p.english_name, p.tamil_name, p.unit, p.stock_quantity, p.selling_price
+           FROM combo_items ci
+           JOIN products p ON p.id = ci.product_id
+           WHERE ci.combo_id = ?`
+        )
+        .all(c.id) as any[];
+      const regularTotal = rows.reduce((s, r) => s + Number(r.selling_price || 0) * Number(r.quantity || 0), 0);
+      const minAvail = rows.length
+        ? Math.min(...rows.map((r) => Math.floor(Number(r.stock_quantity || 0) / Math.max(0.001, Number(r.quantity || 1)))))
+        : 0;
+      return {
+        id: c.id,
+        name: c.name,
+        tamil_name: c.tamil_name,
+        image_url: c.image_url,
+        description: c.description,
+        selling_price: Number(c.selling_price),
+        discount_amount: Number(c.discount_amount || Math.max(0, regularTotal - Number(c.selling_price))),
+        is_active: c.is_active,
+        available_stock: Math.max(0, minAvail),
+        regular_total: round2(regularTotal),
+        cost_total: 0,
+        items: rows,
+        created_at: c.created_at,
+      };
+    });
+
+    const offers = (db.prepare('SELECT * FROM store_offers WHERE is_active = 1 ORDER BY is_featured DESC, id DESC').all() as any[])
+      .map(serializeStoreOffer)
+      .filter((o) => isWithinDateWindow(o.start_at, o.end_at, nowMs));
+
+    const coupons = (db.prepare('SELECT * FROM coupons WHERE is_active = 1 ORDER BY id DESC').all() as any[])
+      .map(serializeCoupon)
+      .filter((c) => {
+        if (!isWithinDateWindow(c.valid_from, c.valid_until, nowMs)) return false;
+        if (c.max_uses_total > 0 && c.used_count >= c.max_uses_total) return false;
+        return true;
+      });
+
+    const bestSellerIds = (
+      db
+        .prepare(
+          `SELECT oi.product_id, SUM(oi.quantity) as sold_qty
+           FROM order_items oi
+           JOIN orders o ON o.id = oi.order_id
+           WHERE o.order_status != 'Cancelled' AND oi.item_type = 'product' AND oi.product_id IS NOT NULL
+           GROUP BY oi.product_id
+           ORDER BY sold_qty DESC
+           LIMIT 12`
+        )
+        .all() as Array<{ product_id: number; sold_qty: number }>
+    ).map((r) => r.product_id);
+
+    res.json({
+      products,
+      combos,
+      offers,
+      coupons,
+      best_seller_ids: bestSellerIds,
+    });
+  });
+
+  // =========================================================================
   // CUSTOMER STOREFRONT OFFERS, FESTIVALS, COUPONS & QUICK REORDER
   // =========================================================================
   app.get('/api/storefront/offers', requireAuth, (req: AuthenticatedRequest, res: Response) => {

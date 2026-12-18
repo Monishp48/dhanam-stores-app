@@ -121,7 +121,7 @@ export function InvoiceModal({ order, settings, canPrint = true, onClose }: Invo
       {/* Toolbar (hidden when printing on Canon PIXMA G3010) */}
       <div className="w-full max-w-3xl bg-white border border-slate-200 rounded-xl px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-3 shadow-lg no-print">
         <div className="flex items-center gap-3">
-          <FileText className="w-4 h-4 text-[#5B21B6]" />
+          <FileText className="w-4 h-4 text-[#174D35]" />
           <div>
             <p className="text-sm font-semibold text-slate-900">Invoice {order.invoice_number}</p>
             <p className="text-xs text-slate-500">
@@ -164,7 +164,7 @@ export function InvoiceModal({ order, settings, canPrint = true, onClose }: Invo
               <button
                 type="button"
                 onClick={handleOpenCentralPrint}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#4C1D95] bg-violet-50 border border-[#5B21B6] hover:bg-violet-100 rounded-lg transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#174D35] bg-[#F5EDD6]/60 border border-[#174D35]/40 hover:bg-[#F5EDD6] rounded-lg transition-colors whitespace-nowrap"
               >
                 <Send className="w-3.5 h-3.5" />
                 Print Manager / Agent
@@ -172,7 +172,7 @@ export function InvoiceModal({ order, settings, canPrint = true, onClose }: Invo
               <button
                 type="button"
                 onClick={handlePrint}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#5B21B6] hover:bg-[#4C1D95] rounded-lg transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#174D35] hover:bg-[#113B29] rounded-lg transition-colors whitespace-nowrap"
               >
                 <Printer className="w-3.5 h-3.5" />
                 Print / Save PDF
@@ -243,7 +243,7 @@ export function InvoiceModal({ order, settings, canPrint = true, onClose }: Invo
             {order.customer_mobile && <p className="text-slate-600 font-mono">{order.customer_mobile}</p>}
             {order.delivery_address && <p className="text-slate-600 mt-0.5">{order.delivery_address}</p>}
             {order.delivery_time_slot && (
-              <p className="text-[#5B21B6] font-medium mt-0.5">Slot: {order.delivery_time_slot}</p>
+              <p className="text-[#174D35] font-medium mt-0.5">Slot: {order.delivery_time_slot}</p>
             )}
           </div>
           <div className={layout === 'compact' ? '' : 'text-right'}>
