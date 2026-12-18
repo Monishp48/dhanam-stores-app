@@ -14,6 +14,7 @@ export function resolveApiUrl(url: string | null | undefined): string {
   return raw;
 }
 
+
 // Keep in-memory Bearer token alongside HttpOnly session cookie (never stored in localStorage/sessionStorage)
 let authToken: string | null = null;
 let onUnauthorizedCallback: (() => void) | null = null;
