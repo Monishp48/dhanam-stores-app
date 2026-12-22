@@ -119,18 +119,18 @@ export function OrdersPage({
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-editorial text-2xl font-bold text-[#252B27] tracking-tight">Orders, Delivery &amp; Requests</h1>
-          <p className="text-xs text-[#5A635C] mt-0.5">
+          <h1 className="font-editorial text-2xl font-bold text-[#252525] tracking-tight">Orders, Delivery &amp; Requests</h1>
+          <p className="text-xs text-[#71717A] mt-0.5">
             {orders.length} total bills &amp; orders · {requests.filter((r) => r.status === 'Pending').length} pending product requests
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1 p-1 bg-[#EFECE0] border border-[#E6E2D3] rounded-lg">
+          <div className="flex items-center gap-1 p-1 bg-[#F4F4F5] border border-[#E4E4E7] rounded-lg">
             <button
               type="button"
               onClick={() => setTab('all')}
               className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap ${
-                tab === 'all' ? 'bg-white text-[#174D35] font-semibold shadow-sm' : 'text-[#5A635C]'
+                tab === 'all' ? 'bg-white text-[#B91C1C] font-semibold shadow-sm' : 'text-[#71717A]'
               }`}
             >
               All Orders
@@ -139,7 +139,7 @@ export function OrdersPage({
               type="button"
               onClick={() => setTab('delivery')}
               className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap ${
-                tab === 'delivery' ? 'bg-white text-[#174D35] font-semibold shadow-sm' : 'text-[#5A635C]'
+                tab === 'delivery' ? 'bg-white text-[#B91C1C] font-semibold shadow-sm' : 'text-[#71717A]'
               }`}
             >
               <Truck className="w-3.5 h-3.5" />
@@ -149,7 +149,7 @@ export function OrdersPage({
               type="button"
               onClick={() => setTab('requests')}
               className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap ${
-                tab === 'requests' ? 'bg-white text-[#174D35] font-semibold shadow-sm' : 'text-[#5A635C]'
+                tab === 'requests' ? 'bg-white text-[#B91C1C] font-semibold shadow-sm' : 'text-[#71717A]'
               }`}
             >
               <MessageSquarePlus className="w-3.5 h-3.5" />
@@ -159,7 +159,7 @@ export function OrdersPage({
           <button
             type="button"
             onClick={load}
-            className="h-9 px-3 rounded-lg border border-[#E6E2D3] bg-white hover:bg-[#FAF8F0] text-xs font-medium text-[#252B27]"
+            className="h-9 px-3 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F7F7F8] text-xs font-medium text-[#252525]"
             aria-label="Refresh orders"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -168,8 +168,8 @@ export function OrdersPage({
       </div>
 
       {tab !== 'requests' ? (
-        <div className="bg-white border border-[#E6E2D3] rounded-xl overflow-hidden">
-          <div className="p-4 border-b border-[#E6E2D3] flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-white border border-[#E4E4E7] rounded-xl overflow-hidden">
+          <div className="p-4 border-b border-[#E4E4E7] flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <select
                 value={statusFilter}
@@ -206,7 +206,7 @@ export function OrdersPage({
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
-                <thead className="bg-[#FAF8F0] border-b border-[#E6E2D3] text-[#5A635C]">
+                <thead className="bg-[#F7F7F8] border-b border-[#E4E4E7] text-[#71717A]">
                   <tr>
                     <th className="px-4 py-2.5 text-left font-medium">Invoice / Time</th>
                     <th className="px-4 py-2.5 text-left font-medium">Customer</th>
@@ -218,40 +218,40 @@ export function OrdersPage({
                     <th className="px-4 py-2.5 text-right font-medium">Bill</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EFECE0]">
+                <tbody className="divide-y divide-[#F4F4F5]">
                   {visibleOrders.map((o) => (
-                    <tr key={o.id} className="hover:bg-[#FAF8F0]/70">
+                    <tr key={o.id} className="hover:bg-[#F7F7F8]/70">
                       <td className="px-4 py-2.5 whitespace-nowrap">
-                        <p className="font-mono font-medium text-[#252B27]">{o.invoice_number}</p>
-                        <p className="text-[10px] text-[#5A635C]">{formatDateTimeIST(o.created_at)}</p>
+                        <p className="font-mono font-medium text-[#252525]">{o.invoice_number}</p>
+                        <p className="text-[10px] text-[#71717A]">{formatDateTimeIST(o.created_at)}</p>
                       </td>
                       <td className="px-4 py-2.5">
-                        <p className="font-medium text-[#252B27]">{o.customer_name}</p>
-                        <p className="text-[11px] text-[#5A635C] font-mono">{o.customer_mobile || 'Walk-in'}</p>
+                        <p className="font-medium text-[#252525]">{o.customer_name}</p>
+                        <p className="text-[11px] text-[#71717A] font-mono">{o.customer_mobile || 'Walk-in'}</p>
                         {o.delivery_address && o.delivery_type === 'delivery' && (
-                          <p className="text-[10px] text-[#5A635C]/80 truncate max-w-[180px]">{o.delivery_address}</p>
+                          <p className="text-[10px] text-[#71717A]/80 truncate max-w-[180px]">{o.delivery_address}</p>
                         )}
                         {o.failure_reason && (
                           <p className="text-[10px] text-red-700 font-medium mt-0.5">Failed: {o.failure_reason}</p>
                         )}
                         {o.delivery_notes && (
-                          <p className="text-[10px] text-[#5A635C] mt-0.5">Note: {o.delivery_notes}</p>
+                          <p className="text-[10px] text-[#71717A] mt-0.5">Note: {o.delivery_notes}</p>
                         )}
                         {o.proof_image_url && (
                           <button
                             type="button"
                             onClick={() => setProofPreviewOrder(o)}
-                            className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-medium text-[#174D35] hover:underline"
+                            className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-medium text-[#B91C1C] hover:underline"
                           >
                             <ImageIcon className="w-3 h-3" />
                             View Proof Photo
                           </button>
                         )}
                       </td>
-                      <td className="px-4 py-2.5 text-[#5A635C] capitalize whitespace-nowrap">
+                      <td className="px-4 py-2.5 text-[#71717A] capitalize whitespace-nowrap">
                         <p>{o.channel} · {o.delivery_type}</p>
                         {o.delivery_time_slot && (
-                          <p className="text-[10px] text-[#174D35] font-normal normal-case">{o.delivery_time_slot}</p>
+                          <p className="text-[10px] text-[#B91C1C] font-normal normal-case">{o.delivery_time_slot}</p>
                         )}
                       </td>
                       <td className="px-4 py-2.5">
@@ -336,7 +336,7 @@ export function OrdersPage({
                           <button
                             type="button"
                             onClick={() => onVerifyOrder(o.id)}
-                            className="inline-flex items-center gap-1 h-7 px-2 rounded-md border border-[#D5A642]/50 bg-[#F5EDD6] hover:bg-[#EFECE0] text-[#174D35] font-medium"
+                            className="inline-flex items-center gap-1 h-7 px-2 rounded-md border border-[#D97706]/50 bg-[#FEF2F2] hover:bg-[#F4F4F5] text-[#B91C1C] font-medium"
                             title="Verify Order & Packed Items"
                           >
                             <ClipboardCheck className="w-3 h-3" />

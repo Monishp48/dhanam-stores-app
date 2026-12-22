@@ -171,17 +171,17 @@ export function PaymentsPage({
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-editorial text-2xl font-bold text-[#252B27] tracking-tight">Payments &amp; Counter Services</h1>
-          <p className="text-xs text-[#5A635C] mt-0.5">
+          <h1 className="font-editorial text-2xl font-bold text-[#252525] tracking-tight">Payments &amp; Counter Services</h1>
+          <p className="text-xs text-[#71717A] mt-0.5">
             Paytm QR &amp; Soundbox verification · Razorpay online status · Cash · Money Transfer &amp; Recharge
           </p>
         </div>
-        <div className="flex items-center gap-1 p-1 bg-[#EFECE0] border border-[#E6E2D3] rounded-lg self-start sm:self-auto">
+        <div className="flex items-center gap-1 p-1 bg-[#F4F4F5] border border-[#E4E4E7] rounded-lg self-start sm:self-auto">
           <button
             type="button"
             onClick={() => setTab('ledger')}
             className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap ${
-              tab === 'ledger' ? 'bg-white text-[#174D35] font-semibold shadow-sm' : 'text-[#5A635C]'
+              tab === 'ledger' ? 'bg-white text-[#B91C1C] font-semibold shadow-sm' : 'text-[#71717A]'
             }`}
           >
             History {pendingVerifications > 0 ? `(${pendingVerifications})` : ''}
@@ -190,7 +190,7 @@ export function PaymentsPage({
             type="button"
             onClick={() => setTab('paytm')}
             className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap ${
-              tab === 'paytm' ? 'bg-white text-[#174D35] font-semibold shadow-sm' : 'text-[#5A635C]'
+              tab === 'paytm' ? 'bg-white text-[#B91C1C] font-semibold shadow-sm' : 'text-[#71717A]'
             }`}
           >
             Paytm QR &amp; Gateways
@@ -199,7 +199,7 @@ export function PaymentsPage({
             type="button"
             onClick={() => setTab('utilities')}
             className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap ${
-              tab === 'utilities' ? 'bg-white text-[#174D35] font-semibold shadow-sm' : 'text-[#5A635C]'
+              tab === 'utilities' ? 'bg-white text-[#B91C1C] font-semibold shadow-sm' : 'text-[#71717A]'
             }`}
           >
             Transfer &amp; Recharge
@@ -209,46 +209,46 @@ export function PaymentsPage({
 
       {/* Honest Gateway Integration Status Strip */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-        <div className="bg-white border border-[#E6E2D3] rounded-xl p-4">
-          <p className="text-[#5A635C]">Paytm In-Store (Soundbox)</p>
-          <p className="font-semibold text-[#252B27] mt-1">
+        <div className="bg-white border border-[#E4E4E7] rounded-xl p-4">
+          <p className="text-[#71717A]">Paytm In-Store (Soundbox)</p>
+          <p className="font-semibold text-[#252525] mt-1">
             {statusInfo?.paytm.upi_qr_configured ? 'Dynamic UPI QR Active' : 'UPI ID Not Configured'}
           </p>
-          <p className="text-[11px] text-[#5A635C] mt-1">
+          <p className="text-[11px] text-[#71717A] mt-1">
             {statusInfo?.paytm.webhook_configured
               ? 'Official Paytm webhook signature active.'
               : 'Manual staff verification via Paytm Soundbox / merchant app.'}
           </p>
         </div>
-        <div className="bg-white border border-[#E6E2D3] rounded-xl p-4">
-          <p className="text-[#5A635C]">Razorpay Online Gateway</p>
-          <p className={`font-semibold mt-1 ${statusInfo?.razorpay.configured ? 'text-[#39865A]' : 'text-amber-700'}`}>
+        <div className="bg-white border border-[#E4E4E7] rounded-xl p-4">
+          <p className="text-[#71717A]">Razorpay Online Gateway</p>
+          <p className={`font-semibold mt-1 ${statusInfo?.razorpay.configured ? 'text-[#16803C]' : 'text-amber-700'}`}>
             {statusInfo?.razorpay.configured ? 'Server Keys Configured' : 'Pending Server Credentials'}
           </p>
-          <p className="text-[11px] text-[#5A635C] mt-1">
+          <p className="text-[11px] text-[#71717A] mt-1">
             HMAC-SHA256 verification route &amp; webhook ready. Set RAZORPAY_KEY_ID &amp; SECRET in server env.
           </p>
         </div>
-        <div className="bg-white border border-[#E6E2D3] rounded-xl p-4">
-          <p className="text-[#5A635C]">Cash Counter Policy</p>
-          <p className="font-semibold text-[#39865A] mt-1">Authorised Staff Confirmation</p>
-          <p className="text-[11px] text-[#5A635C] mt-1">
+        <div className="bg-white border border-[#E4E4E7] rounded-xl p-4">
+          <p className="text-[#71717A]">Cash Counter Policy</p>
+          <p className="font-semibold text-[#16803C] mt-1">Authorised Staff Confirmation</p>
+          <p className="text-[11px] text-[#71717A] mt-1">
             Delivery cash collections enter Verification Required until confirmed at the store counter.
           </p>
         </div>
       </div>
 
       {tab === 'ledger' && (
-        <div className="bg-white border border-[#E6E2D3] rounded-xl overflow-hidden">
-          <div className="p-4 border-b border-[#E6E2D3] flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-1 p-1 bg-[#EFECE0] rounded-lg overflow-x-auto">
+        <div className="bg-white border border-[#E4E4E7] rounded-xl overflow-hidden">
+          <div className="p-4 border-b border-[#E4E4E7] flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1 p-1 bg-[#F4F4F5] rounded-lg overflow-x-auto">
               {['All', 'Verification Required', 'Pending', 'Paid', 'Failed', 'Refunded'].map((st) => (
                 <button
                   key={st}
                   type="button"
                   onClick={() => setFilterStatus(st)}
                   className={`px-2.5 py-1 text-xs font-medium rounded-md whitespace-nowrap ${
-                    filterStatus === st ? 'bg-white text-[#174D35] font-semibold shadow-sm' : 'text-[#5A635C]'
+                    filterStatus === st ? 'bg-white text-[#B91C1C] font-semibold shadow-sm' : 'text-[#71717A]'
                   }`}
                 >
                   {st}
@@ -318,7 +318,7 @@ export function PaymentsPage({
                                 setVerifyRef(p.transaction_ref || '');
                                 setVerifyNotes(p.notes || '');
                               }}
-                              className="h-7 px-2.5 rounded-md bg-[#174D35] hover:bg-[#113B29] text-white text-[11px] font-medium"
+                              className="h-7 px-2.5 rounded-md bg-[#B91C1C] hover:bg-[#991B1B] text-white text-[11px] font-medium"
                             >
                               Verify
                             </button>
@@ -327,7 +327,7 @@ export function PaymentsPage({
                             <button
                               type="button"
                               onClick={() => setRefundTarget(p)}
-                              className="inline-flex items-center gap-1 h-7 px-2 rounded-md border border-[#E6E2D3] hover:bg-red-50 hover:text-red-700 text-[#5A635C] text-[11px]"
+                              className="inline-flex items-center gap-1 h-7 px-2 rounded-md border border-[#E4E4E7] hover:bg-red-50 hover:text-red-700 text-[#71717A] text-[11px]"
                             >
                               <RotateCcw className="w-3 h-3" />
                               Refund
@@ -346,10 +346,10 @@ export function PaymentsPage({
 
       {tab === 'paytm' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="bg-white border border-[#E6E2D3] rounded-xl p-6 space-y-4">
+          <div className="bg-white border border-[#E4E4E7] rounded-xl p-6 space-y-4">
             <div className="flex items-center gap-2">
-              <QrCode className="w-4 h-4 text-[#174D35]" />
-              <h2 className="text-sm font-semibold text-[#252B27]">Counter Paytm / UPI QR Generator</h2>
+              <QrCode className="w-4 h-4 text-[#B91C1C]" />
+              <h2 className="text-sm font-semibold text-[#252525]">Counter Paytm / UPI QR Generator</h2>
             </div>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
@@ -445,7 +445,7 @@ export function PaymentsPage({
                 });
                 setUtilOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-medium"
             >
               <Plus className="w-3.5 h-3.5" />
               Log Transfer / Recharge
@@ -621,8 +621,8 @@ export function PaymentsPage({
             </div>
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={() => setUtilOpen(false)} className="h-9 px-3.5 rounded-lg border border-[#E6E2D3] text-xs font-medium text-[#252B27]">Cancel</button>
-            <button type="submit" className="h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium">Record Entry</button>
+            <button type="button" onClick={() => setUtilOpen(false)} className="h-9 px-3.5 rounded-lg border border-[#E4E4E7] text-xs font-medium text-[#252525]">Cancel</button>
+            <button type="submit" className="h-9 px-4 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-medium">Record Entry</button>
           </div>
         </form>
       </Modal>

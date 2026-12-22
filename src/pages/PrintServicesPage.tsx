@@ -414,7 +414,7 @@ export function PrintServicesPage({
   ) => {
     if (svc === 'color_print') {
       return (
-        <select value={opt} onChange={(e) => setOpt(e.target.value)} className="w-full h-9 px-2.5 text-xs rounded-lg border border-[#E6E2D3] bg-white text-[#252B27]">
+        <select value={opt} onChange={(e) => setOpt(e.target.value)} className="w-full h-9 px-2.5 text-xs rounded-lg border border-[#E4E4E7] bg-white text-[#252525]">
           <option value="standard">Normal Colour (₹{pp?.color_normal ?? settings?.print_rate_color ?? 10})</option>
           <option value="hq">High Quality Colour (₹{pp?.color_high_quality ?? 15})</option>
           <option value="full">Full Page / Photo Colour (₹{pp?.color_full_page ?? 20})</option>
@@ -423,7 +423,7 @@ export function PrintServicesPage({
     }
     if (svc === 'scanning') {
       return (
-        <select value={opt} onChange={(e) => setOpt(e.target.value)} className="w-full h-9 px-2.5 text-xs rounded-lg border border-[#E6E2D3] bg-white text-[#252B27]">
+        <select value={opt} onChange={(e) => setOpt(e.target.value)} className="w-full h-9 px-2.5 text-xs rounded-lg border border-[#E4E4E7] bg-white text-[#252525]">
           <option value="standard">Standard Scan (₹{pp?.scan_per_page ?? settings?.print_rate_scan ?? 10}/p)</option>
           <option value="pdf">Scan + PDF Conversion (+₹{pp?.scan_pdf_conversion_fee ?? 5})</option>
         </select>
@@ -438,7 +438,7 @@ export function PrintServicesPage({
             setIsDuplex(d);
             setOpt(d ? 'double' : 'standard');
           }}
-          className="w-full h-9 px-2.5 text-xs rounded-lg border border-[#E6E2D3] bg-white text-[#252B27]"
+          className="w-full h-9 px-2.5 text-xs rounded-lg border border-[#E4E4E7] bg-white text-[#252525]"
         >
           <option value="standard">
             Single-sided (₹{svc === 'xerox' ? pp?.xerox_single_side ?? settings?.print_rate_xerox ?? 2 : pp?.bw_single_side ?? settings?.print_rate_bw ?? 3})
@@ -461,20 +461,20 @@ export function PrintServicesPage({
     <div className="space-y-5">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="font-editorial text-2xl font-bold text-[#252B27] tracking-tight">
+          <h1 className="font-editorial text-2xl font-bold text-[#252525] tracking-tight">
             Print Services &amp; Central Print Manager
           </h1>
-          <p className="text-xs text-[#5A635C] mt-0.5">
+          <p className="text-xs text-[#71717A] mt-0.5">
             B&amp;W / Colour Print · Xerox · Scanning · Unified Canon PIXMA G3010 Job Queue · {pendingCount} pending customer approvals
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 p-1 bg-[#EFECE0] rounded-lg">
+          <div className="flex items-center gap-1 p-1 bg-[#F4F4F5] rounded-lg">
             <button
               type="button"
               onClick={() => setHubTab('desk')}
               className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap transition-colors ${
-                hubTab === 'desk' ? 'bg-white text-[#174D35] shadow-sm font-semibold' : 'text-[#5A635C] hover:text-[#252B27]'
+                hubTab === 'desk' ? 'bg-white text-[#B91C1C] shadow-sm font-semibold' : 'text-[#71717A] hover:text-[#252525]'
               }`}
             >
               Print / Xerox Desk
@@ -483,7 +483,7 @@ export function PrintServicesPage({
               type="button"
               onClick={() => setHubTab('central')}
               className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap transition-colors ${
-                hubTab === 'central' ? 'bg-white text-[#174D35] shadow-sm font-semibold' : 'text-[#5A635C] hover:text-[#252B27]'
+                hubTab === 'central' ? 'bg-white text-[#B91C1C] shadow-sm font-semibold' : 'text-[#71717A] hover:text-[#252525]'
               }`}
             >
               Central Print Queue ({printJobs.length})
@@ -492,12 +492,12 @@ export function PrintServicesPage({
               type="button"
               onClick={() => setHubTab('agent')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap transition-colors ${
-                hubTab === 'agent' ? 'bg-white text-[#174D35] shadow-sm font-semibold' : 'text-[#5A635C] hover:text-[#252B27]'
+                hubTab === 'agent' ? 'bg-white text-[#B91C1C] shadow-sm font-semibold' : 'text-[#71717A] hover:text-[#252525]'
               }`}
             >
               <span
                 className={`w-2 h-2 rounded-full ${
-                  agentStatus?.connected ? 'bg-[#39865A]' : 'bg-[#D5A642]'
+                  agentStatus?.connected ? 'bg-[#16803C]' : 'bg-[#D97706]'
                 }`}
               />
               Canon G3010 Agent
@@ -507,7 +507,7 @@ export function PrintServicesPage({
             <button
               type="button"
               onClick={() => setNewOpen(true)}
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium shadow-sm"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-medium shadow-sm"
             >
               <Plus className="w-3.5 h-3.5" />
               New Counter Job
@@ -519,8 +519,8 @@ export function PrintServicesPage({
       {hubTab === 'desk' && (
         <>
           {/* Canon PIXMA G3010 Printer & Rate Card */}
-          <div className="bg-white border border-[#E6E2D3] rounded-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-xs">
-            <div className="lg:col-span-3 bg-[#EFECE0]">
+          <div className="bg-white border border-[#E4E4E7] rounded-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-xs">
+            <div className="lg:col-span-3 bg-[#F4F4F5]">
               <img
                 src={STORE_ASSETS.printStation}
                 alt="Canon PIXMA G3010 A4 Ink Tank Colour Printer station"
@@ -529,36 +529,36 @@ export function PrintServicesPage({
               />
             </div>
             <div className="lg:col-span-5 p-5 flex flex-col justify-center">
-              <p className="text-xs font-semibold text-[#39865A]">Installed Store Printer · A4 Inkjet (Not Thermal)</p>
-              <h2 className="font-editorial text-lg font-bold text-[#252B27] mt-0.5">
+              <p className="text-xs font-semibold text-[#16803C]">Installed Store Printer · A4 Inkjet (Not Thermal)</p>
+              <h2 className="font-editorial text-lg font-bold text-[#252525] mt-0.5">
                 {settings?.printer_model || 'Canon PIXMA G3010 Ink Tank Colour Inkjet Printer'}
               </h2>
-              <p className="text-xs text-[#5A635C] mt-1.5 leading-relaxed">
+              <p className="text-xs text-[#71717A] mt-1.5 leading-relaxed">
                 Uses standard browser print preview routed through the installed Windows Canon G3010 printer driver on A4 paper, or silent queuing via the Windows Local Print Agent.
               </p>
             </div>
-            <div className="lg:col-span-4 p-5 border-t lg:border-t-0 lg:border-l border-[#E6E2D3] bg-[#FAF8F0] grid grid-cols-2 gap-3 content-center text-xs">
+            <div className="lg:col-span-4 p-5 border-t lg:border-t-0 lg:border-l border-[#E4E4E7] bg-[#F7F7F8] grid grid-cols-2 gap-3 content-center text-xs">
               <div>
-                <p className="text-[#5A635C]">B&amp;W Print (1 / 2-side)</p>
-                <p className="font-mono font-bold text-[#252B27] text-sm">
+                <p className="text-[#71717A]">B&amp;W Print (1 / 2-side)</p>
+                <p className="font-mono font-bold text-[#252525] text-sm">
                   {formatINR(pp?.bw_single_side ?? settings?.print_rate_bw ?? 3)} / {formatINR(pp?.bw_double_side ?? 5)}
                 </p>
               </div>
               <div>
-                <p className="text-[#5A635C]">Colour (Std / HQ / Full)</p>
-                <p className="font-mono font-bold text-[#252B27] text-sm">
+                <p className="text-[#71717A]">Colour (Std / HQ / Full)</p>
+                <p className="font-mono font-bold text-[#252525] text-sm">
                   {formatINR(pp?.color_normal ?? settings?.print_rate_color ?? 10)} · {formatINR(pp?.color_high_quality ?? 15)} · {formatINR(pp?.color_full_page ?? 20)}
                 </p>
               </div>
               <div>
-                <p className="text-[#5A635C]">Xerox (1 / 2-side)</p>
-                <p className="font-mono font-bold text-[#252B27] text-sm">
+                <p className="text-[#71717A]">Xerox (1 / 2-side)</p>
+                <p className="font-mono font-bold text-[#252525] text-sm">
                   {formatINR(pp?.xerox_single_side ?? settings?.print_rate_xerox ?? 2)} / {formatINR(pp?.xerox_double_side ?? 3)}
                 </p>
               </div>
               <div>
-                <p className="text-[#5A635C]">Scan / +PDF Fee</p>
-                <p className="font-mono font-bold text-[#252B27] text-sm">
+                <p className="text-[#71717A]">Scan / +PDF Fee</p>
+                <p className="font-mono font-bold text-[#252525] text-sm">
                   {formatINR(pp?.scan_per_page ?? settings?.print_rate_scan ?? 10)} / +{formatINR(pp?.scan_pdf_conversion_fee ?? 5)}
                 </p>
               </div>
@@ -566,7 +566,7 @@ export function PrintServicesPage({
           </div>
 
           {/* Print Queue Table */}
-          <div className="bg-white border border-[#E6E2D3] rounded-xl overflow-hidden shadow-xs">
+          <div className="bg-white border border-[#E4E4E7] rounded-xl overflow-hidden shadow-xs">
             {!loading && requests.length === 0 ? (
               <EmptyState
                 icon={<Printer className="w-5 h-5" />}
@@ -576,7 +576,7 @@ export function PrintServicesPage({
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
-                  <thead className="bg-[#FAF8F0] border-b border-[#E6E2D3] text-[#5A635C]">
+                  <thead className="bg-[#F7F7F8] border-b border-[#E4E4E7] text-[#71717A]">
                     <tr>
                       <th className="px-4 py-2.5 text-left font-semibold">Job Code</th>
                       <th className="px-4 py-2.5 text-left font-semibold">Customer</th>
@@ -588,16 +588,16 @@ export function PrintServicesPage({
                       <th className="px-4 py-2.5 text-right font-semibold">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EFECE0]">
+                  <tbody className="divide-y divide-[#F4F4F5]">
                     {requests.map((r) => (
-                      <tr key={r.id} className="hover:bg-[#FAF8F0]/70">
+                      <tr key={r.id} className="hover:bg-[#F7F7F8]/70">
                         <td className="px-4 py-2.5 whitespace-nowrap">
-                          <p className="font-mono font-semibold text-[#252B27]">{r.request_code}</p>
-                          <p className="text-[10px] text-[#5A635C]">{formatDateTimeIST(r.created_at)}</p>
+                          <p className="font-mono font-semibold text-[#252525]">{r.request_code}</p>
+                          <p className="text-[10px] text-[#71717A]">{formatDateTimeIST(r.created_at)}</p>
                         </td>
                         <td className="px-4 py-2.5">
-                          <p className="font-medium text-[#252B27]">{r.customer_name}</p>
-                          <p className="text-[11px] font-mono text-[#5A635C]">{r.customer_mobile || 'Counter'}</p>
+                          <p className="font-medium text-[#252525]">{r.customer_name}</p>
+                          <p className="text-[11px] font-mono text-[#71717A]">{r.customer_mobile || 'Counter'}</p>
                         </td>
                         <td className="px-4 py-2.5">
                           <p className="text-slate-800 font-medium">
@@ -624,7 +624,7 @@ export function PrintServicesPage({
                           <button
                             type="button"
                             onClick={() => openJobReview(r)}
-                            className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md border border-[#E6E2D3] hover:bg-[#FAF8F0] text-[#174D35] font-medium"
+                            className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md border border-[#E4E4E7] hover:bg-[#F7F7F8] text-[#B91C1C] font-medium"
                           >
                             <Eye className="w-3 h-3" />
                             Review / Print
@@ -642,7 +642,7 @@ export function PrintServicesPage({
 
       {hubTab === 'central' && (
         <div className="space-y-4">
-          <div className="bg-white border border-[#E6E2D3] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-white border border-[#E4E4E7] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-1.5">
               {['All', 'Pending', 'Printing', 'Completed', 'Failed', 'Cancelled'].map((st) => (
                 <button
@@ -651,8 +651,8 @@ export function PrintServicesPage({
                   onClick={() => setJobStatusFilter(st)}
                   className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
                     jobStatusFilter === st
-                      ? 'bg-[#174D35] text-white'
-                      : 'bg-[#EFECE0] text-[#5A635C] hover:text-[#252B27]'
+                      ? 'bg-[#B91C1C] text-white'
+                      : 'bg-[#F4F4F5] text-[#71717A] hover:text-[#252525]'
                   }`}
                 >
                   {st}
@@ -664,7 +664,7 @@ export function PrintServicesPage({
                 <button
                   type="button"
                   onClick={handleQuickStaffReport}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#E6E2D3] bg-white hover:bg-[#FAF8F0] text-xs font-medium text-[#252B27]"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F7F7F8] text-xs font-medium text-[#252525]"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   Print Staff Directory
@@ -673,7 +673,7 @@ export function PrintServicesPage({
               <button
                 type="button"
                 onClick={load}
-                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#E6E2D3] bg-white hover:bg-[#FAF8F0] text-xs font-medium text-[#252B27]"
+                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F7F7F8] text-xs font-medium text-[#252525]"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
                 Refresh Queue
@@ -681,7 +681,7 @@ export function PrintServicesPage({
             </div>
           </div>
 
-          <div className="bg-white border border-[#E6E2D3] rounded-xl overflow-hidden">
+          <div className="bg-white border border-[#E4E4E7] rounded-xl overflow-hidden">
             {filteredPrintJobs.length === 0 ? (
               <EmptyState
                 icon={<Printer className="w-5 h-5" />}
@@ -691,7 +691,7 @@ export function PrintServicesPage({
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
-                  <thead className="bg-[#FAF8F0] border-b border-[#E6E2D3] text-[#5A635C]">
+                  <thead className="bg-[#F7F7F8] border-b border-[#E4E4E7] text-[#71717A]">
                     <tr>
                       <th className="px-4 py-2.5 text-left font-semibold">Job Code</th>
                       <th className="px-4 py-2.5 text-left font-semibold">Type &amp; Document</th>
@@ -701,40 +701,40 @@ export function PrintServicesPage({
                       <th className="px-4 py-2.5 text-right font-semibold">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EFECE0]">
+                  <tbody className="divide-y divide-[#F4F4F5]">
                     {filteredPrintJobs.map((j) => (
-                      <tr key={j.id} className="hover:bg-[#FAF8F0]/70">
+                      <tr key={j.id} className="hover:bg-[#F7F7F8]/70">
                         <td className="px-4 py-2.5 whitespace-nowrap">
-                          <p className="font-mono font-semibold text-[#252B27]">{j.job_code}</p>
-                          <p className="text-[10px] text-[#5A635C]">{formatDateTimeIST(j.created_at)}</p>
+                          <p className="font-mono font-semibold text-[#252525]">{j.job_code}</p>
+                          <p className="text-[10px] text-[#71717A]">{formatDateTimeIST(j.created_at)}</p>
                         </td>
                         <td className="px-4 py-2.5">
-                          <span className="inline-block text-[10px] font-semibold uppercase tracking-wide text-[#39865A]">
+                          <span className="inline-block text-[10px] font-semibold uppercase tracking-wide text-[#16803C]">
                             {j.job_type.replace(/_/g, ' ')}
                           </span>
-                          <p className="font-medium text-[#252B27]">{j.title}</p>
+                          <p className="font-medium text-[#252525]">{j.title}</p>
                           {j.error_message && (
                             <p className="text-[11px] text-red-700 mt-0.5">{j.error_message}</p>
                           )}
                         </td>
-                        <td className="px-4 py-2.5 text-[#5A635C] whitespace-nowrap">
+                        <td className="px-4 py-2.5 text-[#71717A] whitespace-nowrap">
                           <p>{j.paper_size} · {j.color_mode === 'bw' ? 'B&W' : 'Colour'} · {j.copies}x</p>
-                          <p className="text-[10px] text-[#5A635C] truncate max-w-[160px]">{j.printer_name}</p>
+                          <p className="text-[10px] text-[#71717A] truncate max-w-[160px]">{j.printer_name}</p>
                         </td>
                         <td className="px-4 py-2.5">
                           <StatusText status={j.status} />
                         </td>
-                        <td className="px-4 py-2.5 text-[#5A635C]">
+                        <td className="px-4 py-2.5 text-[#71717A]">
                           <p>{j.created_by || 'System'}</p>
                           {j.completed_by && (
-                            <p className="text-[10px] text-[#39865A]">Done by: {j.completed_by}</p>
+                            <p className="text-[10px] text-[#16803C]">Done by: {j.completed_by}</p>
                           )}
                         </td>
                         <td className="px-4 py-2.5 text-right whitespace-nowrap space-x-1.5">
                           <button
                             type="button"
                             onClick={() => handleReprintCentralJob(j)}
-                            className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md border border-[#E6E2D3] hover:bg-[#FAF8F0] text-[#252B27] font-medium"
+                            className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md border border-[#E4E4E7] hover:bg-[#F7F7F8] text-[#252525] font-medium"
                           >
                             <Eye className="w-3 h-3" />
                             Preview / Print
@@ -743,7 +743,7 @@ export function PrintServicesPage({
                             <button
                               type="button"
                               onClick={() => handleRetryJob(j.id)}
-                              className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md border border-[#174D35] text-[#174D35] hover:bg-[#F5EDD6]/60 font-medium"
+                              className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md border border-[#B91C1C] text-[#B91C1C] hover:bg-[#FEF2F2]/60 font-medium"
                             >
                               <RotateCcw className="w-3 h-3" />
                               Retry
@@ -771,21 +771,21 @@ export function PrintServicesPage({
 
       {hubTab === 'agent' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className="lg:col-span-6 bg-white border border-[#E6E2D3] rounded-xl p-5 space-y-4">
+          <div className="lg:col-span-6 bg-white border border-[#E4E4E7] rounded-xl p-5 space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <div
                   className={`w-10 h-10 rounded-lg flex items-center justify-center ${
-                    agentStatus?.connected ? 'bg-emerald-100 text-[#174D35]' : 'bg-[#F5EDD6] text-[#8C6518]'
+                    agentStatus?.connected ? 'bg-emerald-100 text-[#B91C1C]' : 'bg-[#FEF2F2] text-[#8A6216]'
                   }`}
                 >
                   {agentStatus?.connected ? <MonitorCheck className="w-5 h-5" /> : <AlertCircle className="w-5 h-5" />}
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-[#252B27]">
+                  <h2 className="text-sm font-bold text-[#252525]">
                     Windows Local Print Agent · {agentStatus?.connected ? 'Online & Polling' : 'Offline'}
                   </h2>
-                  <p className="text-xs text-[#5A635C]">
+                  <p className="text-xs text-[#71717A]">
                     {agentStatus?.configured
                       ? `Label: ${agentStatus.token_label} · Printer: ${agentStatus.printer_name}`
                       : 'No Windows counter PC token paired yet.'}
@@ -795,14 +795,14 @@ export function PrintServicesPage({
               <button
                 type="button"
                 onClick={load}
-                className="h-8 px-2.5 rounded-lg border border-[#E6E2D3] hover:bg-[#FAF8F0] text-xs font-medium text-[#252B27]"
+                className="h-8 px-2.5 rounded-lg border border-[#E4E4E7] hover:bg-[#F7F7F8] text-xs font-medium text-[#252525]"
               >
                 Check Heartbeat
               </button>
             </div>
 
-            <div className="rounded-lg border border-[#E6E2D3] bg-[#FAF8F0] p-3.5 text-xs space-y-1.5 text-[#252B27]">
-              <p className="font-semibold text-[#252B27]">Live Connection Status</p>
+            <div className="rounded-lg border border-[#E4E4E7] bg-[#F7F7F8] p-3.5 text-xs space-y-1.5 text-[#252525]">
+              <p className="font-semibold text-[#252525]">Live Connection Status</p>
               <p>
                 Last Heartbeat:{' '}
                 <strong className="font-mono">
@@ -812,35 +812,35 @@ export function PrintServicesPage({
                   <span> ({agentStatus.seconds_since_seen}s ago)</span>
                 )}
               </p>
-              <p className="text-[11px] text-[#5A635C] leading-relaxed">
+              <p className="text-[11px] text-[#71717A] leading-relaxed">
                 Web browsers cannot bypass Windows print confirmation dialogs directly from the cloud. Pairing the lightweight PowerShell agent on your Windows shop PC bridges Central Print Manager jobs silently to your USB/Wi-Fi Canon PIXMA G3010 driver.
               </p>
             </div>
 
             {isAdmin && (
-              <div className="space-y-3 pt-2 border-t border-[#E6E2D3]">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#5A635C]">
+              <div className="space-y-3 pt-2 border-t border-[#E4E4E7]">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#71717A]">
                   1. Generate Windows Agent Pairing Token
                 </h3>
                 <form onSubmit={handleGenerateAgentToken} className="space-y-2.5 text-xs">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
-                      <label className="block font-medium text-[#252B27] mb-1">Counter PC Label</label>
+                      <label className="block font-medium text-[#252525] mb-1">Counter PC Label</label>
                       <input
                         required
                         value={agentLabel}
                         onChange={(e) => setAgentLabel(e.target.value)}
-                        className="w-full h-9 px-3 rounded-lg border border-[#E6E2D3]"
+                        className="w-full h-9 px-3 rounded-lg border border-[#E4E4E7]"
                       />
                     </div>
                     <div>
-                      <label className="block font-medium text-[#252B27] mb-1">Windows Printer Name</label>
+                      <label className="block font-medium text-[#252525] mb-1">Windows Printer Name</label>
                       <input
                         required
                         value={agentPrinterName}
                         onChange={(e) => setAgentPrinterName(e.target.value)}
                         placeholder="Canon G3010 series"
-                        className="w-full h-9 px-3 font-mono rounded-lg border border-[#E6E2D3]"
+                        className="w-full h-9 px-3 font-mono rounded-lg border border-[#E4E4E7]"
                       />
                     </div>
                   </div>
@@ -848,7 +848,7 @@ export function PrintServicesPage({
                     <button
                       type="submit"
                       disabled={generatingToken}
-                      className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white font-medium"
+                      className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] text-white font-medium"
                     >
                       <KeyRound className="w-3.5 h-3.5" />
                       {generatingToken ? 'Generating...' : 'Generate New Agent Token'}
@@ -856,7 +856,7 @@ export function PrintServicesPage({
                     <button
                       type="button"
                       onClick={handleDownloadAgentScript}
-                      className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-[#E6E2D3] bg-white hover:bg-[#FAF8F0] text-[#252B27] font-medium"
+                      className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F7F7F8] text-[#252525] font-medium"
                     >
                       <Download className="w-3.5 h-3.5" />
                       Download dhanam-canon-print-agent.ps1
@@ -987,30 +987,30 @@ export function PrintServicesPage({
             <input type="file" accept=".pdf,image/*,.txt" onChange={(e) => setDocFile(e.target.files?.[0] || null)} className="w-full text-xs text-slate-600" />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg bg-[#FAF8F0] border border-[#E6E2D3] text-xs">
-            <span className="text-[#5A635C]">
-              Applied Rate: <strong className="font-mono text-[#252B27]">{formatINR(newJobEstimate.unitRate)}/p</strong>
+          <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg bg-[#F7F7F8] border border-[#E4E4E7] text-xs">
+            <span className="text-[#71717A]">
+              Applied Rate: <strong className="font-mono text-[#252525]">{formatINR(newJobEstimate.unitRate)}/p</strong>
               {newJobEstimate.extraCharge > 0 ? ` + ${formatINR(newJobEstimate.extraCharge)} extra` : ''}
             </span>
             <div>
               Calculated Total:{' '}
-              <strong className="font-mono text-sm text-[#174D35]">{formatINR(newJobEstimate.totalAmount)}</strong>
+              <strong className="font-mono text-sm text-[#B91C1C]">{formatINR(newJobEstimate.totalAmount)}</strong>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3 items-center">
-            <select value={payMethod} onChange={(e) => setPayMethod(e.target.value)} className="h-9 px-3 text-xs rounded-lg border border-[#E6E2D3] bg-white">
+            <select value={payMethod} onChange={(e) => setPayMethod(e.target.value)} className="h-9 px-3 text-xs rounded-lg border border-[#E4E4E7] bg-white">
               {settings?.payment_cash_enabled !== false && <option value="cash">Cash</option>}
               {settings?.payment_paytm_enabled !== false && <option value="paytm">Paytm / UPI</option>}
             </select>
-            <label className="inline-flex items-center gap-2 text-xs text-[#252B27] cursor-pointer">
-              <input type="checkbox" checked={markPaid} onChange={(e) => setMarkPaid(e.target.checked)} className="rounded border-[#E6E2D3] accent-[#174D35]" />
+            <label className="inline-flex items-center gap-2 text-xs text-[#252525] cursor-pointer">
+              <input type="checkbox" checked={markPaid} onChange={(e) => setMarkPaid(e.target.checked)} className="rounded border-[#E4E4E7] accent-[#B91C1C]" />
               Payment collected &amp; completed
             </label>
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={() => setNewOpen(false)} className="h-9 px-3.5 rounded-lg border border-[#E6E2D3] text-xs font-medium text-[#252B27]">Cancel</button>
-            <button type="submit" className="h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium">Save Job</button>
+            <button type="button" onClick={() => setNewOpen(false)} className="h-9 px-3.5 rounded-lg border border-[#E4E4E7] text-xs font-medium text-[#252525]">Cancel</button>
+            <button type="submit" className="h-9 px-4 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-medium">Save Job</button>
           </div>
         </form>
       </Modal>
@@ -1091,9 +1091,9 @@ export function PrintServicesPage({
                 ) : previewBlob.mime === 'application/pdf' ? (
                   <iframe src={previewBlob.url} title={activeJob.file_name} className="w-full h-80 bg-white" />
                 ) : (
-                  <div className="p-6 text-center text-xs text-[#5A635C]">
+                  <div className="p-6 text-center text-xs text-[#71717A]">
                     Document ready.{' '}
-                    <a href={previewBlob.url} download={activeJob.file_name} className="text-[#174D35] font-medium underline">
+                    <a href={previewBlob.url} download={activeJob.file_name} className="text-[#B91C1C] font-medium underline">
                       Download {activeJob.file_name}
                     </a>{' '}
                     to print via Windows Canon G3010 driver.
@@ -1103,13 +1103,13 @@ export function PrintServicesPage({
             )}
 
             {activeJob.notes && (
-              <p className="text-xs text-[#5A635C] bg-[#FAF8F0] border border-[#E6E2D3] rounded-lg px-3 py-2">
+              <p className="text-xs text-[#71717A] bg-[#F7F7F8] border border-[#E4E4E7] rounded-lg px-3 py-2">
                 <strong>Customer Notes:</strong> {activeJob.notes}
               </p>
             )}
 
             {/* Manual Workflow Action Buttons */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#E6E2D3]">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#E4E4E7]">
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
@@ -1128,7 +1128,7 @@ export function PrintServicesPage({
                       'Request approved.'
                     )
                   }
-                  className="inline-flex items-center gap-1 h-9 px-3 rounded-lg border border-[#39865A] text-[#174D35] hover:bg-[#F5EDD6]/60 text-xs font-medium"
+                  className="inline-flex items-center gap-1 h-9 px-3 rounded-lg border border-[#16803C] text-[#B91C1C] hover:bg-[#FEF2F2]/60 text-xs font-medium"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   Approve
@@ -1162,7 +1162,7 @@ export function PrintServicesPage({
                       window.print();
                     }
                   }}
-                  className="inline-flex items-center gap-1 h-9 px-3 rounded-lg bg-[#252B27] text-white hover:bg-[#174D35] text-xs font-medium"
+                  className="inline-flex items-center gap-1 h-9 px-3 rounded-lg bg-[#252525] text-white hover:bg-[#B91C1C] text-xs font-medium"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   Print via Canon G3010 Driver
@@ -1237,7 +1237,7 @@ export function PrintServicesPage({
                       notify(err.message || 'Could not queue print job.', 'error');
                     }
                   }}
-                  className="inline-flex items-center gap-1 h-9 px-3 rounded-lg border border-[#D5A642]/60 bg-[#F5EDD6] text-[#174D35] hover:bg-[#EFECE0] text-xs font-medium"
+                  className="inline-flex items-center gap-1 h-9 px-3 rounded-lg border border-[#D97706]/60 bg-[#FEF2F2] text-[#B91C1C] hover:bg-[#F4F4F5] text-xs font-medium"
                 >
                   <Send className="w-3.5 h-3.5" />
                   Queue to Agent
@@ -1260,7 +1260,7 @@ export function PrintServicesPage({
                       'Job completed and payment marked Paid.'
                     )
                   }
-                  className="h-9 px-3 rounded-lg bg-[#174D35] text-white hover:bg-[#113B29] text-xs font-medium"
+                  className="h-9 px-3 rounded-lg bg-[#B91C1C] text-white hover:bg-[#991B1B] text-xs font-medium"
                 >
                   Complete &amp; Collect Payment
                 </button>

@@ -315,14 +315,14 @@ export function OffersPage({ settings, canEditOffers }: OffersPageProps) {
   return (
     <div className="space-y-5">
       {/* Top Banner Header */}
-      <div className="bg-[#174D35] text-white rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+      <div className="bg-[#B91C1C] text-white rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
         <div>
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#F5EDD6] mb-1">
-            <Sparkles className="w-3.5 h-3.5 text-[#D5A642]" />
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#FEF2F2] mb-1">
+            <Sparkles className="w-3.5 h-3.5 text-[#D97706]" />
             <span>Dynamic Pricing &amp; Promotions Engine</span>
           </div>
           <h1 className="font-editorial text-2xl font-bold tracking-tight">Offers, Festival Deals &amp; Coupon Codes</h1>
-          <p className="text-xs text-[#FAF8F0]/80 mt-1">
+          <p className="text-xs text-[#F7F7F8]/80 mt-1">
             Rules published here apply automatically across Customer Storefront checkout and POS counter billing.
           </p>
         </div>
@@ -331,7 +331,7 @@ export function OffersPage({ settings, canEditOffers }: OffersPageProps) {
             <button
               type="button"
               onClick={openCreateOffer}
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white hover:bg-[#FAF8F0] text-[#174D35] text-xs font-semibold shadow-xs"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white hover:bg-[#F7F7F8] text-[#B91C1C] text-xs font-semibold shadow-xs"
             >
               <Plus className="w-3.5 h-3.5" />
               New Store Offer
@@ -339,7 +339,7 @@ export function OffersPage({ settings, canEditOffers }: OffersPageProps) {
             <button
               type="button"
               onClick={openCreateCoupon}
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#D5A642] hover:bg-[#C49635] text-[#252B27] text-xs font-semibold shadow-xs"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#D97706] hover:bg-[#B45309] text-[#252525] text-xs font-semibold shadow-xs"
             >
               <Ticket className="w-3.5 h-3.5" />
               New Coupon Code
@@ -350,41 +350,41 @@ export function OffersPage({ settings, canEditOffers }: OffersPageProps) {
 
       {/* Summary Strip */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="bg-white border border-[#E6E2D3] rounded-xl p-4">
-          <p className="text-[11px] font-medium text-[#5A635C]">Active Offers</p>
-          <p className="font-mono text-2xl font-bold text-[#252B27] mt-1">
+        <div className="bg-white border border-[#E4E4E7] rounded-xl p-4">
+          <p className="text-[11px] font-medium text-[#71717A]">Active Offers</p>
+          <p className="font-mono text-2xl font-bold text-[#252525] mt-1">
             {offers.filter((o) => o.is_active).length}
           </p>
         </div>
-        <div className="bg-white border border-[#E6E2D3] rounded-xl p-4">
-          <p className="text-[11px] font-medium text-[#5A635C]">Featured Banners</p>
-          <p className="font-mono text-2xl font-bold text-[#174D35] mt-1">
+        <div className="bg-white border border-[#E4E4E7] rounded-xl p-4">
+          <p className="text-[11px] font-medium text-[#71717A]">Featured Banners</p>
+          <p className="font-mono text-2xl font-bold text-[#B91C1C] mt-1">
             {offers.filter((o) => o.is_active && o.is_featured).length}
           </p>
         </div>
-        <div className="bg-white border border-[#E6E2D3] rounded-xl p-4">
-          <p className="text-[11px] font-medium text-[#5A635C]">Active Coupons</p>
-          <p className="font-mono text-2xl font-bold text-[#252B27] mt-1">
+        <div className="bg-white border border-[#E4E4E7] rounded-xl p-4">
+          <p className="text-[11px] font-medium text-[#71717A]">Active Coupons</p>
+          <p className="font-mono text-2xl font-bold text-[#252525] mt-1">
             {coupons.filter((c) => c.is_active).length}
           </p>
         </div>
-        <div className="bg-white border border-[#E6E2D3] rounded-xl p-4">
-          <p className="text-[11px] font-medium text-[#5A635C]">Total Coupon Redemptions</p>
-          <p className="font-mono text-2xl font-bold text-[#8C6518] mt-1">
+        <div className="bg-white border border-[#E4E4E7] rounded-xl p-4">
+          <p className="text-[11px] font-medium text-[#71717A]">Total Coupon Redemptions</p>
+          <p className="font-mono text-2xl font-bold text-[#8A6216] mt-1">
             {coupons.reduce((sum, c) => sum + Number(c.used_count || 0), 0)}
           </p>
         </div>
       </div>
 
       {/* Tabs + Search */}
-      <div className="bg-white border border-[#E6E2D3] rounded-xl overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#E6E2D3] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-1 bg-[#EFECE0] p-1 rounded-lg w-fit">
+      <div className="bg-white border border-[#E4E4E7] rounded-xl overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#E4E4E7] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-1 bg-[#F4F4F5] p-1 rounded-lg w-fit">
             <button
               type="button"
               onClick={() => setTab('offers')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
-                tab === 'offers' ? 'bg-white text-[#174D35] shadow-sm' : 'text-[#5A635C] hover:text-[#252B27]'
+                tab === 'offers' ? 'bg-white text-[#B91C1C] shadow-sm' : 'text-[#71717A] hover:text-[#252525]'
               }`}
             >
               <Tag className="w-3.5 h-3.5" />
@@ -394,7 +394,7 @@ export function OffersPage({ settings, canEditOffers }: OffersPageProps) {
               type="button"
               onClick={() => setTab('coupons')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
-                tab === 'coupons' ? 'bg-white text-[#174D35] shadow-sm' : 'text-[#5A635C] hover:text-[#252B27]'
+                tab === 'coupons' ? 'bg-white text-[#B91C1C] shadow-sm' : 'text-[#71717A] hover:text-[#252525]'
               }`}
             >
               <Ticket className="w-3.5 h-3.5" />
@@ -403,13 +403,13 @@ export function OffersPage({ settings, canEditOffers }: OffersPageProps) {
           </div>
 
           <div className="relative w-full sm:w-72">
-            <Search className="w-4 h-4 text-[#5A635C] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={tab === 'offers' ? 'Search offers or festivals...' : 'Search coupon code or title...'}
-              className="w-full h-9 pl-9 pr-3 text-xs rounded-lg border border-[#E6E2D3] bg-[#FAF8F0] focus:bg-white focus:border-[#174D35]"
+              className="w-full h-9 pl-9 pr-3 text-xs rounded-lg border border-[#E4E4E7] bg-[#F7F7F8] focus:bg-white focus:border-[#B91C1C]"
             />
           </div>
         </div>
@@ -427,7 +427,7 @@ export function OffersPage({ settings, canEditOffers }: OffersPageProps) {
                   <button
                     type="button"
                     onClick={openCreateOffer}
-                    className="h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-semibold"
+                    className="h-9 px-4 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-semibold"
                   >
                     Create First Offer
                   </button>
@@ -437,7 +437,7 @@ export function OffersPage({ settings, canEditOffers }: OffersPageProps) {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
-                <thead className="bg-[#FAF8F0] border-b border-[#E6E2D3] text-[#5A635C]">
+                <thead className="bg-[#F7F7F8] border-b border-[#E4E4E7] text-[#71717A]">
                   <tr>
                     <th className="py-3 px-4 font-semibold">Campaign</th>
                     <th className="py-3 px-4 font-semibold">Rule Type</th>
@@ -448,20 +448,20 @@ export function OffersPage({ settings, canEditOffers }: OffersPageProps) {
                     {canEditOffers && <th className="py-3 px-4 font-semibold text-right">Actions</th>}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EFECE0]">
+                <tbody className="divide-y divide-[#F4F4F5]">
                   {filteredOffers.map((o) => (
-                    <tr key={o.id} className="hover:bg-[#FAF8F0]/70">
+                    <tr key={o.id} className="hover:bg-[#F7F7F8]/70">
                       <td className="py-3 px-4">
-                        <p className="font-semibold text-[#252B27]">{o.title}</p>
+                        <p className="font-semibold text-[#252525]">{o.title}</p>
                         {o.festival_name && (
-                          <p className="text-[11px] text-[#39865A] font-medium">{o.festival_name}</p>
+                          <p className="text-[11px] text-[#16803C] font-medium">{o.festival_name}</p>
                         )}
-                        {o.description && <p className="text-[11px] text-[#5A635C] line-clamp-1">{o.description}</p>}
+                        {o.description && <p className="text-[11px] text-[#71717A] line-clamp-1">{o.description}</p>}
                       </td>
-                      <td className="py-3 px-4 text-[#252B27] whitespace-nowrap">
+                      <td className="py-3 px-4 text-[#252525] whitespace-nowrap">
                         {OFFER_KIND_LABELS[o.offer_kind] || o.offer_kind}
                       </td>
-                      <td className="py-3 px-4 font-mono font-semibold text-[#174D35] whitespace-nowrap">
+                      <td className="py-3 px-4 font-mono font-semibold text-[#B91C1C] whitespace-nowrap">
                         {o.discount_type === 'free_delivery'
                           ? 'Free Delivery'
                           : o.discount_type === 'bogo'
@@ -470,13 +470,13 @@ export function OffersPage({ settings, canEditOffers }: OffersPageProps) {
                           ? `${o.discount_value}% OFF`
                           : `${formatINR(o.discount_value)} OFF`}
                       </td>
-                      <td className="py-3 px-4 text-[#5A635C] space-y-0.5">
+                      <td className="py-3 px-4 text-[#71717A] space-y-0.5">
                         {o.min_cart_amount > 0 && <div>Min cart: {formatINR(o.min_cart_amount)}</div>}
                         {o.target_category && <div>Category: {o.target_category}</div>}
                         {o.max_discount_amount > 0 && <div>Cap: {formatINR(o.max_discount_amount)}</div>}
-                        {o.stackable && <div className="text-[#174D35] font-medium">Stackable</div>}
+                        {o.stackable && <div className="text-[#B91C1C] font-medium">Stackable</div>}
                       </td>
-                      <td className="py-3 px-4 text-[11px] text-[#5A635C] whitespace-nowrap">
+                      <td className="py-3 px-4 text-[11px] text-[#71717A] whitespace-nowrap">
                         <div className="flex items-center gap-1">
                           <Calendar className="w-3 h-3" />
                           <span>{o.start_at ? formatDateTimeIST(o.start_at) : 'Immediate'}</span>
@@ -491,15 +491,15 @@ export function OffersPage({ settings, canEditOffers }: OffersPageProps) {
                           <button
                             type="button"
                             onClick={() => handleToggleOffer(o)}
-                            className="p-1.5 text-[#5A635C] hover:text-[#174D35] rounded-md hover:bg-[#FAF8F0]"
+                            className="p-1.5 text-[#71717A] hover:text-[#B91C1C] rounded-md hover:bg-[#F7F7F8]"
                             title={o.is_active ? 'Pause offer' : 'Activate offer'}
                           >
-                            {o.is_active ? <ToggleRight className="w-4 h-4 text-[#174D35]" /> : <ToggleLeft className="w-4 h-4" />}
+                            {o.is_active ? <ToggleRight className="w-4 h-4 text-[#B91C1C]" /> : <ToggleLeft className="w-4 h-4" />}
                           </button>
                           <button
                             type="button"
                             onClick={() => openEditOffer(o)}
-                            className="p-1.5 text-[#5A635C] hover:text-[#252B27] rounded-md hover:bg-[#EFECE0]"
+                            className="p-1.5 text-[#71717A] hover:text-[#252525] rounded-md hover:bg-[#F4F4F5]"
                             title="Edit offer"
                           >
                             <Pencil className="w-3.5 h-3.5" />
@@ -507,7 +507,7 @@ export function OffersPage({ settings, canEditOffers }: OffersPageProps) {
                           <button
                             type="button"
                             onClick={() => setDeleteTarget({ type: 'offer', id: o.id, name: o.title })}
-                            className="p-1.5 text-[#5A635C] hover:text-red-700 rounded-md hover:bg-red-50"
+                            className="p-1.5 text-[#71717A] hover:text-red-700 rounded-md hover:bg-red-50"
                             title="Delete offer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -530,7 +530,7 @@ export function OffersPage({ settings, canEditOffers }: OffersPageProps) {
                 <button
                   type="button"
                   onClick={openCreateCoupon}
-                  className="h-9 px-4 rounded-lg bg-[#D5A642] hover:bg-[#C49635] text-[#252B27] text-xs font-semibold"
+                  className="h-9 px-4 rounded-lg bg-[#D97706] hover:bg-[#B45309] text-[#252525] text-xs font-semibold"
                 >
                   Create First Coupon
                 </button>
@@ -540,7 +540,7 @@ export function OffersPage({ settings, canEditOffers }: OffersPageProps) {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
-              <thead className="bg-[#FAF8F0] border-b border-[#E6E2D3] text-[#5A635C]">
+              <thead className="bg-[#F7F7F8] border-b border-[#E4E4E7] text-[#71717A]">
                 <tr>
                   <th className="py-3 px-4 font-semibold">Coupon Code</th>
                   <th className="py-3 px-4 font-semibold">Benefit</th>
@@ -551,36 +551,36 @@ export function OffersPage({ settings, canEditOffers }: OffersPageProps) {
                   {canEditOffers && <th className="py-3 px-4 font-semibold text-right">Actions</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EFECE0]">
+              <tbody className="divide-y divide-[#F4F4F5]">
                 {filteredCoupons.map((c) => (
-                  <tr key={c.id} className="hover:bg-[#FAF8F0]/70">
+                  <tr key={c.id} className="hover:bg-[#F7F7F8]/70">
                     <td className="py-3 px-4">
-                      <span className="font-mono font-bold text-sm text-[#174D35] bg-[#F5EDD6] border border-[#D5A642]/50 px-2 py-0.5 rounded">
+                      <span className="font-mono font-bold text-sm text-[#B91C1C] bg-[#FEF2F2] border border-[#D97706]/50 px-2 py-0.5 rounded">
                         {c.code}
                       </span>
-                      <p className="font-medium text-[#252B27] mt-1">{c.title}</p>
+                      <p className="font-medium text-[#252525] mt-1">{c.title}</p>
                     </td>
-                    <td className="py-3 px-4 font-mono font-semibold text-[#8C6518] whitespace-nowrap">
+                    <td className="py-3 px-4 font-mono font-semibold text-[#8A6216] whitespace-nowrap">
                       {c.discount_type === 'free_delivery'
                         ? 'Free Delivery'
                         : c.discount_type === 'percentage'
                         ? `${c.discount_value}% OFF`
                         : `${formatINR(c.discount_value)} OFF`}
                     </td>
-                    <td className="py-3 px-4 text-[#5A635C] space-y-0.5">
+                    <td className="py-3 px-4 text-[#71717A] space-y-0.5">
                       <div>Min cart: {formatINR(c.min_cart_amount)}</div>
                       {c.max_discount_amount > 0 && <div>Max discount: {formatINR(c.max_discount_amount)}</div>}
                       {c.applicable_categories?.length > 0 && (
                         <div>Categories: {c.applicable_categories.join(', ')}</div>
                       )}
                     </td>
-                    <td className="py-3 px-4 font-mono text-[#252B27] whitespace-nowrap">
+                    <td className="py-3 px-4 font-mono text-[#252525] whitespace-nowrap">
                       {c.used_count} / {c.max_uses_total > 0 ? c.max_uses_total : '∞'}
-                      <div className="text-[11px] text-[#5A635C] font-sans">
+                      <div className="text-[11px] text-[#71717A] font-sans">
                         Per customer: {c.max_uses_per_customer > 0 ? c.max_uses_per_customer : '∞'}
                       </div>
                     </td>
-                    <td className="py-3 px-4 text-[11px] text-[#5A635C] whitespace-nowrap">
+                    <td className="py-3 px-4 text-[11px] text-[#71717A] whitespace-nowrap">
                       <div>From: {c.valid_from ? formatDateTimeIST(c.valid_from) : 'Anytime'}</div>
                       <div>Until: {c.valid_until ? formatDateTimeIST(c.valid_until) : 'No expiry'}</div>
                     </td>
@@ -592,15 +592,15 @@ export function OffersPage({ settings, canEditOffers }: OffersPageProps) {
                         <button
                           type="button"
                           onClick={() => handleToggleCoupon(c)}
-                          className="p-1.5 text-[#5A635C] hover:text-[#174D35] rounded-md hover:bg-[#FAF8F0]"
+                          className="p-1.5 text-[#71717A] hover:text-[#B91C1C] rounded-md hover:bg-[#F7F7F8]"
                           title={c.is_active ? 'Disable coupon' : 'Enable coupon'}
                         >
-                          {c.is_active ? <ToggleRight className="w-4 h-4 text-[#174D35]" /> : <ToggleLeft className="w-4 h-4" />}
+                          {c.is_active ? <ToggleRight className="w-4 h-4 text-[#B91C1C]" /> : <ToggleLeft className="w-4 h-4" />}
                         </button>
                         <button
                           type="button"
                           onClick={() => openEditCoupon(c)}
-                          className="p-1.5 text-[#5A635C] hover:text-[#252B27] rounded-md hover:bg-[#EFECE0]"
+                          className="p-1.5 text-[#71717A] hover:text-[#252525] rounded-md hover:bg-[#F4F4F5]"
                           title="Edit coupon"
                         >
                           <Pencil className="w-3.5 h-3.5" />
@@ -608,7 +608,7 @@ export function OffersPage({ settings, canEditOffers }: OffersPageProps) {
                         <button
                           type="button"
                           onClick={() => setDeleteTarget({ type: 'coupon', id: c.id, name: c.code })}
-                          className="p-1.5 text-[#5A635C] hover:text-red-700 rounded-md hover:bg-red-50"
+                          className="p-1.5 text-[#71717A] hover:text-red-700 rounded-md hover:bg-red-50"
                           title="Delete coupon"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -838,7 +838,7 @@ export function OffersPage({ settings, canEditOffers }: OffersPageProps) {
                             checked ? prev.filter((id) => id !== p.id) : [...prev, p.id]
                           )
                         }
-                        className="rounded border-[#E6E2D3] accent-[#174D35]"
+                        className="rounded border-[#E4E4E7] accent-[#B91C1C]"
                       />
                       <span className="truncate">{p.english_name}</span>
                     </label>
@@ -849,57 +849,57 @@ export function OffersPage({ settings, canEditOffers }: OffersPageProps) {
           )}
 
           <div>
-            <label className="block text-xs font-medium text-[#252B27] mb-1">Description</label>
+            <label className="block text-xs font-medium text-[#252525] mb-1">Description</label>
             <textarea
               rows={2}
               value={offerForm.description}
               onChange={(e) => setOfferForm({ ...offerForm, description: e.target.value })}
-              className="w-full px-3 py-2 text-xs rounded-lg border border-[#E6E2D3] resize-none"
+              className="w-full px-3 py-2 text-xs rounded-lg border border-[#E4E4E7] resize-none"
             />
           </div>
 
           <div className="flex flex-wrap gap-5 pt-1">
-            <label className="flex items-center gap-2 text-xs text-[#252B27] cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-[#252525] cursor-pointer">
               <input
                 type="checkbox"
                 checked={offerForm.is_active}
                 onChange={(e) => setOfferForm({ ...offerForm, is_active: e.target.checked })}
-                className="rounded border-[#E6E2D3] accent-[#174D35]"
+                className="rounded border-[#E4E4E7] accent-[#B91C1C]"
               />
               <span>Offer Active</span>
             </label>
-            <label className="flex items-center gap-2 text-xs text-[#252B27] cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-[#252525] cursor-pointer">
               <input
                 type="checkbox"
                 checked={offerForm.is_featured}
                 onChange={(e) => setOfferForm({ ...offerForm, is_featured: e.target.checked })}
-                className="rounded border-[#E6E2D3] accent-[#174D35]"
+                className="rounded border-[#E4E4E7] accent-[#B91C1C]"
               />
               <span>Show as Storefront Banner</span>
             </label>
-            <label className="flex items-center gap-2 text-xs text-[#252B27] cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-[#252525] cursor-pointer">
               <input
                 type="checkbox"
                 checked={offerForm.stackable}
                 onChange={(e) => setOfferForm({ ...offerForm, stackable: e.target.checked })}
-                className="rounded border-[#E6E2D3] accent-[#174D35]"
+                className="rounded border-[#E4E4E7] accent-[#B91C1C]"
               />
               <span>Stackable with coupons</span>
             </label>
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-[#E6E2D3]">
+          <div className="flex justify-end gap-2 pt-3 border-t border-[#E4E4E7]">
             <button
               type="button"
               onClick={() => setOfferModalOpen(false)}
-              className="h-9 px-4 rounded-lg border border-[#E6E2D3] text-xs font-medium text-[#252B27]"
+              className="h-9 px-4 rounded-lg border border-[#E4E4E7] text-xs font-medium text-[#252525]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={savingOffer}
-              className="h-9 px-5 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-semibold disabled:opacity-60"
+              className="h-9 px-5 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-semibold disabled:opacity-60"
             >
               {savingOffer ? 'Saving...' : editingOffer ? 'Update Offer' : 'Publish Offer'}
             </button>
@@ -1041,11 +1041,11 @@ export function OffersPage({ settings, canEditOffers }: OffersPageProps) {
 
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1">Applicable Categories (empty = all)</label>
-            <div className="flex flex-wrap gap-3 p-2.5 border border-[#E6E2D3] rounded-lg bg-[#FAF8F0]">
+            <div className="flex flex-wrap gap-3 p-2.5 border border-[#E4E4E7] rounded-lg bg-[#F7F7F8]">
               {categories.map((cat) => {
                 const checked = couponForm.applicable_categories.includes(cat);
                 return (
-                  <label key={cat} className="inline-flex items-center gap-1.5 text-xs text-[#252B27] cursor-pointer">
+                  <label key={cat} className="inline-flex items-center gap-1.5 text-xs text-[#252525] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={checked}
@@ -1057,7 +1057,7 @@ export function OffersPage({ settings, canEditOffers }: OffersPageProps) {
                             : [...couponForm.applicable_categories, cat],
                         })
                       }
-                      className="rounded border-[#E6E2D3] accent-[#174D35]"
+                      className="rounded border-[#E4E4E7] accent-[#B91C1C]"
                     />
                     <span>{cat}</span>
                   </label>
@@ -1067,38 +1067,38 @@ export function OffersPage({ settings, canEditOffers }: OffersPageProps) {
           </div>
 
           <div className="flex flex-wrap gap-5">
-            <label className="flex items-center gap-2 text-xs text-[#252B27] cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-[#252525] cursor-pointer">
               <input
                 type="checkbox"
                 checked={couponForm.is_active}
                 onChange={(e) => setCouponForm({ ...couponForm, is_active: e.target.checked })}
-                className="rounded border-[#E6E2D3] accent-[#174D35]"
+                className="rounded border-[#E4E4E7] accent-[#B91C1C]"
               />
               <span>Coupon Active</span>
             </label>
-            <label className="flex items-center gap-2 text-xs text-[#252B27] cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-[#252525] cursor-pointer">
               <input
                 type="checkbox"
                 checked={couponForm.stackable}
                 onChange={(e) => setCouponForm({ ...couponForm, stackable: e.target.checked })}
-                className="rounded border-[#E6E2D3] accent-[#174D35]"
+                className="rounded border-[#E4E4E7] accent-[#B91C1C]"
               />
               <span>Stackable with active store offers</span>
             </label>
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-[#E6E2D3]">
+          <div className="flex justify-end gap-2 pt-3 border-t border-[#E4E4E7]">
             <button
               type="button"
               onClick={() => setCouponModalOpen(false)}
-              className="h-9 px-4 rounded-lg border border-[#E6E2D3] text-xs font-medium text-[#252B27]"
+              className="h-9 px-4 rounded-lg border border-[#E4E4E7] text-xs font-medium text-[#252525]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={savingCoupon}
-              className="h-9 px-5 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-semibold disabled:opacity-60"
+              className="h-9 px-5 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-semibold disabled:opacity-60"
             >
               {savingCoupon ? 'Saving...' : editingCoupon ? 'Update Coupon' : 'Create Coupon'}
             </button>

@@ -213,53 +213,53 @@ export function WeightCalculatorPage({ settings, onAddToPos }: WeightCalculatorP
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="font-editorial text-2xl font-bold text-[#252B27] tracking-tight">
+          <h1 className="font-editorial text-2xl font-bold text-[#252525] tracking-tight">
             Smart Weight &amp; Price Calculator
           </h1>
-          <p className="text-xs text-[#5A635C] mt-0.5">
+          <p className="text-xs text-[#71717A] mt-0.5">
             Instant amount-to-weight and weight-to-amount conversion connected directly to store product prices and POS billing
           </p>
         </div>
         <button
           type="button"
           onClick={() => setScannerOpen(true)}
-          className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-[#E6E2D3] bg-white hover:bg-[#FAF8F0] text-xs font-medium text-[#252B27] self-start sm:self-auto"
+          className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F7F7F8] text-xs font-medium text-[#252525] self-start sm:self-auto"
         >
-          <ScanBarcode className="w-4 h-4 text-[#174D35]" />
+          <ScanBarcode className="w-4 h-4 text-[#B91C1C]" />
           Scan Product Barcode
         </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Left: Store Product Selector */}
-        <div className="lg:col-span-5 bg-white border border-[#E6E2D3] rounded-xl overflow-hidden">
-          <div className="p-4 border-b border-[#E6E2D3] space-y-3 bg-[#FAF8F0]">
+        <div className="lg:col-span-5 bg-white border border-[#E4E4E7] rounded-xl overflow-hidden">
+          <div className="p-4 border-b border-[#E4E4E7] space-y-3 bg-[#F7F7F8]">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-[#252B27]">1. Select Product</h2>
-              <label className="inline-flex items-center gap-1.5 text-xs text-[#5A635C] cursor-pointer">
+              <h2 className="text-sm font-semibold text-[#252525]">1. Select Product</h2>
+              <label className="inline-flex items-center gap-1.5 text-xs text-[#71717A] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={onlyWeightProducts}
                   onChange={(e) => setOnlyWeightProducts(e.target.checked)}
-                  className="rounded accent-[#174D35]"
+                  className="rounded accent-[#B91C1C]"
                 />
                 Weight / Vegetables only
               </label>
             </div>
             <div className="relative">
-              <Search className="absolute left-3 top-2.5 w-4 h-4 text-[#5A635C]" />
+              <Search className="absolute left-3 top-2.5 w-4 h-4 text-[#71717A]" />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search Tomato, Onion, Rice, Dal, Barcode..."
-                className="w-full h-9 pl-9 pr-3 text-xs rounded-lg border border-[#E6E2D3] bg-white focus:border-[#174D35] focus:outline-none"
+                className="w-full h-9 pl-9 pr-3 text-xs rounded-lg border border-[#E4E4E7] bg-white focus:border-[#B91C1C] focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="max-h-[460px] overflow-y-auto divide-y divide-[#EFECE0]">
+          <div className="max-h-[460px] overflow-y-auto divide-y divide-[#F4F4F5]">
             {loading ? (
-              <p className="p-8 text-center text-xs text-[#5A635C]">Loading store products...</p>
+              <p className="p-8 text-center text-xs text-[#71717A]">Loading store products...</p>
             ) : filteredProducts.length === 0 ? (
               <EmptyState
                 icon={<Scale className="w-5 h-5" />}
@@ -280,24 +280,24 @@ export function WeightCalculatorPage({ settings, onAddToPos }: WeightCalculatorP
                     type="button"
                     onClick={() => setSelectedId(p.id)}
                     className={`w-full px-4 py-3 text-left flex items-center justify-between gap-3 transition-colors ${
-                      active ? 'bg-[#F5EDD6]/60' : 'hover:bg-[#FAF8F0]'
+                      active ? 'bg-[#FEF2F2]/60' : 'hover:bg-[#F7F7F8]'
                     }`}
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <p className="text-sm font-semibold text-[#252B27] truncate">{p.english_name}</p>
-                        {active && <CheckCircle2 className="w-4 h-4 text-[#174D35] shrink-0" />}
+                        <p className="text-sm font-semibold text-[#252525] truncate">{p.english_name}</p>
+                        {active && <CheckCircle2 className="w-4 h-4 text-[#B91C1C] shrink-0" />}
                       </div>
-                      <p className="text-xs text-[#5A635C] truncate">
+                      <p className="text-xs text-[#71717A] truncate">
                         {p.tamil_name ? `${p.tamil_name} · ` : ''}
                         {p.category} · Stock: {formatNumberIN(p.stock_quantity, 2)} {p.unit}
                       </p>
                     </div>
                     <div className="text-right shrink-0">
-                      <p className="text-sm font-bold font-mono tabular-nums text-[#174D35]">
+                      <p className="text-sm font-bold font-mono tabular-nums text-[#B91C1C]">
                         {currency}{kgPrice.toFixed(2)}
                       </p>
-                      <p className="text-[11px] text-[#5A635C]">per kg</p>
+                      <p className="text-[11px] text-[#71717A]">per kg</p>
                     </div>
                   </button>
                 );
@@ -307,7 +307,7 @@ export function WeightCalculatorPage({ settings, onAddToPos }: WeightCalculatorP
         </div>
 
         {/* Right: Large Shop-Operator Calculator Panel */}
-        <div className="lg:col-span-7 bg-white border border-[#E6E2D3] rounded-xl p-5 space-y-5">
+        <div className="lg:col-span-7 bg-white border border-[#E4E4E7] rounded-xl p-5 space-y-5">
           {!selectedProduct ? (
             <EmptyState
               icon={<Scale className="w-6 h-6" />}
@@ -317,35 +317,35 @@ export function WeightCalculatorPage({ settings, onAddToPos }: WeightCalculatorP
           ) : (
             <>
               {/* Selected Product Rate Banner */}
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E6E2D3] bg-[#FAF8F0] px-4 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E4E4E7] bg-[#F7F7F8] px-4 py-3">
                 <div>
-                  <p className="text-[11px] uppercase tracking-wider font-semibold text-[#5A635C]">
+                  <p className="text-[11px] uppercase tracking-wider font-semibold text-[#71717A]">
                     Selected Store Item (Price Unchanged)
                   </p>
-                  <p className="text-base font-bold text-[#252B27] mt-0.5">
+                  <p className="text-base font-bold text-[#252525] mt-0.5">
                     {selectedProduct.english_name}
                     {selectedProduct.tamil_name ? (
-                      <span className="ml-2 font-normal text-sm text-[#5A635C]">{selectedProduct.tamil_name}</span>
+                      <span className="ml-2 font-normal text-sm text-[#71717A]">{selectedProduct.tamil_name}</span>
                     ) : null}
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[11px] text-[#5A635C]">Store Rate</p>
-                  <p className="text-xl font-bold font-mono tabular-nums text-[#174D35]">
-                    {formatINR(pricePerKg)} <span className="text-xs font-normal text-[#5A635C]">/ kg</span>
+                  <p className="text-[11px] text-[#71717A]">Store Rate</p>
+                  <p className="text-xl font-bold font-mono tabular-nums text-[#B91C1C]">
+                    {formatINR(pricePerKg)} <span className="text-xs font-normal text-[#71717A]">/ kg</span>
                   </p>
                 </div>
               </div>
 
               {/* Calculation Mode Switch */}
-              <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#EFECE0] border border-[#E6E2D3]">
+              <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#F4F4F5] border border-[#E4E4E7]">
                 <button
                   type="button"
                   onClick={() => setDirection('amount_to_weight')}
                   className={`h-10 rounded-lg text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 ${
                     direction === 'amount_to_weight'
-                      ? 'bg-[#174D35] text-white shadow-xs'
-                      : 'text-[#252B27] hover:bg-white/60'
+                      ? 'bg-[#B91C1C] text-white shadow-xs'
+                      : 'text-[#252525] hover:bg-white/60'
                   }`}
                 >
                   <ArrowLeftRight className="w-4 h-4" />
@@ -356,8 +356,8 @@ export function WeightCalculatorPage({ settings, onAddToPos }: WeightCalculatorP
                   onClick={() => setDirection('weight_to_amount')}
                   className={`h-10 rounded-lg text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 ${
                     direction === 'weight_to_amount'
-                      ? 'bg-[#174D35] text-white shadow-xs'
-                      : 'text-[#252B27] hover:bg-white/60'
+                      ? 'bg-[#B91C1C] text-white shadow-xs'
+                      : 'text-[#252525] hover:bg-white/60'
                   }`}
                 >
                   <Scale className="w-4 h-4" />
@@ -368,7 +368,7 @@ export function WeightCalculatorPage({ settings, onAddToPos }: WeightCalculatorP
               {direction === 'amount_to_weight' ? (
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-xs font-semibold text-[#252B27] mb-2">
+                    <label className="block text-xs font-semibold text-[#252525] mb-2">
                       Quick Customer Amount Buttons
                     </label>
                     <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
@@ -381,8 +381,8 @@ export function WeightCalculatorPage({ settings, onAddToPos }: WeightCalculatorP
                             onClick={() => setAmountInput(String(amt))}
                             className={`h-12 rounded-xl text-base font-bold font-mono tabular-nums border transition-colors ${
                               active
-                                ? 'bg-[#174D35] border-[#174D35] text-white'
-                                : 'bg-white border-[#E6E2D3] text-[#252B27] hover:bg-[#FAF8F0] hover:border-[#174D35]/40'
+                                ? 'bg-[#B91C1C] border-[#B91C1C] text-white'
+                                : 'bg-white border-[#E4E4E7] text-[#252525] hover:bg-[#F7F7F8] hover:border-[#B91C1C]/40'
                             }`}
                           >
                             {currency}{amt}
@@ -393,7 +393,7 @@ export function WeightCalculatorPage({ settings, onAddToPos }: WeightCalculatorP
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#252B27] mb-1.5">
+                    <label className="block text-xs font-semibold text-[#252525] mb-1.5">
                       Custom Customer Amount ({currency})
                     </label>
                     <div className="flex items-center gap-2">
@@ -403,13 +403,13 @@ export function WeightCalculatorPage({ settings, onAddToPos }: WeightCalculatorP
                         step="0.5"
                         value={amountInput}
                         onChange={(e) => setAmountInput(e.target.value)}
-                        className="flex-1 h-12 px-4 text-xl font-bold font-mono tabular-nums rounded-xl border border-[#E6E2D3] focus:border-[#174D35] focus:outline-none"
+                        className="flex-1 h-12 px-4 text-xl font-bold font-mono tabular-nums rounded-xl border border-[#E4E4E7] focus:border-[#B91C1C] focus:outline-none"
                         placeholder="Enter amount in ₹..."
                       />
                       <button
                         type="button"
                         onClick={() => setAmountInput('10')}
-                        className="h-12 px-3.5 rounded-xl border border-[#E6E2D3] text-xs font-medium text-[#5A635C] hover:bg-[#FAF8F0] inline-flex items-center gap-1"
+                        className="h-12 px-3.5 rounded-xl border border-[#E4E4E7] text-xs font-medium text-[#71717A] hover:bg-[#F7F7F8] inline-flex items-center gap-1"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                         Reset
@@ -437,8 +437,8 @@ export function WeightCalculatorPage({ settings, onAddToPos }: WeightCalculatorP
                         }}
                         className={`h-11 rounded-xl text-sm font-bold font-mono border transition-colors ${
                           weightInput === preset.val && weightUnit === preset.u
-                            ? 'bg-[#174D35] border-[#174D35] text-white'
-                            : 'bg-white border-[#E6E2D3] text-[#252B27] hover:bg-[#FAF8F0]'
+                            ? 'bg-[#B91C1C] border-[#B91C1C] text-white'
+                            : 'bg-white border-[#E4E4E7] text-[#252525] hover:bg-[#F7F7F8]'
                         }`}
                       >
                         {preset.label}
@@ -446,7 +446,7 @@ export function WeightCalculatorPage({ settings, onAddToPos }: WeightCalculatorP
                     ))}
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#252B27] mb-1.5">
+                    <label className="block text-xs font-semibold text-[#252525] mb-1.5">
                       Custom Weight Entry
                     </label>
                     <div className="flex items-center gap-2">
@@ -456,7 +456,7 @@ export function WeightCalculatorPage({ settings, onAddToPos }: WeightCalculatorP
                         step={weightUnit === 'kg' ? '0.05' : '1'}
                         value={weightInput}
                         onChange={(e) => setWeightInput(e.target.value)}
-                        className="flex-1 h-12 px-4 text-xl font-bold font-mono tabular-nums rounded-xl border border-[#E6E2D3] focus:border-[#174D35] focus:outline-none"
+                        className="flex-1 h-12 px-4 text-xl font-bold font-mono tabular-nums rounded-xl border border-[#E4E4E7] focus:border-[#B91C1C] focus:outline-none"
                       />
                       <select
                         value={weightUnit}
@@ -496,34 +496,34 @@ export function WeightCalculatorPage({ settings, onAddToPos }: WeightCalculatorP
               </div>
 
               {/* Large Clear Operator Result Display */}
-              <div className="rounded-xl border border-[#D5A642]/50 bg-[#F5EDD6]/60 p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+              <div className="rounded-xl border border-[#D97706]/50 bg-[#FEF2F2]/60 p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#174D35]">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#B91C1C]">
                     {roundingStep === 0 ? 'Exact Weight' : `Scale Weight (${roundingStep}g step)`}
                   </p>
-                  <p className="text-4xl font-bold font-mono tabular-nums text-[#252B27] mt-1">
-                    {formatNumberIN(calculation.roundedGrams, roundingStep === 0 ? 2 : 0)} <span className="text-xl font-semibold text-[#5A635C]">g</span>
+                  <p className="text-4xl font-bold font-mono tabular-nums text-[#252525] mt-1">
+                    {formatNumberIN(calculation.roundedGrams, roundingStep === 0 ? 2 : 0)} <span className="text-xl font-semibold text-[#71717A]">g</span>
                   </p>
-                  <p className="text-xs font-mono text-[#5A635C] mt-1">
+                  <p className="text-xs font-mono text-[#71717A] mt-1">
                     = {(calculation.roundedGrams / 1000).toFixed(3)} kg
                     {roundingStep > 0 && (
-                      <span className="ml-2 text-[#5A635C]/80">
+                      <span className="ml-2 text-[#71717A]/80">
                         (Exact: {calculation.exactGrams.toFixed(2)} g)
                       </span>
                     )}
                   </p>
                 </div>
 
-                <div className="sm:text-right border-t sm:border-t-0 sm:border-l border-[#D5A642]/40 pt-3 sm:pt-0 sm:pl-4">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#174D35]">
+                <div className="sm:text-right border-t sm:border-t-0 sm:border-l border-[#D97706]/40 pt-3 sm:pt-0 sm:pl-4">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#B91C1C]">
                     {direction === 'amount_to_weight' && roundingStep > 0
                       ? 'Price for Scale Weight'
                       : 'Calculated Bill Amount'}
                   </p>
-                  <p className="text-4xl font-bold font-mono tabular-nums text-[#174D35] mt-1">
+                  <p className="text-4xl font-bold font-mono tabular-nums text-[#B91C1C] mt-1">
                     {formatINR(direction === 'amount_to_weight' && roundingStep === 0 ? calculation.exactPrice : calculation.roundedPrice)}
                   </p>
-                  <p className="text-xs text-[#5A635C] mt-1 font-mono">
+                  <p className="text-xs text-[#71717A] mt-1 font-mono">
                     {direction === 'amount_to_weight'
                       ? `${amountInput || 0} / ${pricePerKg} × 1000`
                       : `${calculation.exactGrams.toFixed(0)}g / 1000 × ${pricePerKg}`}
@@ -533,14 +533,14 @@ export function WeightCalculatorPage({ settings, onAddToPos }: WeightCalculatorP
 
               {/* Direct POS Integration Button */}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <p className="text-xs text-[#5A635C]">
-                  Adds <strong className="text-[#252B27]">{selectedProduct.english_name}</strong> directly into the active POS cart without altering product price.
+                <p className="text-xs text-[#71717A]">
+                  Adds <strong className="text-[#252525]">{selectedProduct.english_name}</strong> directly into the active POS cart without altering product price.
                 </p>
                 <button
                   type="button"
                   disabled={!calculation.valid || selectedProduct.stock_quantity <= 0}
                   onClick={handleSendToPos}
-                  className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-xl bg-[#174D35] hover:bg-[#113B29] disabled:opacity-50 text-white text-sm font-bold shadow-sm w-full sm:w-auto"
+                  className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] disabled:opacity-50 text-white text-sm font-bold shadow-sm w-full sm:w-auto"
                 >
                   <ShoppingCart className="w-4 h-4" />
                   Add to POS Bill

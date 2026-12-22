@@ -1,10 +1,11 @@
 import { apiFetch } from './api';
-import type { Product } from '../types';
+import type { Product, ProductVariant } from '../types';
 
 export interface BarcodeLookupResult {
   found: boolean;
   code: string;
   product?: Product;
+  variant?: ProductVariant | null;
   reason?: 'not_found' | 'inactive' | 'invalid';
   message?: string;
 }
@@ -17,7 +18,7 @@ export function normalizeScannedBarcode(raw: string): string {
 
 /**
  * Shared barcode lookup used across POS Billing, Products, Inventory, and Water Supply.
- * Validates input, checks local cache if provided for instant feedback, and confirms against backend DB.
+ * Queries /api/barcode/lookup/:code (searches product_variants.barcode first, then products.barcode/product_code).
  */
 export async function lookupProductByBarcode(
   rawCode: string,
@@ -34,27 +35,32 @@ export async function lookupProductByBarcode(
   }
 
   try {
-    const res = await apiFetch<{ found: boolean; product?: Product }>(
-      `/api/products/barcode-lookup/${encodeURIComponent(code)}`
+    const res = await apiFetch<{ found: boolean; product?: Product; variant?: ProductVariant | null }>(
+      `/api/barcode/lookup/${encodeURIComponent(code)}`
     );
     if (res.found && res.product) {
-      return { found: true, code, product: res.product };
+      return { found: true, code, product: res.product, variant: res.variant || null };
     }
     return {
       found: false,
       code,
       reason: 'not_found',
-      message: `No product matches barcode "${code}".`,
+      message: `No product or pack size matches barcode "${code}".`,
     };
   } catch (err: any) {
-    // Offline/cache fallback check ONLY if server reported not found vs network error
     const msg = String(err?.message || '');
     if (localProducts && msg.toLowerCase().includes('network')) {
+      for (const p of localProducts) {
+        const vMatch = (p.variants || []).find(
+          (v) => v.is_active !== 0 && ((v.barcode && v.barcode.toLowerCase() === code.toLowerCase()) || v.variant_code.toLowerCase() === code.toLowerCase())
+        );
+        if (vMatch) return { found: true, code, product: p, variant: vMatch };
+      }
       const local = localProducts.find(
-        (p) => (p.barcode && p.barcode === code) || p.product_code === code
+        (p) => (p.barcode && p.barcode.toLowerCase() === code.toLowerCase()) || p.product_code.toLowerCase() === code.toLowerCase()
       );
       if (local) {
-        return { found: true, code, product: local };
+        return { found: true, code, product: local, variant: null };
       }
     }
     const reason = msg.toLowerCase().includes('inactive')

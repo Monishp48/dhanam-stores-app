@@ -12,6 +12,7 @@ import {
 import { BarcodeFormat as ZxingFormat, DecodeHintType } from '@zxing/library';
 import { BrowserMultiFormatReader } from '@zxing/browser';
 import { normalizeScannedBarcode } from '../lib/barcodeLookup';
+import { playBarcodeScanSound } from '../lib/sound';
 
 interface BarcodeScannerModalProps {
   open: boolean;
@@ -34,36 +35,7 @@ const SUPPORTED_ZXING_FORMATS = [
 ];
 
 function playBeep(): void {
-  try {
-    const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.value = 1040;
-    gain.gain.value = 0.08;
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    setTimeout(() => {
-      try {
-        osc.stop();
-        ctx.close().catch(() => {});
-      } catch {
-        // ignore
-      }
-    }, 90);
-  } catch {
-    // Ignore audio context restriction
-  }
-  if (typeof navigator !== 'undefined' && navigator.vibrate) {
-    try {
-      navigator.vibrate(60);
-    } catch {
-      // Ignore vibration errors
-    }
-  }
+  playBarcodeScanSound();
 }
 
 async function waitForVideoReady(video: HTMLVideoElement): Promise<void> {
@@ -387,7 +359,7 @@ export function BarcodeScannerModal({
       <div className="w-full max-w-lg rounded-xl border border-slate-200 bg-white shadow-2xl overflow-hidden">
         <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#174D35] text-white shrink-0">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#B91C1C] text-white shrink-0">
               <Camera className="h-4 w-4" />
             </div>
             <div className="min-w-0">
@@ -422,15 +394,15 @@ export function BarcodeScannerModal({
             {/* Aiming Reticle Overlay */}
             {cameraState === 'active' && (
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                <div className="h-36 w-64 max-w-[82%] rounded-lg border-2 border-[#D5A642]/90 shadow-[0_0_0_9999px_rgba(2,6,23,0.38)] flex items-center justify-center">
-                  <div className="h-0.5 w-full bg-[#39865A]/90" />
+                <div className="h-36 w-64 max-w-[82%] rounded-lg border-2 border-[#D97706]/90 shadow-[0_0_0_9999px_rgba(2,6,23,0.38)] flex items-center justify-center">
+                  <div className="h-0.5 w-full bg-[#16803C]/90" />
                 </div>
               </div>
             )}
 
             {cameraState === 'starting' && (
               <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/80 text-white text-xs gap-2 p-4 text-center">
-                <RefreshCw className="h-5 w-5 animate-spin text-[#D5A642]" />
+                <RefreshCw className="h-5 w-5 animate-spin text-[#D97706]" />
                 <span>Starting rear camera &amp; barcode decoder...</span>
               </div>
             )}
@@ -442,7 +414,7 @@ export function BarcodeScannerModal({
                 <button
                   type="button"
                   onClick={() => startCamera(selectedDeviceId || undefined)}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white font-medium"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] text-white font-medium"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   Retry Camera
@@ -453,7 +425,7 @@ export function BarcodeScannerModal({
             {/* Floating Camera Controls */}
             {cameraState === 'active' && (
               <div className="absolute bottom-2.5 inset-x-2.5 flex items-center justify-between gap-2">
-                <span className="rounded-md bg-slate-950/75 px-2.5 py-1 text-[11px] font-medium text-[#F5EDD6]">
+                <span className="rounded-md bg-slate-950/75 px-2.5 py-1 text-[11px] font-medium text-[#FEF2F2]">
                   Align barcode inside box{engineLabel ? ` · ${engineLabel}` : ''}
                 </span>
                 <div className="flex items-center gap-1.5">

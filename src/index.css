@@ -3,20 +3,27 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-editorial: "Fraunces", "Noto Sans Tamil", Georgia, serif;
-  --font-display: "Plus Jakarta Sans", "Noto Sans Tamil", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "DM Sans", "Noto Sans Tamil", ui-sans-serif, system-ui, sans-serif;
+  --font-editorial: "Inter", "Noto Sans Tamil", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter", "Noto Sans Tamil", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", "Noto Sans Tamil", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 :root {
-  --brand-primary: #174D35;
-  --brand-secondary: #39865A;
-  --brand-accent: #D5A642;
-  --brand-bg: #FAF8F0;
-  --brand-ink: #252B27;
-  --brand-muted: #5A635C;
-  --brand-border: #E6E2D3;
+  --brand-primary: #B91C1C;
+  --brand-primary-hover: #991B1B;
+  --brand-secondary: #991B1B;
+  --brand-secondary-hover: #7F1D1D;
+  --brand-accent: #D97706;
+  --brand-accent-soft: #FEF3C7;
+  --brand-success: #16803C;
+  --brand-warning: #D97706;
+  --brand-bg: #F7F7F8;
+  --brand-surface: #FFFFFF;
+  --brand-surface-muted: #F4F4F5;
+  --brand-ink: #252525;
+  --brand-muted: #71717A;
+  --brand-border: #E4E4E7;
 }
 
 @layer base {
@@ -29,10 +36,12 @@
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
+    letter-spacing: -0.015em;
   }
 
   .font-editorial {
     font-family: var(--font-editorial);
+    letter-spacing: -0.02em;
   }
 
   .tabular-nums {
@@ -44,7 +53,7 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid var(--brand-primary, #174D35);
+    outline: 2px solid var(--brand-primary, #B91C1C);
     outline-offset: 2px;
   }
 }
@@ -58,21 +67,17 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cfc9b6;
+  background: #D4D4D8;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #9fa89f;
+  background: #98a4b5;
 }
 
-/* Lightweight CSS-only compositor keyframes (no continuous infinite loops) */
+/* Compositor-only animations */
 @keyframes dsFadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes dsLogoReveal {
@@ -89,7 +94,7 @@
 @keyframes dsSlideUp {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -109,12 +114,8 @@
 }
 
 @keyframes dsProgressFill {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
 @keyframes dsDrawerSlide {
@@ -129,19 +130,18 @@
 }
 
 @keyframes dsCartPop {
-  0% {
-    transform: scale(1);
-  }
-  45% {
-    transform: scale(1.14);
-  }
-  100% {
-    transform: scale(1);
-  }
+  0% { transform: scale(1); }
+  45% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+
+@keyframes dsMarqueeScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
 }
 
 .ds-fade-in {
-  animation: dsFadeIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: dsFadeIn 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .ds-logo-reveal {
@@ -149,15 +149,15 @@
 }
 
 .ds-slide-up {
-  animation: dsSlideUp 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: dsSlideUp 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .ds-slide-up-delay-1 {
-  animation: dsSlideUp 340ms 80ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: dsSlideUp 360ms 90ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .ds-slide-up-delay-2 {
-  animation: dsSlideUp 360ms 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: dsSlideUp 380ms 170ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .ds-ribbon-glide {
@@ -177,6 +177,35 @@
   animation: dsCartPop 260ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Smooth scrolling reveal blocks used across all 4 login portals */
+.ds-reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 560ms cubic-bezier(0.16, 1, 0.3, 1), transform 560ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.ds-reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Smooth horizontal marquee ribbon on login portals */
+.ds-marquee-viewport {
+  overflow: hidden;
+  width: 100%;
+}
+
+.ds-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: dsMarqueeScroll 34s linear infinite;
+}
+
+.ds-marquee-viewport:hover .ds-marquee-track {
+  animation-play-state: paused;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -185,11 +214,11 @@
   scrollbar-width: none;
 }
 
-/* Canon PIXMA G3010 A4 Invoice & Barcode Sheet Printing */
+/* Invoice, Thermal (80mm / 58mm), A5 Compact & Barcode Sheet Printing */
 @media print {
   @page {
-    size: A4 portrait;
-    margin: 8mm;
+    size: auto;
+    margin: 6mm;
   }
 
   body {
@@ -210,18 +239,45 @@
   .print-sheet {
     box-shadow: none !important;
     border: none !important;
-    margin: 0 !important;
+    margin: 0 auto !important;
     padding: 0 !important;
     width: 100% !important;
     max-width: 100% !important;
   }
 
-  .print-compact {
-    max-width: 105mm !important;
+  .print-compact,
+  .print-a5 {
+    max-width: 148mm !important;
     margin: 0 auto !important;
   }
 
+  .print-80mm {
+    width: 78mm !important;
+    max-width: 78mm !important;
+    margin: 0 auto !important;
+    padding: 2mm !important;
+    font-size: 11px !important;
+    line-height: 1.3 !important;
+  }
+
+  .print-58mm {
+    width: 56mm !important;
+    max-width: 56mm !important;
+    margin: 0 auto !important;
+    padding: 1.5mm !important;
+    font-size: 10px !important;
+    line-height: 1.25 !important;
+  }
+
   #barcode-a4-sheet {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  #pos-live-bill-sheet {
     width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -241,6 +297,13 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  .ds-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .ds-marquee-track {
+    animation: none !important;
+  }
 }
 
 /* Official Google Sign-In Material Button */
@@ -251,10 +314,10 @@
   -webkit-appearance: none;
   background-color: #ffffff;
   background-image: none;
-  border: 1px solid #d5d0bf;
-  border-radius: 10px;
+  border: 1px solid #d4d4d8;
+  border-radius: 9999px;
   box-sizing: border-box;
-  color: #252b27;
+  color: #252525;
   cursor: pointer;
   font-family: var(--font-sans);
   font-size: 13px;
@@ -263,7 +326,7 @@
   letter-spacing: 0.15px;
   outline: none;
   overflow: hidden;
-  padding: 0 14px;
+  padding: 0 18px;
   position: relative;
   text-align: center;
   transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
@@ -280,9 +343,9 @@
 }
 
 .gsi-material-button:not(:disabled):hover {
-  box-shadow: 0 1px 3px 0 rgba(23, 77, 53, 0.12);
-  background-color: #faf8f0;
-  border-color: #b7c6bd;
+  box-shadow: 0 2px 6px 0 rgba(185, 28, 28, 0.10);
+  background-color: #f7f7f8;
+  border-color: #b91c1c;
 }
 
 .gsi-material-button .gsi-material-button-content-wrapper {

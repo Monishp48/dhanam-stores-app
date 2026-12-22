@@ -1,4 +1,4 @@
-import { db, createNotification, generateInvoiceNumber, getStoreSettings, nowIso } from './db.ts';
+import { db, createNotification, generateInvoiceNumber, getStoreSettings, nowIso, syncParentFromVariants } from './db.ts';
 import type {
   Combo,
   CouponCode,
@@ -247,6 +247,9 @@ export function enrichCombo(comboRow: any): Combo {
 export interface CheckoutItemInput {
   item_type: 'product' | 'combo';
   product_id?: number;
+  variant_id?: number | null;
+  variant_label?: string;
+  barcode_scanned?: string;
   combo_id?: number;
   quantity: number;
   discount_amount?: number;
@@ -273,6 +276,9 @@ export interface PricingCalculationInput {
 export interface ResolvedPricingLine {
   item_type: 'product' | 'combo';
   product_id: number | null;
+  variant_id: number | null;
+  variant_label: string;
+  barcode_scanned: string;
   combo_id: number | null;
   category: string;
   name: string;
@@ -290,6 +296,7 @@ export interface ResolvedPricingLine {
 export interface InternalPricingOutput extends PricingCalculationResult {
   resolvedLines: ResolvedPricingLine[];
   requiredStockByProduct: Map<number, number>;
+  requiredStockByVariant: Map<number, { productId: number; qty: number }>;
   customerRow: any;
   effectivePricing: PricingTier;
   couponRecord: CouponCode | null;
@@ -313,6 +320,7 @@ export function calculateCartPricing(input: PricingCalculationInput): InternalPr
   const specialDiscountPct = Number(customerRow?.special_discount_pct || 0);
 
   const requiredStockByProduct = new Map<number, number>();
+  const requiredStockByVariant = new Map<number, { productId: number; qty: number }>();
   const resolvedLines: ResolvedPricingLine[] = [];
   const appliedRules: string[] = [];
 
@@ -346,10 +354,37 @@ export function calculateCartPricing(input: PricingCalculationInput): InternalPr
           throw new Error(`"${prod.english_name}" is currently unavailable for online orders.`);
         }
       }
-      const prevNeed = requiredStockByProduct.get(prod.id) || 0;
-      requiredStockByProduct.set(prod.id, round4(prevNeed + qty));
+      let variantRow: any = null;
+      if (rawItem.variant_id !== undefined && rawItem.variant_id !== null && Number(rawItem.variant_id) > 0) {
+        variantRow = db
+          .prepare('SELECT * FROM product_variants WHERE id = ? AND product_id = ? AND is_active = 1')
+          .get(Number(rawItem.variant_id), prod.id) as any;
+        if (!variantRow) {
+          throw new Error(`Selected pack-size variant #${rawItem.variant_id} for "${prod.english_name}" was not found or is inactive.`);
+        }
+      }
 
-      let unitPrice = resolveProductUnitPrice(prod, qty, effectivePricing, specialDiscountPct);
+      if (variantRow) {
+        const prevV = requiredStockByVariant.get(variantRow.id);
+        requiredStockByVariant.set(variantRow.id, {
+          productId: prod.id,
+          qty: round4((prevV?.qty || 0) + qty),
+        });
+      } else {
+        const prevNeed = requiredStockByProduct.get(prod.id) || 0;
+        requiredStockByProduct.set(prod.id, round4(prevNeed + qty));
+      }
+
+      const pricingSource = variantRow
+        ? {
+            ...prod,
+            selling_price: variantRow.selling_price,
+            wholesale_price: variantRow.wholesale_price,
+            buying_price: variantRow.purchase_price ?? prod.buying_price,
+          }
+        : prod;
+
+      let unitPrice = resolveProductUnitPrice(pricingSource, qty, effectivePricing, specialDiscountPct);
       if (
         input.channel === 'pos' &&
         rawItem.custom_price_override !== undefined &&
@@ -357,6 +392,17 @@ export function calculateCartPricing(input: PricingCalculationInput): InternalPr
         rawItem.custom_price_override > 0
       ) {
         unitPrice = round4(rawItem.custom_price_override);
+      }
+
+      const displayLabel = variantRow
+        ? `${prod.english_name} (${variantRow.label})`
+        : prod.english_name;
+
+      if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
+        if (input.channel === 'online') {
+          throw new Error(`"${displayLabel}" is updating its price and cannot be ordered yet.`);
+        }
+        throw new Error(`Price is pending for "${displayLabel}". Please enter the selling price in Products or override the unit price on POS.`);
       }
 
       const grossLine = round2(unitPrice * qty);
@@ -408,17 +454,20 @@ export function calculateCartPricing(input: PricingCalculationInput): InternalPr
       resolvedLines.push({
         item_type: 'product',
         product_id: prod.id,
+        variant_id: variantRow ? Number(variantRow.id) : null,
+        variant_label: variantRow ? String(variantRow.label || '') : String(rawItem.variant_label || ''),
+        barcode_scanned: String(rawItem.barcode_scanned || (variantRow ? variantRow.barcode || '' : prod.barcode || '')).trim(),
         combo_id: null,
         category: prod.category || 'Grocery',
-        name: prod.english_name,
+        name: displayLabel,
         tamil_name: prod.tamil_name || '',
-        unit: prod.unit || 'pcs',
+        unit: variantRow ? String(variantRow.unit || prod.unit || 'pcs') : prod.unit || 'pcs',
         quantity: round4(qty),
         unit_price: unitPrice,
-        buying_price: round2(Number(prod.buying_price || 0)),
+        buying_price: round2(Number((variantRow ? variantRow.purchase_price : prod.buying_price) || 0)),
         discount_amount: lineDiscount,
         line_total: lineTotal,
-        weight_label: rawItem.weight_label || '',
+        weight_label: rawItem.weight_label || (variantRow ? String(variantRow.label || '') : ''),
         offer_label: offerLabel,
       });
     } else {
@@ -446,6 +495,9 @@ export function calculateCartPricing(input: PricingCalculationInput): InternalPr
       resolvedLines.push({
         item_type: 'combo',
         product_id: null,
+        variant_id: null,
+        variant_label: '',
+        barcode_scanned: '',
         combo_id: combo.id,
         category: 'Combo Offers',
         name: combo.name,
@@ -770,14 +822,22 @@ export function calculateCartPricing(input: PricingCalculationInput): InternalPr
     min_order_gap: minOrderGap,
     resolvedLines,
     requiredStockByProduct,
+    requiredStockByVariant,
     customerRow,
     effectivePricing,
     couponRecord,
   };
 }
 
+export interface PaymentSplitInput {
+  method: 'cash' | 'paytm_upi' | 'razorpay' | 'credit';
+  amount: number;
+  reference?: string;
+}
+
 export interface CheckoutPayload {
   idempotency_key?: string;
+  reserved_bill_number?: string;
   channel: 'pos' | 'online';
   customer_id?: number | null;
   customer_user_id?: number | null;
@@ -795,6 +855,7 @@ export interface CheckoutPayload {
   coupon_code?: string;
   payment_method: PaymentMethod;
   payment_reference?: string;
+  payment_splits?: PaymentSplitInput[];
   paid_amount?: number;
   mark_paid_confirmed?: boolean;
   credit_due_date?: string | null;
@@ -807,6 +868,11 @@ export function getOrderWithItems(orderId: number): any {
   const order = db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId) as any;
   if (!order) return null;
   order.items = db.prepare('SELECT * FROM order_items WHERE order_id = ? ORDER BY id ASC').all(orderId);
+  try {
+    order.payment_splits = order.payment_splits_json ? JSON.parse(order.payment_splits_json) : [];
+  } catch {
+    order.payment_splits = [];
+  }
   return order;
 }
 
@@ -881,7 +947,7 @@ export function executeCheckoutTransaction(payload: CheckoutPayload): { order: a
       }
     }
 
-    // Verify sufficient stock for EVERY product before deducting anything (atomic guard)
+    // Verify sufficient stock for EVERY product and variant before deducting anything (atomic guard)
     const productRows = new Map<number, any>();
     for (const [productId, neededQty] of calc.requiredStockByProduct.entries()) {
       const prod = db.prepare('SELECT * FROM products WHERE id = ?').get(productId) as any;
@@ -895,9 +961,24 @@ export function executeCheckoutTransaction(payload: CheckoutPayload): { order: a
       productRows.set(productId, prod);
     }
 
+    const variantRows = new Map<number, any>();
+    for (const [variantId, { productId, qty: neededQty }] of calc.requiredStockByVariant.entries()) {
+      const vr = db.prepare('SELECT * FROM product_variants WHERE id = ?').get(variantId) as any;
+      const prod = productRows.get(productId) || (db.prepare('SELECT * FROM products WHERE id = ?').get(productId) as any);
+      if (!vr || !prod) throw new Error(`Variant #${variantId} missing during stock check.`);
+      const available = Number(vr.stock_quantity || 0);
+      if (available + 0.0001 < neededQty) {
+        throw new Error(
+          `Insufficient stock for "${prod.english_name} (${vr.label})". Available: ${available} ${vr.unit}, Required: ${neededQty} ${vr.unit}.`
+        );
+      }
+      variantRows.set(variantId, { vr, prod });
+    }
+
     const {
       resolvedLines,
       requiredStockByProduct,
+      requiredStockByVariant,
       customerRow,
       effectivePricing,
       subtotal,
@@ -916,11 +997,145 @@ export function executeCheckoutTransaction(payload: CheckoutPayload): { order: a
     let paymentStatus: PaymentStatus = 'Pending';
     let paidAmount = 0;
     let creditAmount = 0;
+    let changeReturned = 0;
+    let effectiveMethod: PaymentMethod = payload.payment_method;
+    let resolvedSplits: Array<{
+      method: 'cash' | 'paytm_upi' | 'razorpay' | 'credit';
+      amount: number;
+      net_amount: number;
+      reference: string;
+      status: PaymentStatus;
+    }> = [];
 
     if (payload.channel === 'pos') {
-      if (payload.payment_method === 'cash') {
+      const rawSplits = Array.isArray(payload.payment_splits) ? payload.payment_splits : [];
+      const activeSplits = rawSplits
+        .map((s) => ({
+          method: s.method,
+          amount: round2(Number(s.amount || 0)),
+          reference: String(s.reference || '').trim().slice(0, 120),
+        }))
+        .filter((s) => ['cash', 'paytm_upi', 'razorpay', 'credit'].includes(s.method) && Number.isFinite(s.amount) && s.amount > 0);
+
+      if (payload.payment_method === 'split' || activeSplits.length > 0) {
+        if (activeSplits.length === 0) {
+          throw new Error('Please enter at least one payment split amount.');
+        }
+
+        // Validate enabled methods for each split
+        for (const s of activeSplits) {
+          if (s.method === 'cash' && !settings.payment_cash_enabled) {
+            throw new Error('Cash payment is currently disabled by Store Admin.');
+          }
+          if (s.method === 'paytm_upi' && !settings.payment_paytm_enabled) {
+            throw new Error('Paytm / UPI payment is currently disabled by Store Admin.');
+          }
+          if (s.method === 'razorpay' && !settings.payment_razorpay_enabled) {
+            throw new Error('Razorpay payment is currently disabled by Store Admin.');
+          }
+        }
+
+        // Combine duplicate method lines safely
+        const cashSum = round2(activeSplits.filter((s) => s.method === 'cash').reduce((sum, s) => sum + s.amount, 0));
+        const nonCashSum = round2(activeSplits.filter((s) => s.method !== 'cash').reduce((sum, s) => sum + s.amount, 0));
+        const creditSum = round2(activeSplits.filter((s) => s.method === 'credit').reduce((sum, s) => sum + s.amount, 0));
+        const totalAllocated = round2(cashSum + nonCashSum);
+
+        if (totalAllocated + 0.01 < totalAmount) {
+          throw new Error(
+            `Payment allocation ₹${totalAllocated.toFixed(2)} is short of bill total ₹${totalAmount.toFixed(2)}. Remaining: ₹${(totalAmount - totalAllocated).toFixed(2)}.`
+          );
+        }
+
+        if (nonCashSum - 0.01 > totalAmount) {
+          throw new Error(
+            `Non-cash payment total (₹${nonCashSum.toFixed(2)}) cannot exceed bill total (₹${totalAmount.toFixed(2)}).`
+          );
+        }
+
+        if (creditSum > 0 && !customerRow) {
+          throw new Error('Please select or create a customer before putting any amount on credit.');
+        }
+
+        // Excess cash becomes change returned to customer
+        const excess = round2(Math.max(0, totalAllocated - totalAmount));
+        if (excess > 0 && cashSum + 0.01 < excess) {
+          throw new Error('Overpayment can only be returned as change from Cash.');
+        }
+        changeReturned = excess;
+
+        let remainingCashReduction = excess;
+        let instantPaid = 0;
+        let hasVerificationRequired = false;
+
+        for (const s of activeSplits) {
+          let netAmount = s.amount;
+          if (s.method === 'cash' && remainingCashReduction > 0) {
+            const deduct = Math.min(netAmount, remainingCashReduction);
+            netAmount = round2(netAmount - deduct);
+            remainingCashReduction = round2(remainingCashReduction - deduct);
+          }
+          let sStatus: PaymentStatus = 'Paid';
+          if (s.method === 'credit') {
+            sStatus = 'Pending';
+            creditAmount = round2(creditAmount + netAmount);
+          } else if (s.method === 'paytm_upi') {
+            if (payload.mark_paid_confirmed && (!settings.payment_verification_required_for_upi || s.reference || payload.payment_reference)) {
+              sStatus = 'Paid';
+              instantPaid = round2(instantPaid + netAmount);
+            } else {
+              sStatus = 'Verification Required';
+              hasVerificationRequired = true;
+            }
+          } else if (s.method === 'razorpay') {
+            sStatus = 'Verification Required';
+            hasVerificationRequired = true;
+          } else {
+            // cash
+            sStatus = payload.mark_paid_confirmed === false ? 'Pending' : 'Paid';
+            if (sStatus === 'Paid') instantPaid = round2(instantPaid + netAmount);
+          }
+
+          resolvedSplits.push({
+            method: s.method,
+            amount: s.amount,
+            net_amount: netAmount,
+            reference: s.reference || (s.method === 'paytm_upi' ? String(payload.payment_reference || '').trim() : ''),
+            status: sStatus,
+          });
+        }
+
+        paidAmount = round2(instantPaid);
+        effectiveMethod = activeSplits.length > 1 ? 'split' : activeSplits[0].method;
+
+        if (creditAmount > 0) {
+          paymentStatus = 'Pending';
+        } else if (hasVerificationRequired) {
+          paymentStatus = 'Verification Required';
+        } else if (paidAmount + 0.01 >= totalAmount) {
+          paymentStatus = 'Paid';
+        } else {
+          paymentStatus = 'Pending';
+        }
+      } else if (payload.payment_method === 'cash') {
+        const tendered = payload.paid_amount !== undefined && Number.isFinite(Number(payload.paid_amount))
+          ? round2(Number(payload.paid_amount))
+          : totalAmount;
+        if (payload.mark_paid_confirmed !== false && tendered + 0.01 < totalAmount) {
+          throw new Error(`Cash received ₹${tendered.toFixed(2)} is less than bill total ₹${totalAmount.toFixed(2)}. Use Split or Credit for partial payment.`);
+        }
+        changeReturned = round2(Math.max(0, tendered - totalAmount));
         paymentStatus = payload.mark_paid_confirmed === false ? 'Pending' : 'Paid';
         paidAmount = paymentStatus === 'Paid' ? totalAmount : 0;
+        resolvedSplits = [
+          {
+            method: 'cash',
+            amount: tendered,
+            net_amount: totalAmount,
+            reference: String(payload.payment_reference || '').trim(),
+            status: paymentStatus,
+          },
+        ];
       } else if (payload.payment_method === 'paytm_upi') {
         if (payload.mark_paid_confirmed && (!settings.payment_verification_required_for_upi || payload.payment_reference)) {
           paymentStatus = 'Paid';
@@ -929,24 +1144,54 @@ export function executeCheckoutTransaction(payload: CheckoutPayload): { order: a
           paymentStatus = 'Verification Required';
           paidAmount = 0;
         }
+        resolvedSplits = [
+          {
+            method: 'paytm_upi',
+            amount: totalAmount,
+            net_amount: totalAmount,
+            reference: String(payload.payment_reference || '').trim(),
+            status: paymentStatus,
+          },
+        ];
       } else if (payload.payment_method === 'credit') {
         if (!customerRow) {
           throw new Error('Please select or add a customer before billing on credit.');
         }
-        paymentStatus = 'Pending';
-        paidAmount = Math.max(0, Math.min(round2(Number(payload.paid_amount || 0)), totalAmount));
-        creditAmount = round2(totalAmount - paidAmount);
-        if (creditAmount === 0) paymentStatus = 'Paid';
-      } else if (payload.payment_method === 'split') {
-        if (!customerRow && Number(payload.paid_amount || 0) < totalAmount) {
-          throw new Error('Customer must be selected when leaving a credit balance.');
-        }
-        paidAmount = Math.max(0, Math.min(round2(Number(payload.paid_amount || 0)), totalAmount));
-        creditAmount = round2(totalAmount - paidAmount);
+        const upfront = Math.max(0, Math.min(round2(Number(payload.paid_amount || 0)), totalAmount));
+        paidAmount = upfront;
+        creditAmount = round2(totalAmount - upfront);
         paymentStatus = creditAmount === 0 ? 'Paid' : 'Pending';
+        if (upfront > 0) {
+          resolvedSplits.push({
+            method: 'cash',
+            amount: upfront,
+            net_amount: upfront,
+            reference: String(payload.payment_reference || '').trim(),
+            status: 'Paid',
+          });
+        }
+        if (creditAmount > 0) {
+          resolvedSplits.push({
+            method: 'credit',
+            amount: creditAmount,
+            net_amount: creditAmount,
+            reference: '',
+            status: 'Pending',
+          });
+        }
+        if (upfront > 0 && creditAmount > 0) effectiveMethod = 'split';
       } else {
         paymentStatus = 'Verification Required';
         paidAmount = 0;
+        resolvedSplits = [
+          {
+            method: 'razorpay',
+            amount: totalAmount,
+            net_amount: totalAmount,
+            reference: String(payload.payment_reference || '').trim(),
+            status: paymentStatus,
+          },
+        ];
       }
     } else {
       if (payload.payment_method === 'paytm_upi') {
@@ -963,7 +1208,26 @@ export function executeCheckoutTransaction(payload: CheckoutPayload): { order: a
     const orderStatus =
       payload.channel === 'pos' && payload.delivery_type === 'counter' ? 'Delivered' : 'Order Placed';
 
-    const invoiceNumber = generateInvoiceNumber();
+    let invoiceNumber = '';
+    let consumedReservation: string | null = null;
+    const requestedBillNo = String(payload.reserved_bill_number || '').trim();
+    if (requestedBillNo && payload.channel === 'pos') {
+      const existingOrder = db
+        .prepare('SELECT id FROM orders WHERE invoice_number = ?')
+        .get(requestedBillNo) as { id: number } | undefined;
+      if (!existingOrder) {
+        const resRow = db
+          .prepare('SELECT bill_number, status FROM pos_bill_reservations WHERE bill_number = ?')
+          .get(requestedBillNo) as { bill_number: string; status: string } | undefined;
+        if (resRow && resRow.status === 'active') {
+          invoiceNumber = requestedBillNo;
+          consumedReservation = requestedBillNo;
+        }
+      }
+    }
+    if (!invoiceNumber) {
+      invoiceNumber = generateInvoiceNumber();
+    }
 
     const insertOrder = db.prepare(`
       INSERT INTO orders (
@@ -971,14 +1235,14 @@ export function executeCheckoutTransaction(payload: CheckoutPayload): { order: a
         customer_name, customer_mobile, delivery_address, delivery_lat, delivery_lng,
         delivery_type, delivery_time_slot, pricing_mode, subtotal, discount_amount, discount_details_json, tax_amount,
         delivery_charge, delivery_distance_km, coupon_code, total_amount, cost_total, paid_amount, credit_amount,
-        payment_method, payment_status, payment_reference, order_status,
+        change_returned, payment_method, payment_splits_json, payment_status, payment_reference, order_status,
         notes, created_by, created_at, updated_at
       ) VALUES (
         ?, ?, ?, ?, ?,
         ?, ?, ?, ?, ?,
         ?, ?, ?, ?, ?, ?, ?,
         ?, ?, ?, ?, ?, ?, ?,
-        ?, ?, ?, ?,
+        ?, ?, ?, ?, ?, ?,
         ?, ?, ?, ?
       )
     `);
@@ -1008,7 +1272,9 @@ export function executeCheckoutTransaction(payload: CheckoutPayload): { order: a
       costTotal,
       paidAmount,
       creditAmount,
-      payload.payment_method,
+      changeReturned,
+      effectiveMethod,
+      resolvedSplits.length > 0 ? JSON.stringify(resolvedSplits) : '',
       paymentStatus,
       (payload.payment_reference || '').trim(),
       orderStatus,
@@ -1019,6 +1285,12 @@ export function executeCheckoutTransaction(payload: CheckoutPayload): { order: a
     );
 
     const orderId = Number(orderRes.lastInsertRowid);
+
+    if (consumedReservation) {
+      db.prepare(
+        "UPDATE pos_bill_reservations SET status = 'completed', order_id = ?, updated_at = ? WHERE bill_number = ?"
+      ).run(orderId, timestamp, consumedReservation);
+    }
 
     // Record coupon redemption atomically
     if (couponRecord) {
@@ -1041,9 +1313,10 @@ export function executeCheckoutTransaction(payload: CheckoutPayload): { order: a
 
     const insertItem = db.prepare(`
       INSERT INTO order_items (
-        order_id, item_type, product_id, combo_id, name, tamil_name,
-        unit, quantity, unit_price, buying_price, discount_amount, line_total, weight_label
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        order_id, item_type, product_id, variant_id, variant_label, barcode_scanned,
+        combo_id, name, tamil_name, unit, quantity, unit_price, buying_price,
+        discount_amount, line_total, weight_label
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
     for (const line of resolvedLines) {
@@ -1051,6 +1324,9 @@ export function executeCheckoutTransaction(payload: CheckoutPayload): { order: a
         orderId,
         line.item_type,
         line.product_id,
+        line.variant_id,
+        line.variant_label,
+        line.barcode_scanned,
         line.combo_id,
         line.name,
         line.tamil_name,
@@ -1066,6 +1342,7 @@ export function executeCheckoutTransaction(payload: CheckoutPayload): { order: a
 
     // Deduct stock atomically and log stock_adjustments + low stock alerts
     const updateStock = db.prepare('UPDATE products SET stock_quantity = ?, updated_at = ? WHERE id = ?');
+    const updateVariantStock = db.prepare('UPDATE product_variants SET stock_quantity = ?, updated_at = ? WHERE id = ?');
     const insertAdj = db.prepare(`
       INSERT INTO stock_adjustments (product_id, product_name, delta, previous_qty, new_qty, reason, reference_type, reference_id, performed_by, created_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -1101,41 +1378,115 @@ export function executeCheckoutTransaction(payload: CheckoutPayload): { order: a
       }
     }
 
-    const providerLabel =
-      payload.payment_method === 'paytm_upi'
-        ? 'paytm'
-        : payload.payment_method === 'razorpay'
-        ? 'razorpay'
-        : payload.payment_method === 'credit'
-        ? 'credit'
-        : 'cash';
+    const syncedParentIds = new Set<number>();
+    for (const [variantId, { productId, qty: neededQty }] of requiredStockByVariant.entries()) {
+      const entry = variantRows.get(variantId);
+      const vr = entry.vr;
+      const prod = entry.prod;
+      const prevQty = Number(vr.stock_quantity || 0);
+      const nextQty = Math.max(0, round4(prevQty - neededQty));
+      updateVariantStock.run(nextQty, timestamp, variantId);
+      syncedParentIds.add(productId);
+      insertAdj.run(
+        productId,
+        `${prod.english_name} (${vr.label})`,
+        -neededQty,
+        prevQty,
+        nextQty,
+        payload.channel === 'pos' ? 'POS Sale' : 'Online Order',
+        'order',
+        invoiceNumber,
+        payload.created_by,
+        timestamp
+      );
 
-    db.prepare(`
+      if (nextQty <= Number(vr.low_stock_threshold || prod.low_stock_threshold || 5)) {
+        createNotification({
+          event_type: 'low_stock',
+          title: nextQty === 0 ? `Out of stock: ${prod.english_name} (${vr.label})` : `Low stock: ${prod.english_name} (${vr.label})`,
+          message: `Remaining quantity is ${nextQty} ${vr.unit} (threshold: ${vr.low_stock_threshold || prod.low_stock_threshold || 5}).`,
+          voice_text: `Low stock alert. ${prod.english_name} ${vr.label} has ${nextQty} remaining.`,
+          target_role: 'admin',
+          reference_id: String(productId),
+        });
+      }
+    }
+
+    for (const parentId of syncedParentIds) {
+      syncParentFromVariants(parentId);
+    }
+
+    const insertPaymentStmt = db.prepare(`
       INSERT INTO payments (
         order_id, invoice_number, customer_id, customer_name, source_type, source_id,
         provider, amount, status, transaction_ref, verified_by, verified_at, notes, created_at
       ) VALUES (?, ?, ?, ?, 'order', ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(
-      orderId,
-      invoiceNumber,
-      customerRow?.id ?? null,
-      (payload.customer_name || customerRow?.full_name || 'Walk-in Customer').trim(),
-      orderId,
-      providerLabel,
-      paidAmount > 0 ? paidAmount : totalAmount,
-      paymentStatus,
-      (payload.payment_reference || '').trim(),
-      paymentStatus === 'Paid' ? payload.created_by : '',
-      paymentStatus === 'Paid' ? timestamp : null,
-      payload.channel === 'pos' ? 'POS Counter Bill' : 'Customer Online Order',
-      timestamp
-    );
+    `);
+
+    const orderCustomerName = (payload.customer_name || customerRow?.full_name || 'Walk-in Customer').trim();
+
+    if (resolvedSplits.length > 0) {
+      for (const s of resolvedSplits) {
+        if (s.net_amount <= 0) continue;
+        const prov = s.method === 'paytm_upi' ? 'paytm' : s.method === 'razorpay' ? 'razorpay' : s.method === 'credit' ? 'credit' : 'cash';
+        const noteText =
+          resolvedSplits.length > 1
+            ? `Split payment (${prov.toUpperCase()} part of ₹${totalAmount.toFixed(2)})`
+            : payload.channel === 'pos'
+            ? 'POS Counter Bill'
+            : 'Customer Online Order';
+        insertPaymentStmt.run(
+          orderId,
+          invoiceNumber,
+          customerRow?.id ?? null,
+          orderCustomerName,
+          orderId,
+          prov,
+          s.net_amount,
+          s.status,
+          s.reference || '',
+          s.status === 'Paid' ? payload.created_by : '',
+          s.status === 'Paid' ? timestamp : null,
+          noteText,
+          timestamp
+        );
+      }
+    } else {
+      const providerLabel =
+        payload.payment_method === 'paytm_upi'
+          ? 'paytm'
+          : payload.payment_method === 'razorpay'
+          ? 'razorpay'
+          : payload.payment_method === 'credit'
+          ? 'credit'
+          : 'cash';
+      insertPaymentStmt.run(
+        orderId,
+        invoiceNumber,
+        customerRow?.id ?? null,
+        orderCustomerName,
+        orderId,
+        providerLabel,
+        paidAmount > 0 ? paidAmount : totalAmount,
+        paymentStatus,
+        (payload.payment_reference || '').trim(),
+        paymentStatus === 'Paid' ? payload.created_by : '',
+        paymentStatus === 'Paid' ? timestamp : null,
+        payload.channel === 'pos' ? 'POS Counter Bill' : 'Customer Online Order',
+        timestamp
+      );
+    }
 
     if (customerRow && creditAmount > 0) {
       const nextBal = round2(Number(customerRow.outstanding_balance || 0) + creditAmount);
       db.prepare(
         'UPDATE customers SET outstanding_balance = ?, credit_due_date = COALESCE(?, credit_due_date), updated_at = ? WHERE id = ?'
       ).run(nextBal, payload.credit_due_date || null, timestamp, customerRow.id);
+
+      const splitSummary = resolvedSplits
+        .filter((s) => s.net_amount > 0)
+        .map((s) => `${s.method === 'paytm_upi' ? 'UPI' : s.method.toUpperCase()} ₹${s.net_amount.toFixed(2)}`)
+        .join(' + ');
 
       db.prepare(`
         INSERT INTO customer_ledger (
@@ -1145,10 +1496,10 @@ export function executeCheckoutTransaction(payload: CheckoutPayload): { order: a
         customerRow.id,
         creditAmount,
         nextBal,
-        payload.payment_method,
+        effectiveMethod,
         invoiceNumber,
         payload.credit_due_date || null,
-        `Invoice ${invoiceNumber} (Total ₹${totalAmount}, Paid ₹${paidAmount})`,
+        `Invoice ${invoiceNumber} (Total ₹${totalAmount.toFixed(2)}, Paid ₹${paidAmount.toFixed(2)}${splitSummary ? ` · ${splitSummary}` : ''})`,
         payload.created_by,
         timestamp
       );

@@ -9,7 +9,7 @@ import {
   type UserRole,
 } from '../src/types.ts';
 
-const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+const CONFIGURED_SESSION_SECRET = (process.env.SESSION_SECRET || '').trim();
 export const SESSION_COOKIE_NAME = 'dhanam_session';
 
 export interface AuthenticatedRequest extends Request {
@@ -36,7 +36,10 @@ export function verifyPassword(password: string, storedHash: string): boolean {
 }
 
 function hashToken(rawToken: string): string {
-  return crypto.createHmac('sha256', SESSION_SECRET).update(rawToken).digest('hex');
+  if (CONFIGURED_SESSION_SECRET) {
+    return crypto.createHmac('sha256', CONFIGURED_SESSION_SECRET).update(rawToken).digest('hex');
+  }
+  return crypto.createHash('sha256').update(rawToken).digest('hex');
 }
 
 export const SESSION_TTL_REMEMBER_MS = 1000 * 60 * 60 * 24 * 14; // 14 days when Remember Me enabled

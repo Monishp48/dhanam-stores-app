@@ -15,6 +15,7 @@ import {
   getStoreSettings,
   initDatabase,
   nowIso,
+  reserveNextBillNumber,
 } from './db.ts';
 import {
   clearSessionCookie,
@@ -44,6 +45,7 @@ import { registerUpgradeRoutes } from './routes/upgrade.ts';
 import { registerBulkAndAiRoutes } from './routes/bulkAndAi.ts';
 import { registerVerificationRoutes } from './routes/verification.ts';
 import { registerOffersAndPricingRoutes } from './routes/offersAndPricing.ts';
+import { attachVariantsToProducts, registerVariantRoutes } from './routes/variants.ts';
 import { ORDER_STATUSES } from '../src/types.ts';
 
 initDatabase();
@@ -188,13 +190,18 @@ app.post('/api/auth/setup-admin', (req: AuthenticatedRequest, res: Response) => 
       if (existing) {
         throw new Error('Store Admin account is already claimed. Please sign in.');
       }
+      const emailLower = d.email.trim().toLowerCase();
+      const dupEmail = db.prepare('SELECT id FROM users WHERE LOWER(email) = ? LIMIT 1').get(emailLower);
+      if (dupEmail) {
+        throw new Error('An account with this email already exists. Please use a different Admin email.');
+      }
       const ts = nowIso();
       const ins = db
         .prepare(
           `INSERT INTO users (role, employee_code, full_name, email, mobile, password_hash, address, permissions_json, status, is_active, created_at, updated_at)
            VALUES ('admin', 'ADM-001', ?, ?, ?, ?, 'A.Kurumbapalayam Bus Stop, Cheyur - 641655', '{}', 'active', 1, ?, ?)`
         )
-        .run(d.full_name.trim(), d.email.trim().toLowerCase(), d.mobile.trim(), hashPassword(d.password), ts, ts);
+        .run(d.full_name.trim(), emailLower, d.mobile.trim(), hashPassword(d.password), ts, ts);
       const userRow = db.prepare('SELECT * FROM users WHERE id = ?').get(ins.lastInsertRowid);
       const session = createSession(Number(ins.lastInsertRowid), String(req.headers['user-agent'] || ''), true);
       return { user: serializeUser(userRow), token: session.token, expiresAt: session.expiresAt };
@@ -240,7 +247,7 @@ app.post('/api/auth/register-customer', (req: AuthenticatedRequest, res: Respons
   if (mobileDigits.length >= 10) {
     const mobileExists = db
       .prepare(
-        "SELECT id FROM users WHERE mobile != '' AND SUBSTR(REPLACE(REPLACE(REPLACE(mobile,' ',''),'+91',''),'-',''), -10) = ? LIMIT 1"
+        "SELECT id FROM users WHERE mobile != '' AND SUBSTR(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(mobile,' ',''),'+91',''),'-',''),'(',''),')',''),'.',''), -10) = ? LIMIT 1"
       )
       .get(mobileDigits);
     if (mobileExists) {
@@ -319,7 +326,7 @@ function findUserByLoginIdentifier(rawIdentifier: string, portalRole?: string): 
       `SELECT * FROM users
        WHERE LOWER(email) = ?
           OR (employee_code != '' AND UPPER(employee_code) = UPPER(?))
-          OR (mobile != '' AND (mobile = ? OR (? != '' AND LENGTH(?) >= 7 AND SUBSTR(REPLACE(REPLACE(REPLACE(mobile,' ',''),'+91',''),'-',''), -10) = ?)))
+          OR (mobile != '' AND (mobile = ? OR (? != '' AND LENGTH(?) >= 7 AND SUBSTR(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(mobile,' ',''),'+91',''),'-',''),'(',''),')',''),'.',''), -10) = ?)))
           OR (role = 'admin' AND LOWER(full_name) = ?)`
     )
     .all(lower, trim, trim, last10, last10, last10, lower) as any[];
@@ -703,29 +710,41 @@ app.get('/api/uploads/images/:filename', (req, res) => {
 app.get('/api/products', requireAuth, (req: AuthenticatedRequest, res: Response) => {
   const search = String(req.query.search || '').trim();
   const category = String(req.query.category || '').trim();
+  const brand = String(req.query.brand || '').trim();
   const stockFilter = String(req.query.stock || '').trim();
+  const includeInactive =
+    req.query.include_inactive === '1' &&
+    (req.user!.role === 'admin' || (req.user!.role === 'staff' && (req.user!.permissions.manageProducts || req.user!.permissions.inventoryView)));
 
-  let sql = 'SELECT * FROM products WHERE is_active = 1';
+  let sql = includeInactive ? 'SELECT * FROM products WHERE 1=1' : 'SELECT * FROM products WHERE is_active = 1';
   const params: any[] = [];
 
   if (req.user!.role === 'customer') {
     sql += ' AND is_visible = 1';
   }
   if (search) {
-    sql += ' AND (english_name LIKE ? OR tamil_name LIKE ? OR barcode LIKE ? OR product_code LIKE ? OR rack_number LIKE ? OR brand LIKE ?)';
+    sql += ' AND (english_name LIKE ? OR tamil_name LIKE ? OR barcode LIKE ? OR product_code LIKE ? OR rack_number LIKE ? OR brand LIKE ? OR subcategory LIKE ? OR base_product_group LIKE ?)';
     const like = `%${search}%`;
-    params.push(like, like, like, like, like, like);
+    params.push(like, like, like, like, like, like, like, like);
   }
   if (category && category !== 'All') {
     sql += ' AND category = ?';
     params.push(category);
   }
+  if (brand && brand !== 'All') {
+    sql += ' AND brand = ?';
+    params.push(brand);
+  }
   if (stockFilter === 'low') {
     sql += ' AND stock_quantity > 0 AND stock_quantity <= low_stock_threshold';
   } else if (stockFilter === 'out') {
     sql += ' AND stock_quantity <= 0';
+  } else if (stockFilter === 'inactive' && includeInactive) {
+    sql += ' AND is_active = 0';
+  } else if (stockFilter === 'active' && includeInactive) {
+    sql += ' AND is_active = 1';
   }
-  sql += ' ORDER BY is_quick_item DESC, english_name ASC';
+  sql += ' ORDER BY is_active DESC, is_quick_item DESC, english_name ASC';
 
   const rows = db.prepare(sql).all(...params) as any[];
 
@@ -735,38 +754,47 @@ app.get('/api/products', requireAuth, (req: AuthenticatedRequest, res: Response)
     (req.user!.role === 'staff' && !req.user!.permissions.financialAccess);
 
   if (hideFinancials) {
-    res.json({
-      products: rows.map(({ buying_price: _bp, supplier_id: _sid, supplier_name: _sn, ...pub }) => pub),
-    });
+    res.json({ products: attachVariantsToProducts(rows, true) });
     return;
   }
-  res.json({ products: rows });
+  res.json({ products: attachVariantsToProducts(rows, false) });
 });
 
 app.get('/api/products/barcode/:code', requireAuth, (req: AuthenticatedRequest, res: Response) => {
   const code = String(req.params.code || '').trim();
-  const row = db
-    .prepare(
-      `SELECT * FROM products WHERE is_active = 1 ${
-        req.user!.role === 'customer' ? 'AND is_visible = 1' : ''
-      } AND (barcode = ? OR product_code = ?) LIMIT 1`
-    )
-    .get(code, code) as any;
-  if (!row) {
-    res.status(404).json({ error: `No product found with barcode "${code}".` });
-    return;
-  }
   const hideFinancials =
     req.user!.role === 'customer' ||
     req.user!.role === 'delivery' ||
     (req.user!.role === 'staff' && !req.user!.permissions.financialAccess);
 
-  if (hideFinancials) {
-    const { buying_price: _bp, supplier_id: _sid, supplier_name: _sn, ...pub } = row;
-    res.json({ product: pub });
+  const variantRow = db
+    .prepare('SELECT * FROM product_variants WHERE is_active = 1 AND (LOWER(barcode) = LOWER(?) OR LOWER(variant_code) = LOWER(?)) LIMIT 1')
+    .get(code, code) as any;
+
+  let row: any = null;
+  if (variantRow) {
+    row = db
+      .prepare(`SELECT * FROM products WHERE id = ? AND is_active = 1 ${req.user!.role === 'customer' ? 'AND is_visible = 1' : ''} LIMIT 1`)
+      .get(variantRow.product_id) as any;
+  }
+  if (!row) {
+    row = db
+      .prepare(
+        `SELECT * FROM products WHERE is_active = 1 ${
+          req.user!.role === 'customer' ? 'AND is_visible = 1' : ''
+        } AND (LOWER(barcode) = LOWER(?) OR LOWER(product_code) = LOWER(?)) LIMIT 1`
+      )
+      .get(code, code) as any;
+  }
+  if (!row) {
+    res.status(404).json({ error: `No product found with barcode "${code}".` });
     return;
   }
-  res.json({ product: row });
+  const [enriched] = attachVariantsToProducts([row], hideFinancials);
+  const matchedVariant = variantRow
+    ? enriched.variants?.find((v: any) => Number(v.id) === Number(variantRow.id)) || null
+    : enriched.variants?.[0] || null;
+  res.json({ product: enriched, variant: matchedVariant });
 });
 
 const boolFlag = z.union([z.boolean(), z.number()]).transform((v) => Boolean(v));
@@ -777,10 +805,13 @@ const productSchema = z.object({
   barcode: z.string().max(80).nullable().optional(),
   barcode_format: z.enum(['CODE128', 'EAN13']).optional(),
   image_url: z.string().max(400).optional().default(''),
+  back_image_url: z.string().max(400).optional().default(''),
   category: z.string().min(1).max(60).default('Grocery'),
   subcategory: z.string().max(80).optional().default(''),
   brand: z.string().max(100).optional().default(''),
   product_size: z.string().max(60).optional().default(''),
+  description: z.string().max(600).optional().default(''),
+  base_product_group: z.string().max(120).optional().default(''),
   buying_price: z.number().min(0).default(0),
   selling_price: z.number().min(0).default(0),
   wholesale_price: z.number().min(0).default(0),
@@ -844,14 +875,14 @@ app.post('/api/products', requireAuth, requireStaffPermission('manageProducts'),
   const ins = db
     .prepare(
       `INSERT INTO products (
-        product_code, english_name, tamil_name, barcode, barcode_format, image_url, category, subcategory, brand, product_size,
+        product_code, english_name, tamil_name, barcode, barcode_format, image_url, back_image_url, category, subcategory, brand, product_size, description, base_product_group,
         buying_price, selling_price, wholesale_price, wholesale_min_qty, special_price,
         stock_quantity, low_stock_threshold, max_stock, unit, is_weight_based, rack_number,
         supplier_id, supplier_name, expiry_date, is_quick_item, is_visible, is_available,
         original_price, offer_active, offer_type, offer_value, offer_buy_qty, offer_get_qty,
         offer_min_qty, offer_max_qty, offer_start_at, offer_end_at, offer_badge, offer_description,
         is_active, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`
     )
     .run(
       code,
@@ -860,10 +891,13 @@ app.post('/api/products', requireAuth, requireStaffPermission('manageProducts'),
       barcode,
       barcodeFormat,
       d.image_url.trim(),
+      (d.back_image_url || '').trim(),
       d.category.trim(),
       d.subcategory.trim(),
       (d.brand || '').trim(),
       (d.product_size || '').trim(),
+      (d.description || '').trim(),
+      (d.base_product_group || '').trim(),
       round2(d.buying_price),
       round2(d.selling_price),
       round2(d.wholesale_price || d.selling_price),
@@ -944,7 +978,7 @@ app.put('/api/products/:id', requireAuth, requireStaffPermission('manageProducts
 
   db.prepare(
     `UPDATE products SET
-      english_name = ?, tamil_name = ?, barcode = ?, barcode_format = ?, image_url = ?, category = ?, subcategory = ?, brand = ?, product_size = ?,
+      english_name = ?, tamil_name = ?, barcode = ?, barcode_format = ?, image_url = ?, back_image_url = ?, category = ?, subcategory = ?, brand = ?, product_size = ?, description = ?, base_product_group = ?,
       buying_price = ?, selling_price = ?, wholesale_price = ?, wholesale_min_qty = ?, special_price = ?,
       stock_quantity = ?, low_stock_threshold = ?, max_stock = ?, unit = ?, is_weight_based = ?, rack_number = ?,
       supplier_id = ?, supplier_name = ?, expiry_date = ?, is_quick_item = ?, is_visible = ?, is_available = ?,
@@ -958,10 +992,13 @@ app.put('/api/products/:id', requireAuth, requireStaffPermission('manageProducts
     barcode,
     barcodeFormat,
     d.image_url?.trim() ?? existing.image_url,
+    d.back_image_url !== undefined ? d.back_image_url.trim() : (existing.back_image_url || ''),
     d.category?.trim() ?? existing.category,
     d.subcategory?.trim() ?? existing.subcategory,
     d.brand !== undefined ? d.brand.trim() : (existing.brand || ''),
     d.product_size !== undefined ? d.product_size.trim() : (existing.product_size || ''),
+    d.description !== undefined ? d.description.trim() : (existing.description || ''),
+    d.base_product_group !== undefined ? d.base_product_group.trim() : (existing.base_product_group || ''),
     d.buying_price !== undefined ? round2(d.buying_price) : existing.buying_price,
     d.selling_price !== undefined ? round2(d.selling_price) : existing.selling_price,
     d.wholesale_price !== undefined ? round2(d.wholesale_price) : existing.wholesale_price,
@@ -1006,10 +1043,101 @@ app.put('/api/products/:id', requireAuth, requireStaffPermission('manageProducts
   res.json({ product: db.prepare('SELECT * FROM products WHERE id = ?').get(id) });
 });
 
+app.patch('/api/products/:id/status', requireAuth, requireStaffPermission('manageProducts'), (req: AuthenticatedRequest, res: Response) => {
+  const id = Number(req.params.id);
+  const active = req.body?.is_active ? 1 : 0;
+  const prod = db.prepare('SELECT * FROM products WHERE id = ?').get(id) as any;
+  if (!prod) {
+    res.status(404).json({ error: 'Product not found.' });
+    return;
+  }
+  db.prepare('UPDATE products SET is_active = ?, updated_at = ? WHERE id = ?').run(active, nowIso(), id);
+  logAudit(req, active ? 'reactivate_product' : 'deactivate_product', 'product', id, { code: prod.product_code });
+  res.json({ product: db.prepare('SELECT * FROM products WHERE id = ?').get(id) });
+});
+
+app.get('/api/products/:id/history', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+  if (req.user!.role === 'customer' || req.user!.role === 'delivery') {
+    res.status(403).json({ error: 'Access denied.' });
+    return;
+  }
+  const id = Number(req.params.id);
+  const product = db.prepare('SELECT * FROM products WHERE id = ?').get(id) as any;
+  if (!product) {
+    res.status(404).json({ error: 'Product not found.' });
+    return;
+  }
+
+  const sales = db
+    .prepare(
+      `SELECT o.id AS order_id, o.invoice_number, o.channel, o.customer_name,
+              oi.quantity, oi.unit_price, oi.line_total,
+              o.payment_status, o.order_status, o.created_at
+       FROM order_items oi
+       JOIN orders o ON o.id = oi.order_id
+       WHERE oi.product_id = ?
+       ORDER BY o.id DESC
+       LIMIT 60`
+    )
+    .all(id) as any[];
+
+  const rawPurchases = db
+    .prepare('SELECT id, supplier_name, invoice_ref, items_json, status, created_at FROM supplier_purchases ORDER BY id DESC LIMIT 200')
+    .all() as any[];
+
+  const purchases: any[] = [];
+  for (const p of rawPurchases) {
+    try {
+      const items = JSON.parse(p.items_json || '[]');
+      for (const it of items) {
+        if (Number(it.product_id) === id) {
+          purchases.push({
+            id: p.id,
+            supplier_name: p.supplier_name,
+            invoice_ref: p.invoice_ref || '',
+            quantity: Number(it.quantity || 0),
+            buying_price: Number(it.buying_price || 0),
+            line_total: round2(Number(it.quantity || 0) * Number(it.buying_price || 0)),
+            status: p.status,
+            created_at: p.created_at,
+          });
+        }
+      }
+    } catch {
+      // skip malformed JSON row
+    }
+  }
+
+  const adjustments = db
+    .prepare(
+      `SELECT id, delta, previous_qty, new_qty, reason, reference_type, reference_id, performed_by, created_at
+       FROM stock_adjustments
+       WHERE product_id = ?
+       ORDER BY id DESC
+       LIMIT 60`
+    )
+    .all(id) as any[];
+
+  const groupKey = String(product.base_product_group || '').trim();
+  const variants = groupKey
+    ? db
+        .prepare('SELECT * FROM products WHERE base_product_group = ? AND id != ? AND is_active = 1 ORDER BY selling_price ASC')
+        .all(groupKey, id)
+    : [];
+
+  res.json({
+    product,
+    variants,
+    sales,
+    purchases: purchases.slice(0, 60),
+    adjustments,
+  });
+});
+
 app.delete('/api/products/:id', requireAuth, requireStaffPermission('manageProducts'), (req: AuthenticatedRequest, res: Response) => {
   const id = Number(req.params.id);
-  db.prepare('UPDATE products SET is_active = 0, barcode = NULL, updated_at = ? WHERE id = ?').run(nowIso(), id);
-  logAudit(req, 'delete_product', 'product', id);
+  db.prepare('UPDATE products SET is_active = 0, updated_at = ? WHERE id = ?').run(nowIso(), id);
+  logAudit(req, 'deactivate_product', 'product', id);
   res.json({ deleted: true });
 });
 
@@ -1202,6 +1330,27 @@ app.delete('/api/combos/:id', requireAuth, requireStaffPermission('manageProduct
 // =========================================================================
 // POS BILLING & HELD BILLS
 // =========================================================================
+app.post('/api/pos/new-bill', requireAuth, requireStaffPermission('pos'), (req: AuthenticatedRequest, res: Response) => {
+  if (req.user!.role === 'staff' && !req.user!.permissions.createBills) {
+    res.status(403).json({ error: 'Permission denied: requires createBills access.' });
+    return;
+  }
+  try {
+    const reserved = reserveNextBillNumber(req.user!.id, req.user!.full_name);
+    logAudit(req, 'pos_new_bill', 'pos_bill_reservation', 0, {
+      bill_number: reserved.bill_number,
+      cashier: req.user!.full_name,
+    });
+    res.status(201).json({
+      bill_number: reserved.bill_number,
+      reserved_at: reserved.reserved_at,
+      cashier_name: req.user!.full_name,
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message || 'Could not reserve bill number.' });
+  }
+});
+
 app.post('/api/pos/checkout', requireAuth, requireStaffPermission('pos'), (req: AuthenticatedRequest, res: Response) => {
   if (req.user!.role === 'staff' && !req.user!.permissions.createBills) {
     res.status(403).json({ error: 'Permission denied: requires createBills access.' });
@@ -1218,6 +1367,7 @@ app.post('/api/pos/checkout', requireAuth, requireStaffPermission('pos'), (req: 
   try {
     const { order, duplicate } = executeCheckoutTransaction({
       idempotency_key: req.body.idempotency_key ? String(req.body.idempotency_key) : undefined,
+      reserved_bill_number: req.body.reserved_bill_number ? String(req.body.reserved_bill_number) : undefined,
       channel: 'pos',
       customer_id: req.body.customer_id ? Number(req.body.customer_id) : null,
       customer_name: req.body.customer_name,
@@ -1236,6 +1386,7 @@ app.post('/api/pos/checkout', requireAuth, requireStaffPermission('pos'), (req: 
         ? req.body.payment_method
         : 'cash',
       payment_reference: req.body.payment_reference,
+      payment_splits: Array.isArray(req.body.payment_splits) ? req.body.payment_splits : undefined,
       paid_amount: req.body.paid_amount !== undefined ? Number(req.body.paid_amount) : undefined,
       mark_paid_confirmed: Boolean(req.body.mark_paid_confirmed),
       credit_due_date: req.body.credit_due_date || null,
@@ -1248,6 +1399,8 @@ app.post('/api/pos/checkout', requireAuth, requireStaffPermission('pos'), (req: 
       logAudit(req, 'pos_checkout', 'order', order.id, {
         invoice: order.invoice_number,
         total: order.total_amount,
+        paid: order.paid_amount,
+        credit: order.credit_amount,
         payment_method: order.payment_method,
         payment_status: order.payment_status,
       });
@@ -1699,6 +1852,7 @@ registerUpgradeRoutes(app, imageUpload);
 registerBulkAndAiRoutes(app, imageUpload);
 registerVerificationRoutes(app);
 registerOffersAndPricingRoutes(app);
+registerVariantRoutes(app);
 
 // Express error handler (normalizing internal errors into clean human-friendly messages)
 app.use((err: any, _req: express.Request, res: Response, _next: express.NextFunction) => {

@@ -3,6 +3,8 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import type { StoreSettings } from '../src/types.ts';
+import { CLEAN_CATALOG_PRODUCTS, EXACT_16_CATEGORIES } from './cleanCatalogData.ts';
+import { AROKYA_ONLY_DAIRY_PRODUCTS, EXPANDED_CATALOG_PRODUCTS } from './catalogExpansionData.ts';
 
 function isDirectoryWritable(dirPath: string): boolean {
   try {
@@ -121,15 +123,7 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
     'Thank you for shopping at Dhanam Stores, A.Kurumbapalayam Bus Stop, Cheyur - 641655 · Call/WhatsApp: 9944491416.',
 
   // Section B: Product Settings
-  categories: [
-    'Grocery',
-    'Vegetables',
-    'Stationery',
-    'Water Supply',
-    'Household',
-    'Personal Care',
-    'Other Products',
-  ],
+  categories: [...EXACT_16_CATEGORIES],
   product_units: ['kg', 'g', 'l', 'ml', 'pcs', 'pack', 'box', 'can', 'dozen', 'bundle'],
   default_min_stock: 5,
   default_max_stock: 200,
@@ -267,11 +261,11 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
     print_request: true,
   },
 
-  // Section I: Appearance Settings (Deep Navy + Royal Purple + Coral Brand Identity)
+  // Section I: Appearance Settings (Premium Ruby Red + White + Graphite)
   appearance: {
     theme_mode: 'light',
-    primary_color: '#5B21B6',
-    secondary_color: '#EA580C',
+    primary_color: '#B91C1C',
+    secondary_color: '#991B1B',
     sidebar_mode: 'expanded',
     dashboard_layout: 'comfortable',
     store_banner_url: '',
@@ -1021,8 +1015,33 @@ export function initDatabase(): void {
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
 
+    CREATE TABLE IF NOT EXISTS product_variants (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      product_id INTEGER NOT NULL,
+      variant_code TEXT NOT NULL UNIQUE,
+      label TEXT NOT NULL,
+      unit TEXT NOT NULL DEFAULT 'pcs',
+      size_value REAL,
+      sku TEXT NOT NULL DEFAULT '',
+      barcode TEXT UNIQUE,
+      barcode_format TEXT NOT NULL DEFAULT 'CODE128',
+      mrp REAL,
+      selling_price REAL,
+      purchase_price REAL,
+      wholesale_price REAL,
+      stock_quantity REAL NOT NULL DEFAULT 0,
+      low_stock_threshold REAL NOT NULL DEFAULT 5,
+      is_default INTEGER NOT NULL DEFAULT 0,
+      is_active INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+    );
+
     CREATE INDEX IF NOT EXISTS idx_products_barcode ON products(barcode);
     CREATE INDEX IF NOT EXISTS idx_products_category ON products(category);
+    CREATE INDEX IF NOT EXISTS idx_variants_product ON product_variants(product_id);
+    CREATE INDEX IF NOT EXISTS idx_variants_barcode ON product_variants(barcode);
     CREATE INDEX IF NOT EXISTS idx_orders_created_at ON orders(created_at);
     CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(order_status);
     CREATE INDEX IF NOT EXISTS idx_orders_customer_user ON orders(customer_user_id);
@@ -1047,9 +1066,12 @@ export function initDatabase(): void {
   db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_employee_code ON users(employee_code) WHERE employee_code != ''");
 
   ensureColumn('products', 'barcode_format', "TEXT NOT NULL DEFAULT 'CODE128'");
+  ensureColumn('products', 'back_image_url', "TEXT NOT NULL DEFAULT ''");
   ensureColumn('products', 'max_stock', 'REAL NOT NULL DEFAULT 200');
   ensureColumn('products', 'brand', "TEXT NOT NULL DEFAULT ''");
   ensureColumn('products', 'product_size', "TEXT NOT NULL DEFAULT ''");
+  ensureColumn('products', 'description', "TEXT NOT NULL DEFAULT ''");
+  ensureColumn('products', 'base_product_group', "TEXT NOT NULL DEFAULT ''");
   ensureColumn('products', 'is_visible', 'INTEGER NOT NULL DEFAULT 1');
   ensureColumn('products', 'is_available', 'INTEGER NOT NULL DEFAULT 1');
   ensureColumn('products', 'original_price', 'REAL');
@@ -1064,6 +1086,13 @@ export function initDatabase(): void {
   ensureColumn('products', 'offer_end_at', 'TEXT');
   ensureColumn('products', 'offer_badge', "TEXT NOT NULL DEFAULT ''");
   ensureColumn('products', 'offer_description', "TEXT NOT NULL DEFAULT ''");
+  ensureColumn('products', 'price_pending', 'INTEGER NOT NULL DEFAULT 0');
+  ensureColumn('products', 'image_verified', 'INTEGER NOT NULL DEFAULT 0');
+  ensureColumn('products', 'image_status', "TEXT NOT NULL DEFAULT 'pending_upload'");
+
+  ensureColumn('order_items', 'variant_id', 'INTEGER');
+  ensureColumn('order_items', 'variant_label', "TEXT NOT NULL DEFAULT ''");
+  ensureColumn('order_items', 'barcode_scanned', "TEXT NOT NULL DEFAULT ''");
 
   ensureColumn('orders', 'delivery_time_slot', "TEXT NOT NULL DEFAULT ''");
   ensureColumn('orders', 'discount_details_json', "TEXT NOT NULL DEFAULT ''");
@@ -1073,6 +1102,8 @@ export function initDatabase(): void {
   ensureColumn('orders', 'verification_status', "TEXT NOT NULL DEFAULT 'Unverified'");
   ensureColumn('orders', 'coupon_code', "TEXT NOT NULL DEFAULT ''");
   ensureColumn('orders', 'delivery_distance_km', 'REAL');
+  ensureColumn('orders', 'payment_splits_json', "TEXT NOT NULL DEFAULT ''");
+  ensureColumn('orders', 'change_returned', 'REAL NOT NULL DEFAULT 0');
   ensureColumn('print_jobs', 'action_mode', "TEXT NOT NULL DEFAULT 'silent_print'");
   ensureColumn('print_jobs', 'app_path', "TEXT NOT NULL DEFAULT ''");
   ensureColumn('print_jobs', 'app_protocol', "TEXT NOT NULL DEFAULT ''");
@@ -1137,12 +1168,22 @@ export function initDatabase(): void {
         parsed.owner_name = 'Dhanam';
         changed = true;
       }
-      if (parsed.appearance?.primary_color === '#047857') {
-        parsed.appearance.primary_color = '#5B21B6';
+      if (
+        parsed.appearance?.primary_color === '#047857' ||
+        parsed.appearance?.primary_color === '#5B21B6' ||
+        parsed.appearance?.primary_color === '#174D35' ||
+        parsed.appearance?.primary_color === '#12233E'
+      ) {
+        parsed.appearance.primary_color = '#B91C1C';
         changed = true;
       }
-      if (parsed.appearance?.secondary_color === '#b45309') {
-        parsed.appearance.secondary_color = '#EA580C';
+      if (
+        parsed.appearance?.secondary_color === '#b45309' ||
+        parsed.appearance?.secondary_color === '#EA580C' ||
+        parsed.appearance?.secondary_color === '#39865A' ||
+        parsed.appearance?.secondary_color === '#0D7A6B'
+      ) {
+        parsed.appearance.secondary_color = '#991B1B';
         changed = true;
       }
       if (changed) {
@@ -1153,29 +1194,410 @@ export function initDatabase(): void {
     }
   }
 
-  // Ensure dedicated persistent product exists for Dhanam Waters 20L Can (separate from customer empty-can tracking)
-  const s = getStoreSettings();
-  const waterCode = s.water_can_barcode && s.water_can_barcode !== '8906001200014' ? s.water_can_barcode : '8906001200017';
-  const existingWaterProduct = db
-    .prepare("SELECT id, is_active FROM products WHERE product_code = 'DHN-WTR20L' OR barcode = ? LIMIT 1")
-    .get(waterCode) as { id: number; is_active: number } | undefined;
+  // One-time safe cleanup of old demo DHN-* seeded products & rebuild into exact 16-category parent-variant catalogue.
+  // Never overwrites user edits after completion marker is written.
+  const rebuildMarker = db
+    .prepare('SELECT value_json FROM store_settings WHERE key = ?')
+    .get('catalog_rebuild_v2_done') as { value_json: string } | undefined;
 
-  if (!existingWaterProduct) {
+  if (!rebuildMarker) {
     const ts = new Date().toISOString();
-    db.prepare(
-      `INSERT INTO products (
-        product_code, english_name, tamil_name, barcode, barcode_format, category, subcategory,
-        buying_price, selling_price, wholesale_price, wholesale_min_qty,
-        stock_quantity, low_stock_threshold, max_stock, unit, is_weight_based, rack_number,
-        is_quick_item, is_visible, is_available, is_active, created_at, updated_at
-      ) VALUES (
-        'DHN-WTR20L', 'Dhanam Waters 20L Can', 'தனம் 20L குடிநீர் கேன்', ?, 'EAN13', 'Water Supply', 'Drinking Water Can',
-        20, ?, ?, 5,
-        100, 10, 500, 'can', 0, 'WTR-1',
-        1, 1, 1, 1, ?, ?
-      )`
-    ).run(waterCode, Number(s.water_can_price || 40), Number(s.water_can_price || 40), ts, ts);
+    const rebuildTx = db.transaction(() => {
+      // 1. Identify any products referenced by real historical records (preserve them safely via archive)
+      const referencedRows = db
+        .prepare(
+          `SELECT DISTINCT product_id AS id FROM order_items WHERE product_id IS NOT NULL
+           UNION
+           SELECT DISTINCT product_id AS id FROM stock_adjustments WHERE product_id IS NOT NULL
+           UNION
+           SELECT DISTINCT product_id AS id FROM combo_items WHERE product_id IS NOT NULL
+           UNION
+           SELECT DISTINCT product_id AS id FROM wishlists WHERE product_id IS NOT NULL`
+        )
+        .all() as Array<{ id: number }>;
+      const referencedIds = new Set(referencedRows.map((r) => Number(r.id)));
+
+      const oldSeeded = db
+        .prepare("SELECT id, product_code FROM products WHERE product_code LIKE 'DHN-%'")
+        .all() as Array<{ id: number; product_code: string }>;
+
+      const archiveStmt = db.prepare(
+        'UPDATE products SET is_active = 0, is_visible = 0, is_available = 0, updated_at = ? WHERE id = ?'
+      );
+      const deleteUnrefStmt = db.prepare('DELETE FROM products WHERE id = ?');
+
+      let archivedCount = 0;
+      let removedCount = 0;
+      for (const row of oldSeeded) {
+        if (referencedIds.has(Number(row.id))) {
+          archiveStmt.run(ts, row.id);
+          archivedCount += 1;
+        } else {
+          deleteUnrefStmt.run(row.id);
+          removedCount += 1;
+        }
+      }
+
+      // 2. Insert clean single-parent products + their pack-size variants (NO fake barcodes, NO guessed prices)
+      const checkParent = db.prepare('SELECT id FROM products WHERE product_code = ? LIMIT 1');
+      const insertParent = db.prepare(
+        `INSERT INTO products (
+          product_code, english_name, tamil_name, barcode, barcode_format,
+          image_url, back_image_url, category, subcategory, brand, product_size,
+          description, base_product_group,
+          buying_price, original_price, selling_price, wholesale_price, wholesale_min_qty,
+          stock_quantity, low_stock_threshold, max_stock, unit, is_weight_based, rack_number,
+          is_quick_item, is_visible, is_available, is_active,
+          price_pending, image_verified, image_status,
+          created_at, updated_at
+        ) VALUES (
+          ?, ?, ?, NULL, 'CODE128',
+          ?, '', ?, ?, ?, ?,
+          ?, ?,
+          0, NULL, 0, 0, 10,
+          0, 5, 500, ?, ?, '',
+          ?, 1, 1, 1,
+          1, ?, ?,
+          ?, ?
+        )`
+      );
+      const insertVariant = db.prepare(
+        `INSERT INTO product_variants (
+          product_id, variant_code, label, unit, size_value, sku,
+          barcode, barcode_format, mrp, selling_price, purchase_price, wholesale_price,
+          stock_quantity, low_stock_threshold, is_default, is_active,
+          created_at, updated_at
+        ) VALUES (
+          ?, ?, ?, ?, ?, ?,
+          NULL, 'CODE128', NULL, NULL, NULL, NULL,
+          0, 5, ?, 1,
+          ?, ?
+        )`
+      );
+
+      let parentCount = 0;
+      let variantCount = 0;
+
+      for (const item of CLEAN_CATALOG_PRODUCTS) {
+        if (checkParent.get(item.product_code)) continue;
+        const imgUrl = (item.image_url || '').trim();
+        const imgVerified = imgUrl && item.image_verified ? 1 : 0;
+        const imgStatus = imgVerified ? 'verified' : imgUrl ? 'needs_review' : 'pending_upload';
+        const defaultSizeLabel = item.variants[0]?.label || '';
+
+        const res = insertParent.run(
+          item.product_code,
+          item.english_name,
+          item.tamil_name,
+          imgUrl,
+          item.category,
+          item.subcategory,
+          item.brand,
+          defaultSizeLabel,
+          item.description || '',
+          item.product_code,
+          item.unit,
+          item.is_weight_based ? 1 : 0,
+          item.is_quick_item ? 1 : 0,
+          imgVerified,
+          imgStatus,
+          ts,
+          ts
+        );
+        const productId = Number(res.lastInsertRowid);
+        parentCount += 1;
+
+        item.variants.forEach((v, idx) => {
+          const variantCode = `${item.product_code}-V${String(idx + 1).padStart(2, '0')}`;
+          insertVariant.run(
+            productId,
+            variantCode,
+            v.label,
+            v.unit,
+            v.size_value ?? null,
+            variantCode,
+            idx === 0 ? 1 : 0,
+            ts,
+            ts
+          );
+          variantCount += 1;
+        });
+      }
+
+      // 3. Update store_settings categories to exact 16 requested names (preserving all other settings)
+      const mainRow = db.prepare('SELECT value_json FROM store_settings WHERE key = ?').get('main') as
+        | { value_json: string }
+        | undefined;
+      if (mainRow) {
+        try {
+          const parsed = JSON.parse(mainRow.value_json);
+          parsed.categories = [...EXACT_16_CATEGORIES];
+          db.prepare('UPDATE store_settings SET value_json = ?, updated_at = ? WHERE key = ?').run(
+            JSON.stringify(parsed),
+            ts,
+            'main'
+          );
+        } catch {
+          // ignore malformed settings JSON
+        }
+      }
+
+      db.prepare(
+        'INSERT INTO store_settings (key, value_json, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at'
+      ).run(
+        'catalog_rebuild_v2_done',
+        JSON.stringify({
+          completed_at: ts,
+          removed_demo_products: removedCount,
+          archived_demo_products: archivedCount,
+          parent_products: parentCount,
+          variants: variantCount,
+        }),
+        ts
+      );
+    });
+    rebuildTx();
   }
+
+  // Safe atomic POS NEW BILL reservation table
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS pos_bill_reservations (
+      bill_number TEXT PRIMARY KEY,
+      date_key TEXT NOT NULL,
+      seq INTEGER NOT NULL,
+      cashier_user_id INTEGER,
+      cashier_name TEXT DEFAULT '',
+      status TEXT DEFAULT 'active',
+      order_id INTEGER,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_bill_res_date_seq ON pos_bill_reservations(date_key, seq DESC);
+  `);
+
+  // One-time v3 migration: Arokya-only Dairy, expand catalogue to ~850+ distinct parent products, set ALL stock = 50
+  const expandDone = db
+    .prepare('SELECT value_json FROM store_settings WHERE key = ?')
+    .get('catalog_expand_v3_done') as { value_json: string } | undefined;
+
+  if (!expandDone) {
+    const expandTx = db.transaction(() => {
+      const ts = new Date().toISOString();
+
+      // 1. Strict Dairy restriction: remove/archive all non-Arokya dairy products
+      const dairyRows = db
+        .prepare("SELECT id, english_name, product_code FROM products WHERE category = 'Dairy Products'")
+        .all() as Array<{ id: number; english_name: string; product_code: string }>;
+
+      let dairyRemoved = 0;
+      let dairyArchived = 0;
+      for (const dr of dairyRows) {
+        const lower = dr.english_name.trim().toLowerCase();
+        if (lower === 'arokya milk' || lower === 'arokya curd') continue;
+        const refs =
+          ((db.prepare('SELECT COUNT(*) as c FROM order_items WHERE product_id = ?').get(dr.id) as { c: number })?.c || 0) +
+          ((db.prepare('SELECT COUNT(*) as c FROM stock_adjustments WHERE product_id = ?').get(dr.id) as { c: number })?.c || 0) +
+          ((db.prepare('SELECT COUNT(*) as c FROM supplier_purchases WHERE items_json LIKE ?').get(`%"product_id":${dr.id}%`) as { c: number })?.c || 0);
+        if (refs > 0) {
+          db.prepare('UPDATE products SET is_active = 0, is_visible = 0, is_available = 0, updated_at = ? WHERE id = ?').run(ts, dr.id);
+          db.prepare('UPDATE product_variants SET is_active = 0, updated_at = ? WHERE product_id = ?').run(ts, dr.id);
+          dairyArchived += 1;
+        } else {
+          db.prepare('DELETE FROM product_variants WHERE product_id = ?').run(dr.id);
+          db.prepare('DELETE FROM products WHERE id = ?').run(dr.id);
+          dairyRemoved += 1;
+        }
+      }
+
+      // 2. Build duplicate-prevention set of existing active products
+      const existingNames = new Set<string>(
+        (db.prepare('SELECT english_name FROM products WHERE is_active = 1').all() as Array<{ english_name: string }>).map(
+          (r) => r.english_name.trim().toLowerCase().replace(/[^a-z0-9]+/g, ' ')
+        )
+      );
+      const existingCodes = new Set<string>(
+        (db.prepare('SELECT product_code FROM products').all() as Array<{ product_code: string }>).map((r) =>
+          String(r.product_code || '').trim().toUpperCase()
+        )
+      );
+
+      const insertParent = db.prepare(`
+        INSERT INTO products (
+          english_name, tamil_name, image_url, back_image_url, category, subcategory, brand, product_size,
+          base_product_group, description, product_code, barcode, barcode_format,
+          buying_price, original_price, selling_price, wholesale_price, wholesale_min_qty,
+          special_price, stock_quantity, low_stock_threshold, max_stock, unit,
+          is_weight_based, is_quick_item, is_visible, is_available, is_active,
+          price_pending, image_verified, image_status, created_at, updated_at
+        ) VALUES (
+          ?, ?, ?, '', ?, ?, ?, ?,
+          '', ?, ?, NULL, 'CODE128',
+          0, NULL, 0, 0, 10,
+          NULL, 50, 5, 200, ?,
+          ?, ?, 1, 1, 1,
+          1, ?, ?, ?, ?
+        )
+      `);
+
+      const insertVariant = db.prepare(`
+        INSERT INTO product_variants (
+          product_id, variant_code, label, unit, size_value, sku,
+          barcode, barcode_format, mrp, selling_price, purchase_price, wholesale_price,
+          stock_quantity, low_stock_threshold, is_default, is_active, created_at, updated_at
+        ) VALUES (
+          ?, ?, ?, ?, ?, ?,
+          NULL, 'CODE128', NULL, NULL, NULL, NULL,
+          50, 5, ?, 1, ?, ?
+        )
+      `);
+
+      let addedParents = 0;
+      let addedVariants = 0;
+      let duplicatesPrevented = 0;
+
+      const toInsert = [...AROKYA_ONLY_DAIRY_PRODUCTS, ...EXPANDED_CATALOG_PRODUCTS];
+      for (const item of toInsert) {
+        const normName = item.english_name.trim().toLowerCase().replace(/[^a-z0-9]+/g, ' ');
+        if (existingNames.has(normName)) {
+          duplicatesPrevented += 1;
+          continue;
+        }
+        let code = item.product_code.toUpperCase();
+        if (existingCodes.has(code)) {
+          let bump = 1;
+          while (existingCodes.has(`${code}-${bump}`)) bump += 1;
+          code = `${code}-${bump}`;
+        }
+
+        const defaultSizeLabel = item.variants[0]?.label || item.unit;
+        const imgUrl = item.image_url || '';
+        const imgVerified = item.image_verified ? 1 : 0;
+        const imgStatus = imgUrl ? (imgVerified ? 'verified' : 'needs_verification') : 'pending_upload';
+
+        const pRes = insertParent.run(
+          item.english_name,
+          item.tamil_name,
+          imgUrl,
+          item.category,
+          item.subcategory,
+          item.brand,
+          defaultSizeLabel,
+          item.description || '',
+          code,
+          item.unit,
+          item.is_weight_based ? 1 : 0,
+          item.is_quick_item ? 1 : 0,
+          imgVerified,
+          imgStatus,
+          ts,
+          ts
+        );
+        const productId = Number(pRes.lastInsertRowid);
+        existingNames.add(normName);
+        existingCodes.add(code);
+        addedParents += 1;
+
+        item.variants.forEach((v, idx) => {
+          const variantCode = `${code}-V${String(idx + 1).padStart(2, '0')}`;
+          insertVariant.run(
+            productId,
+            variantCode,
+            v.label,
+            v.unit,
+            v.size_value ?? null,
+            variantCode,
+            idx === 0 ? 1 : 0,
+            ts,
+            ts
+          );
+          addedVariants += 1;
+        });
+      }
+
+      // 3. Explicit user instruction: set ALL active variant stock = 50 and sync parent totals
+      db.prepare('UPDATE product_variants SET stock_quantity = 50, updated_at = ? WHERE is_active = 1').run(ts);
+      const allActiveIds = db
+        .prepare('SELECT id FROM products WHERE is_active = 1')
+        .all() as Array<{ id: number }>;
+      for (const row of allActiveIds) {
+        const vCount = (
+          db.prepare('SELECT COUNT(*) as c FROM product_variants WHERE product_id = ? AND is_active = 1').get(row.id) as {
+            c: number;
+          }
+        ).c;
+        if (vCount > 0) {
+          syncParentFromVariants(row.id);
+        } else {
+          db.prepare('UPDATE products SET stock_quantity = 50, updated_at = ? WHERE id = ?').run(ts, row.id);
+        }
+      }
+
+      db.prepare(
+        'INSERT INTO store_settings (key, value_json, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at'
+      ).run(
+        'catalog_expand_v3_done',
+        JSON.stringify({
+          completed_at: ts,
+          dairy_removed: dairyRemoved,
+          dairy_archived: dairyArchived,
+          added_parents: addedParents,
+          added_variants: addedVariants,
+          duplicates_prevented: duplicatesPrevented,
+          stock_set_to: 50,
+        }),
+        ts
+      );
+    });
+    expandTx();
+  }
+}
+
+export function syncParentFromVariants(productId: number): void {
+  const variants = db
+    .prepare('SELECT * FROM product_variants WHERE product_id = ? AND is_active = 1 ORDER BY is_default DESC, id ASC')
+    .all(productId) as any[];
+  if (variants.length === 0) return;
+
+  const def = variants[0];
+  const totalStock = variants.reduce((sum, v) => sum + Number(v.stock_quantity || 0), 0);
+  const priced = variants.filter((v) => v.selling_price !== null && v.selling_price !== undefined && Number(v.selling_price) > 0);
+  const pricePending = priced.length === 0 ? 1 : 0;
+  const sell = def.selling_price !== null && def.selling_price !== undefined ? Number(def.selling_price) : 0;
+  const mrp = def.mrp !== null && def.mrp !== undefined ? Number(def.mrp) : null;
+  const buy = def.purchase_price !== null && def.purchase_price !== undefined ? Number(def.purchase_price) : 0;
+  const wholesale =
+    def.wholesale_price !== null && def.wholesale_price !== undefined
+      ? Number(def.wholesale_price)
+      : sell;
+
+  // Keep products.barcode null if another product already owns it
+  let barcodeVal: string | null = def.barcode ? String(def.barcode).trim() : null;
+  if (barcodeVal) {
+    const clash = db
+      .prepare('SELECT id FROM products WHERE barcode = ? AND id != ? LIMIT 1')
+      .get(barcodeVal, productId) as { id: number } | undefined;
+    if (clash) barcodeVal = null;
+  }
+
+  db.prepare(
+    `UPDATE products
+     SET buying_price = ?, original_price = ?, selling_price = ?, wholesale_price = ?,
+         stock_quantity = ?, product_size = ?, barcode = ?, barcode_format = ?,
+         price_pending = ?, updated_at = ?
+     WHERE id = ?`
+  ).run(
+    buy,
+    mrp,
+    sell,
+    wholesale,
+    Math.round(totalStock * 100) / 100,
+    def.label || '',
+    barcodeVal,
+    def.barcode_format || 'CODE128',
+    pricePending,
+    new Date().toISOString(),
+    productId
+  );
 }
 
 function mergeSettings(base: StoreSettings, partial: Partial<StoreSettings>): StoreSettings {
@@ -1349,19 +1771,48 @@ export function istDateString(date: Date = new Date()): string {
   return `${y}-${m}-${d}`;
 }
 
-export function generateInvoiceNumber(): string {
-  const today = istDateString().replace(/-/g, '');
-  const prefix = `DHN-${today}-`;
-  const row = db
-    .prepare('SELECT invoice_number FROM orders WHERE invoice_number LIKE ? ORDER BY id DESC LIMIT 1')
+function getNextDailySequence(dateKey: string): number {
+  const prefix = `DHN-${dateKey}-`;
+  const oRow = db
+    .prepare('SELECT invoice_number FROM orders WHERE invoice_number LIKE ? ORDER BY invoice_number DESC LIMIT 1')
     .get(`${prefix}%`) as { invoice_number: string } | undefined;
-  let seq = 1;
-  if (row) {
-    const tail = row.invoice_number.split('-').pop();
+  let maxSeq = 0;
+  if (oRow) {
+    const tail = oRow.invoice_number.split('-').pop();
     const n = Number.parseInt(tail || '0', 10);
-    if (Number.isFinite(n)) seq = n + 1;
+    if (Number.isFinite(n) && n > maxSeq) maxSeq = n;
   }
-  return `${prefix}${String(seq).padStart(4, '0')}`;
+  const rRow = db
+    .prepare('SELECT MAX(seq) as maxSeq FROM pos_bill_reservations WHERE date_key = ?')
+    .get(dateKey) as { maxSeq: number | null } | undefined;
+  if (rRow?.maxSeq && Number.isFinite(rRow.maxSeq) && rRow.maxSeq > maxSeq) {
+    maxSeq = rRow.maxSeq;
+  }
+  return maxSeq + 1;
+}
+
+export function generateInvoiceNumber(): string {
+  const dateKey = istDateString().replace(/-/g, '');
+  const seq = getNextDailySequence(dateKey);
+  return `DHN-${dateKey}-${String(seq).padStart(4, '0')}`;
+}
+
+export function reserveNextBillNumber(
+  cashierUserId?: number | null,
+  cashierName = ''
+): { bill_number: string; reserved_at: string } {
+  const dateKey = istDateString().replace(/-/g, '');
+  const ts = nowIso();
+  const tx = db.transaction(() => {
+    const seq = getNextDailySequence(dateKey);
+    const billNumber = `DHN-${dateKey}-${String(seq).padStart(4, '0')}`;
+    db.prepare(
+      `INSERT INTO pos_bill_reservations (bill_number, date_key, seq, cashier_user_id, cashier_name, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, 'active', ?, ?)`
+    ).run(billNumber, dateKey, seq, cashierUserId ?? null, cashierName, ts, ts);
+    return { bill_number: billNumber, reserved_at: ts };
+  });
+  return tx();
 }
 
 export function generateProductCode(): string {

@@ -39,7 +39,7 @@ interface VerificationResponse {
 const STATUS_STYLE: Record<VerificationLineComparison['status'], string> = {
   MATCHED: 'bg-emerald-100 text-emerald-800 border-emerald-200',
   MISSING: 'bg-red-100 text-red-800 border-red-200',
-  'EXTRA ITEM': 'bg-[#F5EDD6] text-[#8C6518] border-[#D5A642]/50',
+  'EXTRA ITEM': 'bg-[#FEF2F2] text-[#8A6216] border-[#D97706]/50',
   'QUANTITY MISMATCH': 'bg-amber-100 text-amber-800 border-amber-200',
   'PRICE MISMATCH': 'bg-orange-100 text-orange-800 border-orange-200',
 };
@@ -393,18 +393,18 @@ export function OrderVerificationPage({
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="font-editorial text-2xl font-bold text-[#252B27] tracking-tight flex items-center gap-2">
-            <ClipboardCheck className="w-5 h-5 text-[#174D35]" />
+          <h1 className="font-editorial text-2xl font-bold text-[#252525] tracking-tight flex items-center gap-2">
+            <ClipboardCheck className="w-5 h-5 text-[#B91C1C]" />
             Order &amp; Bill Verification
           </h1>
-          <p className="text-xs text-[#5A635C] mt-0.5">
+          <p className="text-xs text-[#71717A] mt-0.5">
             Scan packed items against original billed items · Detects missing, extra, quantity, or price discrepancies before finalizing
           </p>
         </div>
         <button
           type="button"
           onClick={loadOrdersAndProducts}
-          className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#E6E2D3] bg-white hover:bg-[#FAF8F0] text-xs font-medium text-[#252B27] self-start sm:self-auto"
+          className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F7F7F8] text-xs font-medium text-[#252525] self-start sm:self-auto"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loadingOrders ? 'animate-spin' : ''}`} />
           Refresh Bills
@@ -413,24 +413,24 @@ export function OrderVerificationPage({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Left: Order Selector */}
-        <div className="lg:col-span-4 bg-white border border-[#E6E2D3] rounded-xl overflow-hidden">
-          <div className="p-3.5 border-b border-[#E6E2D3] space-y-2.5 bg-[#FAF8F0]">
-            <h2 className="text-xs font-semibold text-[#252B27]">Select Order / Bill to Verify</h2>
+        <div className="lg:col-span-4 bg-white border border-[#E4E4E7] rounded-xl overflow-hidden">
+          <div className="p-3.5 border-b border-[#E4E4E7] space-y-2.5 bg-[#F7F7F8]">
+            <h2 className="text-xs font-semibold text-[#252525]">Select Order / Bill to Verify</h2>
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-[#5A635C] absolute left-2.5 top-2.5" />
+              <Search className="w-3.5 h-3.5 text-[#71717A] absolute left-2.5 top-2.5" />
               <input
                 value={orderSearch}
                 onChange={(e) => setOrderSearch(e.target.value)}
                 placeholder="Search invoice, customer, mobile..."
-                className="w-full h-8 pl-8 pr-3 text-xs rounded-lg border border-[#E6E2D3] bg-white focus:border-[#174D35] focus:outline-none"
+                className="w-full h-8 pl-8 pr-3 text-xs rounded-lg border border-[#E4E4E7] bg-white focus:border-[#B91C1C] focus:outline-none"
               />
             </div>
           </div>
-          <div className="max-h-[540px] overflow-y-auto divide-y divide-[#EFECE0]">
+          <div className="max-h-[540px] overflow-y-auto divide-y divide-[#F4F4F5]">
             {loadingOrders ? (
-              <p className="p-6 text-center text-xs text-[#5A635C]">Loading bills...</p>
+              <p className="p-6 text-center text-xs text-[#71717A]">Loading bills...</p>
             ) : filteredOrders.length === 0 ? (
-              <p className="p-6 text-center text-xs text-[#5A635C]">No orders match this search.</p>
+              <p className="p-6 text-center text-xs text-[#71717A]">No orders match this search.</p>
             ) : (
               filteredOrders.map((o) => {
                 const active = selectedOrderId === o.id;
@@ -441,7 +441,7 @@ export function OrderVerificationPage({
                     type="button"
                     onClick={() => setSelectedOrderId(o.id)}
                     className={`w-full text-left px-3.5 py-2.5 transition-colors ${
-                      active ? 'bg-[#F5EDD6]/60 border-l-4 border-l-[#174D35]' : 'hover:bg-[#FAF8F0]'
+                      active ? 'bg-[#FEF2F2]/60 border-l-4 border-l-[#B91C1C]' : 'hover:bg-[#F7F7F8]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -528,7 +528,7 @@ export function OrderVerificationPage({
                     <button
                       type="button"
                       onClick={() => setInvoiceOrder(data.order)}
-                      className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium"
+                      className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-medium"
                     >
                       <Printer className="w-3.5 h-3.5" />
                       Print / View Verified Bill
@@ -538,7 +538,7 @@ export function OrderVerificationPage({
               )}
 
               {/* Order Summary + Scan Controls */}
-              <div className="bg-white border border-[#E6E2D3] rounded-xl p-4 space-y-4">
+              <div className="bg-white border border-[#E4E4E7] rounded-xl p-4 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
                   <div>
                     <div className="flex items-center gap-2">
@@ -595,7 +595,7 @@ export function OrderVerificationPage({
                     <button
                       type="button"
                       onClick={() => setCameraOpen(true)}
-                      className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#D5A642]/50 bg-[#F5EDD6] hover:bg-[#EFECE0] text-[#174D35] text-xs font-medium whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#D97706]/50 bg-[#FEF2F2] hover:bg-[#F4F4F5] text-[#B91C1C] text-xs font-medium whitespace-nowrap"
                     >
                       <Camera className="w-3.5 h-3.5" />
                       Camera Scan
@@ -612,7 +612,7 @@ export function OrderVerificationPage({
                         setWeightUnitMode('g');
                         setWeightModalOpen(true);
                       }}
-                      className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#E6E2D3] bg-white hover:bg-[#FAF8F0] text-[#252B27] text-xs font-medium whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F7F7F8] text-[#252525] text-xs font-medium whitespace-nowrap"
                     >
                       <Scale className="w-3.5 h-3.5" />
                       Loose Weight Item
@@ -621,7 +621,7 @@ export function OrderVerificationPage({
                 )}
 
                 {lastScanNotice && (
-                  <p className="text-[11px] font-medium text-[#174D35] bg-[#F5EDD6] border border-[#D5A642]/50 rounded-lg px-3 py-1.5">
+                  <p className="text-[11px] font-medium text-[#B91C1C] bg-[#FEF2F2] border border-[#D97706]/50 rounded-lg px-3 py-1.5">
                     {lastScanNotice}
                   </p>
                 )}
@@ -766,8 +766,8 @@ export function OrderVerificationPage({
                       onClick={handleFinalizeBill}
                       className={`inline-flex items-center gap-1.5 h-10 px-4 rounded-lg text-xs font-semibold transition-colors ${
                         summary.can_finalize
-                          ? 'bg-[#174D35] hover:bg-[#113B29] text-white'
-                          : 'bg-[#EFECE0] text-[#5A635C] cursor-not-allowed'
+                          ? 'bg-[#B91C1C] hover:bg-[#991B1B] text-white'
+                          : 'bg-[#F4F4F5] text-[#71717A] cursor-not-allowed'
                       }`}
                     >
                       {summary.can_finalize ? (
@@ -858,7 +858,7 @@ export function OrderVerificationPage({
             <button
               type="button"
               onClick={handleAddWeightProduct}
-              className="h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white font-semibold"
+              className="h-9 px-4 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] text-white font-semibold"
             >
               Record Weighed Scan
             </button>

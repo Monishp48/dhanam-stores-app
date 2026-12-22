@@ -251,16 +251,16 @@ export function DeliveryPortal({ user, onLogout }: DeliveryPortalProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF8F0] text-[#252B27] flex flex-col overflow-x-clip">
+    <div className="min-h-screen bg-[#F7F7F8] text-[#252525] flex flex-col overflow-x-clip">
       {/* Header */}
-      <header className="h-14 bg-white border-b border-[#E6E2D3] sticky top-0 z-30">
+      <header className="h-14 bg-white border-b border-[#E4E4E7] sticky top-0 z-30">
         <div className="max-w-5xl mx-auto h-full px-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-[#174D35] border border-[#D5A642]/45 text-[#FAF8F0] flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#B91C1C] border border-[#D97706]/45 text-[#F7F7F8] flex items-center justify-center shrink-0">
               <Store className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <p className="font-editorial text-sm font-bold tracking-tight text-[#174D35] truncate">
+              <p className="font-editorial text-sm font-bold tracking-tight text-[#B91C1C] truncate">
                 DHANAM STORES · Delivery
               </p>
               <p className="text-[11px] text-slate-500 truncate flex items-center gap-1.5">
@@ -300,24 +300,24 @@ export function DeliveryPortal({ user, onLogout }: DeliveryPortalProps) {
         {/* Unified Hairline Dispatch Summary Strip */}
         <section
           aria-label="Dispatch summary"
-          className="bg-white border border-[#E6E2D3] rounded-xl overflow-hidden grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E6E2D3]"
+          className="bg-white border border-[#E4E4E7] rounded-xl overflow-hidden grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E4E4E7]"
         >
           <div className="p-3.5 sm:p-4">
-            <p className="text-[11px] font-medium text-[#5A635C] flex items-center gap-1.5">
-              <Package className="w-3.5 h-3.5 text-[#174D35]" /> Pending Orders
+            <p className="text-[11px] font-medium text-[#71717A] flex items-center gap-1.5">
+              <Package className="w-3.5 h-3.5 text-[#B91C1C]" /> Pending Orders
             </p>
-            <p className="text-xl font-bold font-mono tabular-nums text-[#252B27] mt-1">{activeOrders.length}</p>
+            <p className="text-xl font-bold font-mono tabular-nums text-[#252525] mt-1">{activeOrders.length}</p>
           </div>
           <div className="p-3.5 sm:p-4">
-            <p className="text-[11px] font-medium text-[#5A635C] flex items-center gap-1.5">
-              <Droplets className="w-3.5 h-3.5 text-[#39865A]" /> Pending 20L Cans
+            <p className="text-[11px] font-medium text-[#71717A] flex items-center gap-1.5">
+              <Droplets className="w-3.5 h-3.5 text-[#16803C]" /> Pending 20L Cans
             </p>
-            <p className="text-xl font-bold font-mono tabular-nums text-[#252B27] mt-1">
+            <p className="text-xl font-bold font-mono tabular-nums text-[#252525] mt-1">
               {metrics.pendingWaterCans}
             </p>
           </div>
           <div className="p-3.5 sm:p-4">
-            <p className="text-[11px] font-medium text-[#5A635C] flex items-center gap-1.5">
+            <p className="text-[11px] font-medium text-[#71717A] flex items-center gap-1.5">
               <IndianRupee className="w-3.5 h-3.5 text-[#7A5915]" /> Cash to Hand Over
             </p>
             <p className="text-xl font-bold font-mono tabular-nums text-[#7A5915] mt-1">
@@ -325,17 +325,17 @@ export function DeliveryPortal({ user, onLogout }: DeliveryPortalProps) {
             </p>
           </div>
           <div className="p-3.5 sm:p-4">
-            <p className="text-[11px] font-medium text-[#5A635C] flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#39865A]" /> Delivered Today
+            <p className="text-[11px] font-medium text-[#71717A] flex items-center gap-1.5">
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#16803C]" /> Delivered Today
             </p>
-            <p className="text-xl font-bold font-mono tabular-nums text-[#174D35] mt-1">
+            <p className="text-xl font-bold font-mono tabular-nums text-[#B91C1C] mt-1">
               {metrics.deliveredToday}
             </p>
           </div>
         </section>
 
         {/* Desktop Segmented Tabs */}
-        <div className="hidden sm:inline-flex items-center gap-1 p-1 bg-[#EFECE0] border border-[#E6E2D3] rounded-lg">
+        <div className="hidden sm:inline-flex items-center gap-1 p-1 bg-[#F4F4F5] border border-[#E4E4E7] rounded-lg">
           {[
             { key: 'orders' as const, label: `Assigned Orders (${activeOrders.length})`, icon: Truck },
             { key: 'water' as const, label: `Water Deliveries (${activeWater.length})`, icon: Droplets },
@@ -353,7 +353,7 @@ export function DeliveryPortal({ user, onLogout }: DeliveryPortalProps) {
                 type="button"
                 onClick={() => setActiveTab(t.key)}
                 className={`inline-flex items-center gap-1.5 h-8 px-3.5 rounded-md text-xs font-medium transition-colors ${
-                  active ? 'bg-white text-[#174D35] shadow-xs font-semibold' : 'text-[#5A635C] hover:text-[#252B27]'
+                  active ? 'bg-white text-[#B91C1C] shadow-xs font-semibold' : 'text-[#71717A] hover:text-[#252525]'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -367,11 +367,11 @@ export function DeliveryPortal({ user, onLogout }: DeliveryPortalProps) {
         {activeTab === 'orders' && (
           <div className="space-y-3.5">
             {loading ? (
-              <div className="bg-white border border-[#E6E2D3] rounded-xl p-8 text-center text-xs text-[#5A635C]">
+              <div className="bg-white border border-[#E4E4E7] rounded-xl p-8 text-center text-xs text-[#71717A]">
                 Loading assigned orders...
               </div>
             ) : activeOrders.length === 0 ? (
-              <div className="bg-white border border-[#E6E2D3] rounded-xl">
+              <div className="bg-white border border-[#E4E4E7] rounded-xl">
                 <EmptyState
                   icon={<Truck className="w-5 h-5" />}
                   title="No pending order deliveries"
@@ -395,11 +395,11 @@ export function DeliveryPortal({ user, onLogout }: DeliveryPortalProps) {
                     <div
                       key={order.id}
                       className={`bg-white border rounded-xl p-4 sm:p-5 space-y-4 ${
-                        isLeadStop ? 'border-[#174D35]/45 border-t-2 border-t-[#174D35]' : 'border-[#E6E2D3]'
+                        isLeadStop ? 'border-[#B91C1C]/45 border-t-2 border-t-[#B91C1C]' : 'border-[#E4E4E7]'
                       }`}
                     >
                       {isLeadStop && (
-                        <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.12em] text-[#174D35] pb-2 border-b border-[#EFECE0]">
+                        <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.12em] text-[#B91C1C] pb-2 border-b border-[#F4F4F5]">
                           <span>{order.order_status === 'Out for Delivery' ? 'Active Stop · En Route' : 'Next Dispatch Stop'}</span>
                           <span className="font-mono">{order.invoice_number}</span>
                         </div>
@@ -408,35 +408,35 @@ export function DeliveryPortal({ user, onLogout }: DeliveryPortalProps) {
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                            <span className="font-mono text-sm font-semibold text-[#252B27]">
+                            <span className="font-mono text-sm font-semibold text-[#252525]">
                               {order.invoice_number}
                             </span>
-                            <span className="text-[#D8D3C2]">·</span>
+                            <span className="text-[#D4D4D8]">·</span>
                             <StatusText status={order.order_status} />
-                            <span className="text-[#D8D3C2]">·</span>
+                            <span className="text-[#D4D4D8]">·</span>
                             <StatusText status={order.payment_status} />
                           </div>
-                          <p className="text-base font-display font-bold text-[#252B27] mt-1.5">{order.customer_name}</p>
-                          <p className="text-xs text-[#5A635C] mt-0.5 leading-relaxed">
+                          <p className="text-base font-display font-bold text-[#252525] mt-1.5">{order.customer_name}</p>
+                          <p className="text-xs text-[#71717A] mt-0.5 leading-relaxed">
                             {dp.can_view_address
                               ? order.delivery_address || 'No address provided'
                               : 'Address hidden by Admin permissions'}
                           </p>
                           {order.delivery_time_slot && (
-                            <p className="text-[11px] text-[#5A635C] mt-0.5">Slot: {order.delivery_time_slot}</p>
+                            <p className="text-[11px] text-[#71717A] mt-0.5">Slot: {order.delivery_time_slot}</p>
                           )}
                           {order.notes && <p className="text-xs text-[#7A5915] mt-1">Order note: {order.notes}</p>}
                         </div>
                         <div className="text-right shrink-0">
-                          <p className="text-xs text-[#5A635C]">{isPaid ? 'Prepaid' : 'Amount Due'}</p>
+                          <p className="text-xs text-[#71717A]">{isPaid ? 'Prepaid' : 'Amount Due'}</p>
                           <p
                             className={`text-lg font-bold font-mono tabular-nums ${
-                              isPaid ? 'text-[#39865A]' : 'text-[#252B27]'
+                              isPaid ? 'text-[#16803C]' : 'text-[#252525]'
                             }`}
                           >
                             {formatINR(isPaid ? order.total_amount : due)}
                           </p>
-                          <p className="text-[11px] text-[#5A635C] uppercase">
+                          <p className="text-[11px] text-[#71717A] uppercase">
                             {order.payment_method.replace('_', ' / ')}
                           </p>
                         </div>
@@ -444,13 +444,13 @@ export function DeliveryPortal({ user, onLogout }: DeliveryPortalProps) {
 
                       {/* Hairline Items List (no nested grey box) */}
                       {order.items && order.items.length > 0 && (
-                        <div className="pt-2.5 border-t border-[#EFECE0] text-xs space-y-1">
+                        <div className="pt-2.5 border-t border-[#F4F4F5] text-xs space-y-1">
                           {order.items.map((it) => (
-                            <div key={it.id} className="flex justify-between gap-2 text-[#252B27]">
+                            <div key={it.id} className="flex justify-between gap-2 text-[#252525]">
                               <span className="truncate">
                                 {it.name} {it.tamil_name ? `(${it.tamil_name})` : ''}
                               </span>
-                              <span className="font-mono tabular-nums text-[#5A635C] shrink-0">
+                              <span className="font-mono tabular-nums text-[#71717A] shrink-0">
                                 {it.weight_label || `${formatNumberIN(it.quantity, 2)} ${it.unit}`}
                               </span>
                             </div>
@@ -461,29 +461,29 @@ export function DeliveryPortal({ user, onLogout }: DeliveryPortalProps) {
                       {/* Contact & Navigation (gated by DeliveryPermissions) */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         {!dp.can_view_phone ? (
-                          <span className="inline-flex items-center justify-center gap-1.5 h-10 rounded-lg border border-[#E6E2D3] bg-[#FAF8F0] text-xs text-[#5A635C]">
+                          <span className="inline-flex items-center justify-center gap-1.5 h-10 rounded-lg border border-[#E4E4E7] bg-[#F7F7F8] text-xs text-[#71717A]">
                             <Lock className="w-3.5 h-3.5" /> Phone hidden
                           </span>
                         ) : order.customer_mobile ? (
                           <a
                             href={`tel:${order.customer_mobile}`}
-                            className="inline-flex items-center justify-center gap-1.5 h-10 rounded-lg border border-[#E6E2D3] text-xs font-medium text-[#252B27] hover:bg-[#FAF8F0]"
+                            className="inline-flex items-center justify-center gap-1.5 h-10 rounded-lg border border-[#E4E4E7] text-xs font-medium text-[#252525] hover:bg-[#F7F7F8]"
                           >
-                            <Phone className="w-3.5 h-3.5 text-[#174D35]" />
+                            <Phone className="w-3.5 h-3.5 text-[#B91C1C]" />
                             Call {order.customer_mobile}
                           </a>
                         ) : (
-                          <span className="inline-flex items-center justify-center h-10 rounded-lg border border-[#E6E2D3] text-xs text-[#5A635C]">
+                          <span className="inline-flex items-center justify-center h-10 rounded-lg border border-[#E4E4E7] text-xs text-[#71717A]">
                             No phone
                           </span>
                         )}
 
                         {!dp.can_view_map || !dp.can_view_address ? (
-                          <span className="inline-flex items-center justify-center gap-1.5 h-10 rounded-lg border border-[#E6E2D3] bg-[#FAF8F0] text-xs text-[#5A635C]">
+                          <span className="inline-flex items-center justify-center gap-1.5 h-10 rounded-lg border border-[#E4E4E7] bg-[#F7F7F8] text-xs text-[#71717A]">
                             <Lock className="w-3.5 h-3.5" /> Maps disabled
                           </span>
                         ) : !order.delivery_address && !order.delivery_lat ? (
-                          <span className="inline-flex items-center justify-center gap-1.5 h-10 rounded-lg border border-[#E6E2D3] bg-[#FAF8F0] text-xs text-[#5A635C]">
+                          <span className="inline-flex items-center justify-center gap-1.5 h-10 rounded-lg border border-[#E4E4E7] bg-[#F7F7F8] text-xs text-[#71717A]">
                             <MapPin className="w-3.5 h-3.5" /> No location
                           </span>
                         ) : (
@@ -495,8 +495,8 @@ export function DeliveryPortal({ user, onLogout }: DeliveryPortalProps) {
                               }
                               className={`inline-flex items-center justify-center gap-1 h-10 rounded-lg border text-xs font-medium transition-colors ${
                                 openRouteKey === `o-${order.id}`
-                                  ? 'border-[#174D35] bg-[#174D35] text-white'
-                                  : 'border-[#174D35]/30 bg-[#F5EDD6]/60 text-[#174D35] hover:bg-[#F5EDD6]'
+                                  ? 'border-[#B91C1C] bg-[#B91C1C] text-white'
+                                  : 'border-[#B91C1C]/30 bg-[#FEF2F2]/60 text-[#B91C1C] hover:bg-[#FEF2F2]'
                               }`}
                             >
                               <MapPin className="w-3.5 h-3.5" />
@@ -506,9 +506,9 @@ export function DeliveryPortal({ user, onLogout }: DeliveryPortalProps) {
                               href={buildMapsDirectionUrl(order.delivery_address, order.delivery_lat, order.delivery_lng)}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center justify-center gap-1 h-10 rounded-lg border border-[#E6E2D3] text-xs font-medium text-[#252B27] hover:bg-[#FAF8F0]"
+                              className="inline-flex items-center justify-center gap-1 h-10 rounded-lg border border-[#E4E4E7] text-xs font-medium text-[#252525] hover:bg-[#F7F7F8]"
                             >
-                              <Navigation className="w-3.5 h-3.5 text-[#174D35]" />
+                              <Navigation className="w-3.5 h-3.5 text-[#B91C1C]" />
                               Directions
                             </a>
                           </div>
@@ -525,27 +525,27 @@ export function DeliveryPortal({ user, onLogout }: DeliveryPortalProps) {
                       )}
 
                       {/* Delivery Notes & Proof Upload */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2.5 border-t border-[#EFECE0]">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2.5 border-t border-[#F4F4F5]">
                         <div>
-                          <label className="block text-[11px] font-medium text-[#5A635C] mb-1">
+                          <label className="block text-[11px] font-medium text-[#71717A] mb-1">
                             Delivery Notes (Gate / Handed To / Remarks)
                           </label>
                           <input
                             value={notesInputs[order.id] ?? ''}
                             onChange={(e) => setNotesInputs((prev) => ({ ...prev, [order.id]: e.target.value }))}
                             placeholder="e.g., Handed over at main gate"
-                            className="w-full h-9 px-3 text-xs border border-[#D8D3C2] rounded-lg"
+                            className="w-full h-9 px-3 text-xs border border-[#D4D4D8] rounded-lg"
                           />
                         </div>
 
                         {dp.can_upload_proof && (
                           <div>
-                            <label className="block text-[11px] font-medium text-[#5A635C] mb-1">
+                            <label className="block text-[11px] font-medium text-[#71717A] mb-1">
                               Delivery Proof Photo
                             </label>
                             <div className="flex items-center gap-2">
-                              <label className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg border border-[#E6E2D3] hover:bg-[#FAF8F0] text-xs font-medium text-[#252B27] cursor-pointer flex-1">
-                                <Camera className="w-3.5 h-3.5 text-[#174D35]" />
+                              <label className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg border border-[#E4E4E7] hover:bg-[#F7F7F8] text-xs font-medium text-[#252525] cursor-pointer flex-1">
+                                <Camera className="w-3.5 h-3.5 text-[#B91C1C]" />
                                 {uploadingProofId === order.id
                                   ? 'Uploading...'
                                   : proofUrl
@@ -564,7 +564,7 @@ export function DeliveryPortal({ user, onLogout }: DeliveryPortalProps) {
                                 <img
                                   src={resolveApiUrl(proofUrl)}
                                   alt="Delivery proof"
-                                  className="w-9 h-9 rounded-lg object-cover border border-[#E6E2D3] shrink-0"
+                                  className="w-9 h-9 rounded-lg object-cover border border-[#E4E4E7] shrink-0"
                                 />
                               )}
                             </div>
@@ -573,11 +573,11 @@ export function DeliveryPortal({ user, onLogout }: DeliveryPortalProps) {
                       </div>
 
                       {/* Cash Collection & Full Status Progression */}
-                      <div className="pt-3 border-t border-[#EFECE0] flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                      <div className="pt-3 border-t border-[#F4F4F5] flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                         {!isPaid ? (
                           dp.can_collect_cash ? (
                             <div className="sm:w-48">
-                              <label className="block text-[11px] font-medium text-[#5A635C] mb-1">
+                              <label className="block text-[11px] font-medium text-[#71717A] mb-1">
                                 Cash Collected (₹)
                               </label>
                               <input
@@ -586,16 +586,16 @@ export function DeliveryPortal({ user, onLogout }: DeliveryPortalProps) {
                                 step="0.01"
                                 value={cashInputs[order.id] ?? ''}
                                 onChange={(e) => setCashInputs((prev) => ({ ...prev, [order.id]: e.target.value }))}
-                                className="w-full h-10 px-3 text-sm font-mono border border-[#D8D3C2] rounded-lg"
+                                className="w-full h-10 px-3 text-sm font-mono border border-[#D4D4D8] rounded-lg"
                               />
                             </div>
                           ) : (
-                            <p className="text-xs text-[#5A635C] flex items-center gap-1">
+                            <p className="text-xs text-[#71717A] flex items-center gap-1">
                               <Lock className="w-3.5 h-3.5" /> Cash entry restricted by Admin
                             </p>
                           )
                         ) : (
-                          <p className="text-xs text-[#39865A] font-medium">Payment already verified.</p>
+                          <p className="text-xs text-[#16803C] font-medium">Payment already verified.</p>
                         )}
 
                         <div className="flex flex-wrap gap-2">
@@ -604,7 +604,7 @@ export function DeliveryPortal({ user, onLogout }: DeliveryPortalProps) {
                               type="button"
                               disabled={busy}
                               onClick={() => handleOrderStatus(order, 'Accepted')}
-                              className="h-10 px-3.5 rounded-lg border border-[#D8D3C2] text-[#252B27] hover:bg-[#FAF8F0] disabled:opacity-50 text-xs font-medium whitespace-nowrap"
+                              className="h-10 px-3.5 rounded-lg border border-[#D4D4D8] text-[#252525] hover:bg-[#F7F7F8] disabled:opacity-50 text-xs font-medium whitespace-nowrap"
                             >
                               Accept
                             </button>
@@ -614,7 +614,7 @@ export function DeliveryPortal({ user, onLogout }: DeliveryPortalProps) {
                               type="button"
                               disabled={busy}
                               onClick={() => handleOrderStatus(order, 'Picked Up')}
-                              className="h-10 px-3.5 rounded-lg border border-[#D8D3C2] text-[#252B27] hover:bg-[#FAF8F0] disabled:opacity-50 text-xs font-medium whitespace-nowrap"
+                              className="h-10 px-3.5 rounded-lg border border-[#D4D4D8] text-[#252525] hover:bg-[#F7F7F8] disabled:opacity-50 text-xs font-medium whitespace-nowrap"
                             >
                               Picked Up
                             </button>
@@ -624,7 +624,7 @@ export function DeliveryPortal({ user, onLogout }: DeliveryPortalProps) {
                               type="button"
                               disabled={busy}
                               onClick={() => handleOrderStatus(order, 'Out for Delivery')}
-                              className="h-10 px-3.5 rounded-lg border border-[#174D35] text-[#174D35] hover:bg-[#F5EDD6]/60 disabled:opacity-50 text-xs font-medium whitespace-nowrap"
+                              className="h-10 px-3.5 rounded-lg border border-[#B91C1C] text-[#B91C1C] hover:bg-[#FEF2F2]/60 disabled:opacity-50 text-xs font-medium whitespace-nowrap"
                             >
                               Out for Delivery
                             </button>
@@ -647,7 +647,7 @@ export function DeliveryPortal({ user, onLogout }: DeliveryPortalProps) {
                             type="button"
                             disabled={busy}
                             onClick={() => handleOrderStatus(order, 'Delivered')}
-                            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] disabled:opacity-50 text-white text-xs font-semibold whitespace-nowrap"
+                            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] disabled:opacity-50 text-white text-xs font-semibold whitespace-nowrap"
                           >
                             <CheckCircle2 className="w-4 h-4" />
                             {busy ? 'Updating...' : 'Mark Delivered'}
@@ -710,19 +710,19 @@ export function DeliveryPortal({ user, onLogout }: DeliveryPortalProps) {
                       ) : w.customer_mobile ? (
                         <a
                           href={`tel:${w.customer_mobile}`}
-                          className="inline-flex items-center justify-center gap-1.5 h-10 rounded-lg border border-[#E6E2D3] text-xs font-medium text-[#252B27] hover:bg-[#FAF8F0]"
+                          className="inline-flex items-center justify-center gap-1.5 h-10 rounded-lg border border-[#E4E4E7] text-xs font-medium text-[#252525] hover:bg-[#F7F7F8]"
                         >
-                          <Phone className="w-3.5 h-3.5 text-[#174D35]" />
+                          <Phone className="w-3.5 h-3.5 text-[#B91C1C]" />
                           Call {w.customer_mobile}
                         </a>
                       ) : (
-                        <span className="inline-flex items-center justify-center h-10 rounded-lg border border-[#E6E2D3] text-xs text-slate-400">
+                        <span className="inline-flex items-center justify-center h-10 rounded-lg border border-[#E4E4E7] text-xs text-slate-400">
                           No phone
                         </span>
                       )}
 
                       {!dp.can_view_map || !dp.can_view_address ? (
-                        <span className="inline-flex items-center justify-center gap-1.5 h-10 rounded-lg border border-[#E6E2D3] bg-[#FAF8F0] text-xs text-slate-400">
+                        <span className="inline-flex items-center justify-center gap-1.5 h-10 rounded-lg border border-[#E4E4E7] bg-[#F7F7F8] text-xs text-slate-400">
                           <Lock className="w-3.5 h-3.5" /> Maps disabled
                         </span>
                       ) : (
@@ -734,8 +734,8 @@ export function DeliveryPortal({ user, onLogout }: DeliveryPortalProps) {
                             }
                             className={`inline-flex items-center justify-center gap-1 h-10 rounded-lg border text-xs font-medium transition-colors ${
                               openRouteKey === `w-${w.id}`
-                                ? 'border-[#174D35] bg-[#174D35] text-white'
-                                : 'border-[#174D35]/30 bg-[#F5EDD6]/60 text-[#174D35] hover:bg-[#F5EDD6]'
+                                ? 'border-[#B91C1C] bg-[#B91C1C] text-white'
+                                : 'border-[#B91C1C]/30 bg-[#FEF2F2]/60 text-[#B91C1C] hover:bg-[#FEF2F2]'
                             }`}
                           >
                             <MapPin className="w-3.5 h-3.5" />
@@ -745,9 +745,9 @@ export function DeliveryPortal({ user, onLogout }: DeliveryPortalProps) {
                             href={buildMapsDirectionUrl(w.delivery_address)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center justify-center gap-1 h-10 rounded-lg border border-[#E6E2D3] text-xs font-medium text-[#252B27] hover:bg-[#FAF8F0]"
+                            className="inline-flex items-center justify-center gap-1 h-10 rounded-lg border border-[#E4E4E7] text-xs font-medium text-[#252525] hover:bg-[#F7F7F8]"
                           >
-                            <Navigation className="w-3.5 h-3.5 text-[#174D35]" />
+                            <Navigation className="w-3.5 h-3.5 text-[#B91C1C]" />
                             Directions
                           </a>
                         </div>
@@ -803,7 +803,7 @@ export function DeliveryPortal({ user, onLogout }: DeliveryPortalProps) {
                         type="button"
                         disabled={busy}
                         onClick={() => handleWaterStatus(w, 'Delivered')}
-                        className="h-10 px-3 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium inline-flex items-center justify-center gap-1.5"
+                        className="h-10 px-3 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-medium inline-flex items-center justify-center gap-1.5"
                       >
                         <CheckCircle2 className="w-4 h-4" />
                         Delivered
@@ -862,7 +862,7 @@ export function DeliveryPortal({ user, onLogout }: DeliveryPortalProps) {
                                 onClick={() => setPreviewProofOrder(o)}
                                 className="inline-flex items-center gap-1 h-7 px-2.5 rounded border border-slate-200 hover:bg-slate-50 text-[11px] text-slate-700"
                               >
-                                <ImageIcon className="w-3 h-3 text-[#174D35]" />
+                                <ImageIcon className="w-3 h-3 text-[#B91C1C]" />
                                 Proof
                               </button>
                             )}
@@ -920,7 +920,7 @@ export function DeliveryPortal({ user, onLogout }: DeliveryPortalProps) {
 
       {/* Mobile Bottom Tabs */}
       <nav
-        className="sm:hidden fixed bottom-0 inset-x-0 h-[52px] bg-white border-t border-[#E6E2D3] grid grid-cols-3 z-30"
+        className="sm:hidden fixed bottom-0 inset-x-0 h-[52px] bg-white border-t border-[#E4E4E7] grid grid-cols-3 z-30"
         aria-label="Mobile delivery navigation"
       >
         {[
@@ -936,7 +936,7 @@ export function DeliveryPortal({ user, onLogout }: DeliveryPortalProps) {
               type="button"
               onClick={() => setActiveTab(t.key)}
               className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium ${
-                active ? 'text-[#174D35] font-semibold' : 'text-[#5A635C]'
+                active ? 'text-[#B91C1C] font-semibold' : 'text-[#71717A]'
               }`}
             >
               <Icon className="w-4 h-4" />

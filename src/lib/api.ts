@@ -4,12 +4,35 @@ export const API_BASE_URL = String(import.meta.env.VITE_API_BASE_URL || '')
   .trim()
   .replace(/\/+$/, '');
 
+function getEffectiveApiBaseUrl(): string {
+  if (!API_BASE_URL || typeof window === 'undefined') return '';
+  const host = window.location.hostname.toLowerCase();
+  if (
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host.endsWith('.run.app') ||
+    host.endsWith('.vercel.app')
+  ) {
+    return '';
+  }
+  try {
+    const targetOrigin = new URL(API_BASE_URL).origin.toLowerCase();
+    if (targetOrigin === window.location.origin.toLowerCase()) {
+      return '';
+    }
+  } catch {
+    return '';
+  }
+  return API_BASE_URL;
+}
+
 export function resolveApiUrl(url: string | null | undefined): string {
   const raw = String(url || '').trim();
   if (!raw) return '';
   if (/^(https?:|data:|blob:)/i.test(raw)) return raw;
   if (raw === '/api' || raw.startsWith('/api/')) {
-    return API_BASE_URL ? `${API_BASE_URL}${raw}` : raw;
+    const base = getEffectiveApiBaseUrl();
+    return base ? `${base}${raw}` : raw;
   }
   return raw;
 }

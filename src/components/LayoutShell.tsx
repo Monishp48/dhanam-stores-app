@@ -238,17 +238,17 @@ export function LayoutShell({
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF8F0] dark:bg-slate-950 flex text-[#252B27] dark:text-slate-100 overflow-x-clip">
+    <div className="min-h-screen bg-[#F7F7F8] dark:bg-zinc-950 flex text-[#252525] dark:text-zinc-100 overflow-x-clip">
       {/* Desktop Collapsible Sidebar */}
       <aside
-        className={`hidden lg:flex flex-col shrink-0 bg-white dark:bg-slate-900 border-r border-[#E6E2D3] dark:border-slate-800 transition-[width] duration-200 ease-out no-print sticky top-0 h-screen ${
+        className={`hidden lg:flex flex-col shrink-0 bg-white dark:bg-zinc-900 border-r border-[#E4E4E7] dark:border-zinc-800 transition-[width] duration-200 ease-out no-print sticky top-0 h-screen ${
           collapsed ? 'w-[68px]' : 'w-[244px]'
         }`}
       >
-        <div className="h-14 px-4 flex items-center justify-between border-b border-[#E6E2D3] dark:border-slate-800 shrink-0">
+        <div className="h-14 px-4 flex items-center justify-between border-b border-[#E4E4E7] dark:border-zinc-800 shrink-0">
           <button
             type="button"
-            onClick={() => onNavigate(allowedNav[0]?.key || 'dashboard')}
+            onClick={() => onNavigate(allowedNav[0]?.key || 'pos')}
             className="flex items-center gap-2.5 min-w-0 text-left"
           >
             <BrandLogo
@@ -258,7 +258,7 @@ export function LayoutShell({
               showWordmark={false}
             />
             {!collapsed && (
-              <span className="font-editorial text-[15px] font-bold tracking-tight text-[#174D35] dark:text-white truncate whitespace-nowrap">
+              <span className="font-display text-[15px] font-bold tracking-tight text-[#252525] dark:text-white truncate whitespace-nowrap">
                 {storeName}
               </span>
             )}
@@ -267,7 +267,7 @@ export function LayoutShell({
             <button
               type="button"
               onClick={() => setCollapsed(true)}
-              className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-md"
+              className="p-1.5 text-[#71717A] hover:text-[#252525] hover:bg-[#F7F7F8] rounded-full transition-colors"
               aria-label="Collapse sidebar"
               title="Collapse sidebar"
             >
@@ -287,10 +287,10 @@ export function LayoutShell({
                 onClick={() => onNavigate(item.key)}
                 title={collapsed ? item.label : undefined}
                 style={active ? { backgroundColor: primaryColor } : undefined}
-                className={`w-full flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-[13px] font-medium transition-colors whitespace-nowrap ${
+                className={`w-full flex items-center gap-2.5 px-3 h-9 rounded-full text-[13px] font-medium transition-colors whitespace-nowrap ${
                   active
-                    ? 'text-white shadow-xs'
-                    : 'text-[#5A635C] dark:text-slate-300 hover:text-[#252B27] dark:hover:text-white hover:bg-[#FAF8F0] dark:hover:bg-slate-800'
+                    ? 'text-white shadow-sm font-semibold'
+                    : 'text-[#71717A] dark:text-zinc-300 hover:text-[#252525] dark:hover:text-white hover:bg-[#F7F7F8] dark:hover:bg-zinc-800'
                 } ${collapsed ? 'justify-center px-0' : ''}`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
@@ -300,12 +300,12 @@ export function LayoutShell({
           })}
         </nav>
 
-        <div className="p-2.5 border-t border-[#E6E2D3] dark:border-slate-800 shrink-0 space-y-1">
+        <div className="p-2.5 border-t border-[#E4E4E7] dark:border-zinc-800 shrink-0 space-y-1">
           {collapsed && (
             <button
               type="button"
               onClick={() => setCollapsed(false)}
-              className="w-full flex items-center justify-center h-9 rounded-lg text-[#5A635C] hover:text-[#252B27] hover:bg-[#FAF8F0]"
+              className="w-full flex items-center justify-center h-9 rounded-full text-[#71717A] hover:text-[#252525] hover:bg-[#F7F7F8]"
               aria-label="Expand sidebar"
               title="Expand sidebar"
             >
@@ -313,13 +313,13 @@ export function LayoutShell({
             </button>
           )}
           <div className={`flex items-center gap-2.5 px-2 py-1.5 ${collapsed ? 'justify-center px-0' : ''}`}>
-            <div className="w-7 h-7 rounded-md bg-[#174D35] border border-[#D5A642]/45 text-[#FAF8F0] text-xs font-semibold flex items-center justify-center shrink-0">
+            <div className="w-7 h-7 rounded-full bg-[#B91C1C] text-white text-xs font-bold flex items-center justify-center shrink-0">
               {user.full_name.slice(0, 1).toUpperCase()}
             </div>
             {!collapsed && (
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-medium text-[#252B27] dark:text-white truncate">{user.full_name}</p>
-                <p className="text-[11px] text-[#5A635C] truncate">
+                <p className="text-xs font-semibold text-[#252525] dark:text-white truncate">{user.full_name}</p>
+                <p className="text-[11px] text-[#71717A] truncate">
                   {user.role === 'admin' ? 'Store Admin' : 'Counter Staff'}
                 </p>
               </div>
@@ -329,7 +329,7 @@ export function LayoutShell({
             type="button"
             onClick={onLogout}
             title="Sign out"
-            className={`w-full flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-xs font-medium text-[#5A635C] dark:text-slate-300 hover:text-red-700 hover:bg-red-50 transition-colors ${
+            className={`w-full flex items-center gap-2.5 px-3 h-8 rounded-full text-xs font-medium text-[#71717A] dark:text-zinc-300 hover:text-[#B91C1C] hover:bg-red-50 transition-colors ${
               collapsed ? 'justify-center px-0' : ''
             }`}
           >
@@ -343,16 +343,16 @@ export function LayoutShell({
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden no-print">
           <div
-            className="ds-fade-in fixed inset-0 bg-[#252B27]/45"
+            className="ds-fade-in fixed inset-0 bg-[#252525]/45"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <aside className="ds-drawer-slide relative z-10 w-64 h-full bg-white dark:bg-slate-900 border-r border-[#E6E2D3] dark:border-slate-800 flex flex-col">
-            <div className="h-14 px-4 flex items-center justify-between border-b border-[#E6E2D3] dark:border-slate-800">
-              <span className="font-editorial text-sm font-bold text-[#174D35] dark:text-white truncate">{storeName}</span>
+          <aside className="ds-drawer-slide relative z-10 w-64 h-full bg-white dark:bg-zinc-900 border-r border-[#E4E4E7] dark:border-zinc-800 flex flex-col">
+            <div className="h-14 px-4 flex items-center justify-between border-b border-[#E4E4E7] dark:border-zinc-800">
+              <span className="font-display text-sm font-bold text-[#252525] dark:text-white truncate">{storeName}</span>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
-                className="p-1.5 text-[#5A635C] hover:text-[#252B27] rounded-lg"
+                className="p-1.5 text-[#71717A] hover:text-[#252525] rounded-full"
                 aria-label="Close navigation menu"
               >
                 <X className="w-4 h-4" />
@@ -371,8 +371,8 @@ export function LayoutShell({
                       setMobileMenuOpen(false);
                     }}
                     style={active ? { backgroundColor: primaryColor } : undefined}
-                    className={`w-full flex items-center gap-2.5 px-3 h-10 rounded-lg text-sm font-medium transition-colors ${
-                      active ? 'text-white' : 'text-[#252B27] dark:text-slate-200 hover:bg-[#FAF8F0]'
+                    className={`w-full flex items-center gap-2.5 px-3.5 h-10 rounded-full text-sm font-medium transition-colors ${
+                      active ? 'text-white font-semibold' : 'text-[#252525] dark:text-zinc-200 hover:bg-[#F7F7F8]'
                     }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" />
@@ -381,15 +381,15 @@ export function LayoutShell({
                 );
               })}
             </nav>
-            <div className="p-3 border-t border-[#E6E2D3] dark:border-slate-800">
-              <p className="text-xs font-medium text-[#252B27] dark:text-white truncate">{user.full_name}</p>
-              <p className="text-[11px] text-[#5A635C] mb-2">
+            <div className="p-3 border-t border-[#E4E4E7] dark:border-zinc-800">
+              <p className="text-xs font-semibold text-[#252525] dark:text-white truncate">{user.full_name}</p>
+              <p className="text-[11px] text-[#71717A] mb-2">
                 {user.role === 'admin' ? 'Store Admin' : 'Counter Staff'} · {user.email}
               </p>
               <button
                 type="button"
                 onClick={onLogout}
-                className="w-full flex items-center justify-center gap-2 h-9 rounded-lg border border-[#E6E2D3] text-xs font-medium text-red-700 hover:bg-red-50"
+                className="w-full flex items-center justify-center gap-2 h-9 rounded-full border border-[#E4E4E7] text-xs font-semibold text-[#B91C1C] hover:bg-red-50"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 Sign out
@@ -402,24 +402,24 @@ export function LayoutShell({
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Crisp Single-Row Top Bar */}
-        <header className="h-14 bg-white dark:bg-slate-900 border-b border-[#E6E2D3] dark:border-slate-800 px-4 lg:px-6 flex items-center justify-between gap-4 sticky top-0 z-30 no-print">
+        <header className="h-14 bg-white dark:bg-zinc-900 border-b border-[#E4E4E7] dark:border-zinc-800 px-4 lg:px-5 flex items-center justify-between gap-4 sticky top-0 z-30 no-print">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 -ml-1.5 text-[#5A635C] hover:text-[#252B27] hover:bg-[#FAF8F0] rounded-lg"
+              className="lg:hidden p-2 -ml-1.5 text-[#71717A] hover:text-[#252525] hover:bg-[#F7F7F8] rounded-full"
               aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-2 text-sm min-w-0">
-              <span className="hidden sm:inline text-[#5A635C] whitespace-nowrap">{storeName}</span>
-              <span className="hidden sm:inline text-[#D8D3C2]" aria-hidden="true">/</span>
-              <span className="font-display font-semibold text-[#252B27] dark:text-white truncate">
+              <span className="hidden sm:inline text-[#71717A] whitespace-nowrap">{storeName}</span>
+              <span className="hidden sm:inline text-[#D4D4D8]" aria-hidden="true">/</span>
+              <span className="font-display font-bold text-[#252525] dark:text-white truncate">
                 {currentItem?.label || 'Workspace'}
               </span>
-              <span className="hidden md:inline-block text-[11px] font-medium text-[#5A635C] pl-2 border-l border-[#E6E2D3]">
-                {user.role === 'admin' ? 'Executive Control' : 'Counter Mode'}
+              <span className="hidden md:inline-block text-[11px] font-medium text-[#71717A] pl-2 border-l border-[#E4E4E7]">
+                {user.role === 'admin' ? 'Store Admin' : 'Counter Mode'}
               </span>
               {settings?.is_holiday && (
                 <span className="hidden md:inline-block rounded bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
@@ -434,10 +434,10 @@ export function LayoutShell({
               type="button"
               onClick={handleVoiceSwitch}
               title={voiceEnabled ? 'Voice announcements active (click to mute)' : 'Voice announcements muted'}
-              className="p-2 rounded-lg text-[#5A635C] hover:text-[#252B27] hover:bg-[#FAF8F0] transition-colors"
+              className="p-2 rounded-full text-[#71717A] hover:text-[#252525] hover:bg-[#F7F7F8] transition-colors"
               aria-label={voiceEnabled ? 'Mute voice announcements' : 'Enable voice announcements'}
             >
-              {voiceEnabled ? <Volume2 className="w-4 h-4 text-[#174D35]" /> : <VolumeX className="w-4 h-4" />}
+              {voiceEnabled ? <Volume2 className="w-4 h-4 text-[#B91C1C]" /> : <VolumeX className="w-4 h-4" />}
             </button>
 
             <div className="relative" ref={notifContainerRef}>
@@ -447,14 +447,14 @@ export function LayoutShell({
                   setNotifOpen((o) => !o);
                   if (!notifOpen) loadNotifications(false);
                 }}
-                className="relative p-2 rounded-lg text-[#5A635C] hover:text-[#252B27] hover:bg-[#FAF8F0] transition-colors"
+                className="relative p-2 rounded-full text-[#71717A] hover:text-[#252525] hover:bg-[#F7F7F8] transition-colors"
                 aria-label="Store notifications"
               >
                 <Bell className="w-4 h-4" />
                 {unreadCount > 0 && (
                   <span
                     style={{ backgroundColor: primaryColor }}
-                    className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded text-white text-[10px] font-mono font-semibold flex items-center justify-center"
+                    className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full text-white text-[10px] font-mono font-semibold flex items-center justify-center"
                   >
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
@@ -462,49 +462,49 @@ export function LayoutShell({
               </button>
 
               {notifOpen && (
-                <div className="ds-slide-up absolute right-0 mt-2 w-80 sm:w-96 bg-white border border-[#E6E2D3] rounded-xl shadow-xl overflow-hidden z-50 text-[#252B27]">
-                  <div className="px-4 py-3 border-b border-[#E6E2D3] flex items-center justify-between">
-                    <span className="text-xs font-semibold text-[#252B27]">
+                <div className="ds-slide-up absolute right-0 mt-2 w-80 sm:w-96 bg-white border border-[#E4E4E7] rounded-2xl shadow-xl overflow-hidden z-50 text-[#252525]">
+                  <div className="px-4 py-3 border-b border-[#E4E4E7] flex items-center justify-between">
+                    <span className="text-xs font-semibold text-[#252525]">
                       Notification Centre {unreadCount > 0 ? `(${unreadCount} unread)` : ''}
                     </span>
                     {unreadCount > 0 && (
                       <button
                         type="button"
                         onClick={handleMarkAllRead}
-                        className="inline-flex items-center gap-1 text-[11px] font-medium text-[#174D35] hover:underline"
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#B91C1C] hover:underline"
                       >
                         <CheckCheck className="w-3.5 h-3.5" />
                         Mark all read
                       </button>
                     )}
                   </div>
-                  <div className="max-h-80 overflow-y-auto divide-y divide-[#EFECE0]">
+                  <div className="max-h-80 overflow-y-auto divide-y divide-[#F4F4F5]">
                     {notifError ? (
                       <p className="py-6 px-4 text-center text-xs text-rose-600">{notifError}</p>
                     ) : notifications.length === 0 ? (
-                      <p className="py-8 px-4 text-center text-xs text-[#5A635C]">
+                      <p className="py-8 px-4 text-center text-xs text-[#71717A]">
                         No notifications yet. New orders, print requests, payment verifications, and low stock alerts appear here.
                       </p>
                     ) : (
                       notifications.map((n) => (
                         <div
                           key={n.id}
-                          className={`px-4 py-3 text-xs ${n.is_read ? 'bg-white' : 'bg-[#F5EDD6]/45'}`}
+                          className={`px-4 py-3 text-xs ${n.is_read ? 'bg-white' : 'bg-red-50/50'}`}
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <p className="font-medium text-[#252B27]">{n.title}</p>
+                            <p className="font-semibold text-[#252525]">{n.title}</p>
                             <button
                               type="button"
                               onClick={() => speakAnnouncement(n.voice_text || n.title, settings?.voice_language || 'en-IN')}
-                              className="text-[#5A635C] hover:text-[#174D35] shrink-0"
+                              className="text-[#71717A] hover:text-[#B91C1C] shrink-0"
                               title="Speak announcement"
                               aria-label="Speak announcement"
                             >
                               <Volume2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
-                          <p className="text-[#5A635C] mt-0.5 leading-snug">{n.message}</p>
-                          <p className="text-[11px] text-slate-400 mt-1">{formatDateTimeIST(n.created_at)}</p>
+                          <p className="text-[#71717A] mt-0.5 leading-snug">{n.message}</p>
+                          <p className="text-[11px] text-zinc-400 mt-1">{formatDateTimeIST(n.created_at)}</p>
                         </div>
                       ))
                     )}
@@ -518,7 +518,7 @@ export function LayoutShell({
                 type="button"
                 onClick={() => onNavigate('pos')}
                 style={{ backgroundColor: primaryColor }}
-                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-white text-xs font-medium transition-opacity hover:opacity-90 whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 h-8 px-4 rounded-full text-white text-xs font-semibold transition-opacity hover:opacity-90 whitespace-nowrap shrink-0 shadow-sm"
               >
                 <ScanBarcode className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Open POS</span>
@@ -529,14 +529,22 @@ export function LayoutShell({
         </header>
 
         {/* Page Viewport */}
-        <main className={`flex-1 pb-20 lg:pb-6 max-w-[1600px] w-full mx-auto ${isCompactLayout ? 'p-3 lg:p-4' : 'p-4 lg:p-6'}`}>
+        <main
+          className={`flex-1 pb-20 lg:pb-6 w-full mx-auto ${
+            activeNav === 'pos'
+              ? 'max-w-none p-2.5 lg:p-3 lg:pb-3'
+              : isCompactLayout
+              ? 'max-w-[1600px] p-3 lg:p-4'
+              : 'max-w-[1600px] p-4 lg:p-6'
+          }`}
+        >
           <div key={activeNav} className="ds-fade-in">
             {children}
           </div>
         </main>
 
         <nav
-          className="lg:hidden fixed bottom-0 inset-x-0 h-[52px] bg-white border-t border-[#E6E2D3] grid grid-cols-5 z-30 no-print"
+          className="lg:hidden fixed bottom-0 inset-x-0 h-[56px] bg-white border-t border-[#E4E4E7] grid grid-cols-5 z-30 no-print"
           aria-label="Mobile quick navigation"
         >
           {allowedNav.slice(0, 4).map((item) => {

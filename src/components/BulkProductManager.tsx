@@ -558,7 +558,7 @@ export function BulkProductManager({
               type="button"
               onClick={() => setSection(key)}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
-                section === key ? 'bg-white text-[#174D35] shadow-sm font-semibold' : 'text-[#5A635C] hover:text-[#252B27]'
+                section === key ? 'bg-white text-[#B91C1C] shadow-sm font-semibold' : 'text-[#71717A] hover:text-[#252525]'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -571,15 +571,15 @@ export function BulkProductManager({
       {/* SECTION 1: DOWNLOAD EXCEL TEMPLATES (A–E + ZIP) */}
       {section === 'templates' && (
         <div className="space-y-4">
-          <div className="bg-gradient-to-r from-[#174D35] to-[#235E43] text-white rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-[#D5A642]/30">
+          <div className="bg-gradient-to-r from-[#B91C1C] to-[#991B1B] text-white rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-[#D97706]/30">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#F5EDD6]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#FEF2F2]">
                 Real .XLSX Workbooks · Frozen Headers · Dropdowns · Instructions Sheet
               </p>
               <h3 className="font-editorial text-lg font-bold mt-1">
                 Download Ready-to-Use Dhanam Stores Excel Templates
               </h3>
-              <p className="text-xs text-[#FAF8F0]/85 mt-1 max-w-2xl leading-relaxed">
+              <p className="text-xs text-[#F7F7F8]/85 mt-1 max-w-2xl leading-relaxed">
                 Every workbook contains frozen header rows, auto-filters, color-coded mandatory columns, category &amp; unit Excel dropdowns, real catalog reference rows, and a built-in Instructions sheet.
               </p>
             </div>
@@ -587,7 +587,7 @@ export function BulkProductManager({
               type="button"
               onClick={handleDownloadZip}
               disabled={downloadingKey !== null}
-              className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-[#D5A642] hover:bg-[#C39535] disabled:opacity-60 text-[#252B27] text-xs font-bold whitespace-nowrap shrink-0 shadow-sm"
+              className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-[#D97706] hover:bg-[#B45309] disabled:opacity-60 text-[#252525] text-xs font-bold whitespace-nowrap shrink-0 shadow-sm"
             >
               <Archive className="w-4 h-4" />
               {downloadingKey === 'zip' ? 'Bundling ZIP...' : 'Download All Templates (ZIP)'}
@@ -600,35 +600,35 @@ export function BulkProductManager({
               return (
                 <div
                   key={meta.type}
-                  className="bg-white border border-[#E6E2D3] rounded-xl p-4 flex flex-col justify-between gap-4 hover:border-[#174D35]/40 transition-colors"
+                  className="bg-white border border-[#E4E4E7] rounded-xl p-4 flex flex-col justify-between gap-4 hover:border-[#B91C1C]/40 transition-colors"
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <span className="inline-block font-mono text-[11px] font-bold text-[#174D35] bg-[#F5EDD6]/60 border border-[#D5A642]/40 rounded px-2 py-0.5">
+                        <span className="inline-block font-mono text-[11px] font-bold text-[#B91C1C] bg-[#FEF2F2]/60 border border-[#D97706]/40 rounded px-2 py-0.5">
                           Template {meta.code}
                         </span>
-                        <h4 className="text-sm font-bold text-[#252B27] mt-1.5">{meta.title}</h4>
+                        <h4 className="text-sm font-bold text-[#252525] mt-1.5">{meta.title}</h4>
                       </div>
-                      <FileSpreadsheet className="w-5 h-5 text-[#174D35] shrink-0" />
+                      <FileSpreadsheet className="w-5 h-5 text-[#B91C1C] shrink-0" />
                     </div>
-                    <p className="text-xs text-[#5A635C] leading-relaxed">{meta.subtitle}</p>
-                    <div className="pt-2 border-t border-[#EFECE0] space-y-1 text-[11px]">
-                      <p className="font-medium text-[#252B27]">
+                    <p className="text-xs text-[#71717A] leading-relaxed">{meta.subtitle}</p>
+                    <div className="pt-2 border-t border-[#F4F4F5] space-y-1 text-[11px]">
+                      <p className="font-medium text-[#252525]">
                         {meta.columns.length} columns · Mandatory:
                       </p>
-                      <p className="text-[#174D35] font-medium leading-relaxed">
+                      <p className="text-[#B91C1C] font-medium leading-relaxed">
                         {mandatoryCols.join(', ')}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 pt-2 border-t border-[#EFECE0]">
+                  <div className="flex items-center gap-2 pt-2 border-t border-[#F4F4F5]">
                     <button
                       type="button"
                       disabled={downloadingKey !== null}
                       onClick={() => handleDownloadTemplate(meta.type)}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg bg-[#174D35] hover:bg-[#113B29] disabled:opacity-60 text-white text-xs font-medium"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] disabled:opacity-60 text-white text-xs font-medium"
                     >
                       <Download className="w-3.5 h-3.5" />
                       {downloadingKey === meta.type ? 'Generating...' : 'Download .XLSX'}
@@ -639,7 +639,7 @@ export function BulkProductManager({
                         setTemplateType(meta.type);
                         setSection('import');
                       }}
-                      className="h-9 px-3 rounded-lg border border-[#E6E2D3] hover:bg-[#FAF8F0] text-xs font-medium text-[#252B27]"
+                      className="h-9 px-3 rounded-lg border border-[#E4E4E7] hover:bg-[#F7F7F8] text-xs font-medium text-[#252525]"
                     >
                       Import
                     </button>
@@ -701,7 +701,7 @@ export function BulkProductManager({
                 type="button"
                 onClick={() => excelInputRef.current?.click()}
                 disabled={validating}
-                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] disabled:opacity-60 text-white text-xs font-semibold"
+                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] disabled:opacity-60 text-white text-xs font-semibold"
               >
                 <Upload className="w-3.5 h-3.5" />
                 {validating ? 'Validating...' : 'Upload Filled Excel (.xlsx)'}
@@ -740,18 +740,18 @@ export function BulkProductManager({
           )}
 
           {validationRows.length === 0 ? (
-            <div className="border-2 border-dashed border-[#E6E2D3] rounded-xl py-12 px-6 text-center space-y-2.5">
+            <div className="border-2 border-dashed border-[#E4E4E7] rounded-xl py-12 px-6 text-center space-y-2.5">
               <FileSpreadsheet className="w-8 h-8 text-slate-400 mx-auto" />
-              <p className="text-sm font-semibold text-[#252B27]">
+              <p className="text-sm font-semibold text-[#252525]">
                 Upload any filled Dhanam Stores Excel workbook to preview &amp; validate
               </p>
-              <p className="text-xs text-[#5A635C] max-w-lg mx-auto">
+              <p className="text-xs text-[#71717A] max-w-lg mx-auto">
                 Duplicate barcodes, missing required fields, and invalid numbers are flagged before anything touches the store database. You can fix invalid cells directly inside the preview table.
               </p>
               <button
                 type="button"
                 onClick={() => excelInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium mt-2"
+                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-medium mt-2"
               >
                 <Upload className="w-3.5 h-3.5" />
                 Choose .XLSX File
@@ -808,7 +808,7 @@ export function BulkProductManager({
                       validationCounts.valid + validationCounts.overwrite === 0 ||
                       (validationCounts.overwrite > 0 && !confirmOverwrite)
                     }
-                    className="inline-flex items-center gap-1.5 h-8 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] disabled:opacity-50 text-white font-semibold"
+                    className="inline-flex items-center gap-1.5 h-8 px-4 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] disabled:opacity-50 text-white font-semibold"
                   >
                     <Check className="w-3.5 h-3.5" />
                     {committing
@@ -904,7 +904,7 @@ export function BulkProductManager({
                                   className={`h-7 px-2 rounded border text-xs w-32 bg-white ${
                                     r.status === 'error' && col.required && !String(val).trim()
                                       ? 'border-red-400 bg-red-50'
-                                      : 'border-slate-200 focus:border-[#174D35]'
+                                      : 'border-slate-200 focus:border-[#B91C1C]'
                                   }`}
                                 />
                               </td>
@@ -923,10 +923,10 @@ export function BulkProductManager({
 
       {/* SECTION 3: AI PRODUCT IMAGE FINDER */}
       {section === 'ai_finder' && (
-        <div className="bg-white border border-[#E6E2D3] rounded-xl p-5 space-y-5">
-          <div className="border-b border-[#E6E2D3] pb-4">
-            <h3 className="text-sm font-bold text-[#252B27] flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#174D35]" />
+        <div className="bg-white border border-[#E4E4E7] rounded-xl p-5 space-y-5">
+          <div className="border-b border-[#E4E4E7] pb-4">
+            <h3 className="text-sm font-bold text-[#252525] flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-[#B91C1C]" />
               AI Product Image Finder (Verified Packaging Preview + Admin Approval)
             </h3>
             <p className="text-xs text-slate-500 mt-1">
@@ -991,7 +991,7 @@ export function BulkProductManager({
                 type="button"
                 onClick={handleFindAiImages}
                 disabled={searchingAi}
-                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] disabled:opacity-60 text-white font-semibold whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] disabled:opacity-60 text-white font-semibold whitespace-nowrap"
               >
                 <Search className="w-3.5 h-3.5" />
                 {searchingAi ? 'Searching...' : 'Find Images (AI)'}
@@ -1011,9 +1011,9 @@ export function BulkProductManager({
               {aiSuggestions.map((s) => (
                 <div
                   key={s.id}
-                  className="border border-[#E6E2D3] rounded-xl overflow-hidden bg-white flex flex-col"
+                  className="border border-[#E4E4E7] rounded-xl overflow-hidden bg-white flex flex-col"
                 >
-                  <div className="h-44 bg-[#FAF8F0] flex items-center justify-center overflow-hidden border-b border-[#E6E2D3]">
+                  <div className="h-44 bg-[#F7F7F8] flex items-center justify-center overflow-hidden border-b border-[#E4E4E7]">
                     <SafeImage
                       src={s.image_url}
                       alt={s.title}
@@ -1023,16 +1023,16 @@ export function BulkProductManager({
                   </div>
                   <div className="p-3.5 flex-1 flex flex-col justify-between gap-3 text-xs">
                     <div>
-                      <p className="font-semibold text-[#252B27] line-clamp-2">{s.title}</p>
-                      <p className="text-[11px] font-mono text-[#174D35] mt-1">{s.source_domain}</p>
-                      <p className="text-[11px] text-[#5A635C] mt-0.5">{s.note}</p>
+                      <p className="font-semibold text-[#252525] line-clamp-2">{s.title}</p>
+                      <p className="text-[11px] font-mono text-[#B91C1C] mt-1">{s.source_domain}</p>
+                      <p className="text-[11px] text-[#71717A] mt-0.5">{s.note}</p>
                     </div>
-                    <div className="flex items-center gap-2 pt-2 border-t border-[#EFECE0]">
+                    <div className="flex items-center gap-2 pt-2 border-t border-[#F4F4F5]">
                       <button
                         type="button"
                         disabled={approvingSuggestionId === s.id || !selectedAiProductId}
                         onClick={() => handleApproveAiSuggestion(s)}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg bg-[#174D35] hover:bg-[#113B29] disabled:opacity-50 text-white font-semibold"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] disabled:opacity-50 text-white font-semibold"
                       >
                         <Check className="w-3.5 h-3.5" />
                         {approvingSuggestionId === s.id ? 'Saving...' : 'Approve & Save'}
@@ -1059,11 +1059,11 @@ export function BulkProductManager({
         <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-200">
             <div>
-              <h3 className="text-sm font-bold text-[#252B27] flex items-center gap-2">
-                <FolderUp className="w-4 h-4 text-[#174D35]" />
+              <h3 className="text-sm font-bold text-[#252525] flex items-center gap-2">
+                <FolderUp className="w-4 h-4 text-[#B91C1C]" />
                 Bulk Photo Upload &amp; Smart Catalog Matching (50–100+ Images)
               </h3>
-              <p className="text-xs text-[#5A635C] mt-0.5">
+              <p className="text-xs text-[#71717A] mt-0.5">
                 Select dozens or 100+ local photos at once. Exact matches by Barcode, Product ID, or Product Name are auto-selected; AI-suggested matches always require your approval before saving.
               </p>
             </div>
@@ -1072,7 +1072,7 @@ export function BulkProductManager({
                 type="button"
                 disabled={uploadingPhotos}
                 onClick={() => photoInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] disabled:opacity-60 text-white text-xs font-semibold"
+                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] disabled:opacity-60 text-white text-xs font-semibold"
               >
                 <ImagePlus className="w-4 h-4" />
                 {uploadingPhotos ? 'Uploading Batches...' : 'Select Bulk Photos'}
@@ -1089,8 +1089,8 @@ export function BulkProductManager({
           </div>
 
           {uploadProgress && (
-            <div className="p-3.5 rounded-lg bg-[#FAF8F0] border border-[#E6E2D3] space-y-2 text-xs">
-              <div className="flex justify-between font-medium text-[#252B27]">
+            <div className="p-3.5 rounded-lg bg-[#F7F7F8] border border-[#E4E4E7] space-y-2 text-xs">
+              <div className="flex justify-between font-medium text-[#252525]">
                 <span>
                   Uploading batch {uploadProgress.batch} of {uploadProgress.batches} ({uploadProgress.total} files total)...
                 </span>
@@ -1098,9 +1098,9 @@ export function BulkProductManager({
                   {Math.min(100, Math.round((uploadProgress.done / Math.max(1, uploadProgress.total)) * 100))}%
                 </span>
               </div>
-              <div className="h-2 bg-[#E6E2D3] rounded-full overflow-hidden">
+              <div className="h-2 bg-[#E4E4E7] rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-[#174D35] transition-all"
+                  className="h-full bg-[#B91C1C] transition-all"
                   style={{
                     width: `${Math.min(100, Math.round((uploadProgress.batch / Math.max(1, uploadProgress.batches)) * 100))}%`,
                   }}
@@ -1156,7 +1156,7 @@ export function BulkProductManager({
                     type="button"
                     disabled={approvingBatch || approvedPhotoCount === 0}
                     onClick={handleApproveSelectedPhotos}
-                    className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] disabled:opacity-50 text-white text-xs font-semibold"
+                    className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] disabled:opacity-50 text-white text-xs font-semibold"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     {approvingBatch ? 'Saving Photos...' : `Approve & Save Selected (${approvedPhotoCount})`}
@@ -1224,7 +1224,7 @@ export function BulkProductManager({
                             disabled={!item.matched_product_id}
                             checked={Boolean(item.approved && item.matched_product_id)}
                             onChange={() => togglePhotoApproval(idx)}
-                            className="rounded accent-[#174D35]"
+                            className="rounded accent-[#B91C1C]"
                           />
                           Approve
                         </label>

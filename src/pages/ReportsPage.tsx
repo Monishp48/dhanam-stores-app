@@ -180,21 +180,21 @@ export function ReportsPage({
     <div className="space-y-5">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
         <div>
-          <h1 className="font-editorial text-2xl font-bold text-[#252B27] tracking-tight">Reports &amp; Analytics</h1>
-          <p className="text-xs text-[#5A635C] mt-0.5">
+          <h1 className="font-editorial text-2xl font-bold text-[#252525] tracking-tight">Reports &amp; Analytics</h1>
+          <p className="text-xs text-[#71717A] mt-0.5">
             {hideFinancials
               ? 'Operational sales, inventory, and service summaries (financial cost & profit restricted)'
               : 'Calculated directly from actual buying prices, selling prices, discounts, and recorded expenses'}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="h-9 px-2.5 text-xs font-mono rounded-lg border border-[#E6E2D3] bg-white" aria-label="From date" />
-          <span className="text-xs text-[#5A635C]">to</span>
-          <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="h-9 px-2.5 text-xs font-mono rounded-lg border border-[#E6E2D3] bg-white" aria-label="To date" />
+          <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="h-9 px-2.5 text-xs font-mono rounded-lg border border-[#E4E4E7] bg-white" aria-label="From date" />
+          <span className="text-xs text-[#71717A]">to</span>
+          <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="h-9 px-2.5 text-xs font-mono rounded-lg border border-[#E4E4E7] bg-white" aria-label="To date" />
           <button
             type="button"
             onClick={handleExportExcel}
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#E6E2D3] bg-white hover:bg-[#FAF8F0] text-xs font-medium text-[#252B27]"
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F7F7F8] text-xs font-medium text-[#252525]"
           >
             <Download className="w-3.5 h-3.5" />
             Export Excel
@@ -204,7 +204,7 @@ export function ReportsPage({
               <button
                 type="button"
                 onClick={handleCentralPrintReport}
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#D5A642]/50 bg-[#F5EDD6] hover:bg-[#EFECE0] text-[#174D35] text-xs font-medium"
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#D97706]/50 bg-[#FEF2F2] hover:bg-[#F4F4F5] text-[#B91C1C] text-xs font-medium"
               >
                 <Send className="w-3.5 h-3.5" />
                 Central Print / Agent
@@ -212,7 +212,7 @@ export function ReportsPage({
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium"
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-medium"
               >
                 <Printer className="w-3.5 h-3.5" />
                 Print / PDF
@@ -223,14 +223,14 @@ export function ReportsPage({
       </div>
 
       {/* Report Selector Bar */}
-      <div className="flex items-center gap-1 p-1 bg-[#EFECE0] border border-[#E6E2D3] rounded-lg overflow-x-auto no-print">
+      <div className="flex items-center gap-1 p-1 bg-[#F4F4F5] border border-[#E4E4E7] rounded-lg overflow-x-auto no-print">
         {visibleReportTabs.map((rt) => (
           <button
             key={rt.key}
             type="button"
             onClick={() => setTab(rt.key)}
             className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap transition-colors ${
-              tab === rt.key ? 'bg-white text-[#174D35] font-semibold shadow-sm' : 'text-[#5A635C] hover:text-[#252B27]'
+              tab === rt.key ? 'bg-white text-[#B91C1C] font-semibold shadow-sm' : 'text-[#71717A] hover:text-[#252525]'
             }`}
           >
             {rt.label}
@@ -505,8 +505,8 @@ export function ReportsPage({
             </div>
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={() => setExpOpen(false)} className="h-9 px-3.5 rounded-lg border border-[#E6E2D3] text-xs font-medium text-[#252B27]">Cancel</button>
-            <button type="submit" className="h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium">Save Expense</button>
+            <button type="button" onClick={() => setExpOpen(false)} className="h-9 px-3.5 rounded-lg border border-[#E4E4E7] text-xs font-medium text-[#252525]">Cancel</button>
+            <button type="submit" className="h-9 px-4 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-medium">Save Expense</button>
           </div>
         </form>
       </Modal>
@@ -551,7 +551,7 @@ function renderTable(rows: any[], headers: string[], mapRow: (row: any) => any[]
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-xs">
-        <thead className="bg-[#FAF8F0] border-b border-[#E6E2D3] text-[#5A635C]">
+        <thead className="bg-[#F7F7F8] border-b border-[#E4E4E7] text-[#71717A]">
           <tr>
             {headers.map((h) => (
               <th key={h} className="px-4 py-2.5 text-left font-medium whitespace-nowrap">
@@ -560,9 +560,9 @@ function renderTable(rows: any[], headers: string[], mapRow: (row: any) => any[]
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#EFECE0]">
+        <tbody className="divide-y divide-[#F4F4F5]">
           {rows.map((r, idx) => (
-            <tr key={r.id ?? idx} className="hover:bg-[#FAF8F0]/70">
+            <tr key={r.id ?? idx} className="hover:bg-[#F7F7F8]/70">
               {mapRow(r).map((cell, ci) => (
                 <td key={ci} className="px-4 py-2.5 text-slate-700 whitespace-nowrap">
                   {cell}

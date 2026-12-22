@@ -144,76 +144,94 @@ export function IntroAnimation({
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#FAF8F0] px-6 text-[#252B27] select-none transition-opacity duration-200 ${
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-white px-6 text-[#252525] select-none transition-opacity duration-200 ${
         exiting ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
       role="dialog"
       aria-label="Dhanam Stores Welcome Introduction"
     >
-      {/* Subtle warm editorial wash */}
+      {/* Clean Ruby-White subtle radial */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(circle at 50% 38%, rgba(213, 166, 66, 0.14) 0%, rgba(23, 77, 53, 0.05) 48%, #FAF8F0 85%)',
+            'radial-gradient(circle at 50% 42%, rgba(185, 28, 28, 0.08) 0%, rgba(247, 247, 248, 0.6) 52%, #FFFFFF 85%)',
         }}
       />
 
       {/* Centered Brand Reveal */}
       <div className="relative z-10 flex max-w-lg flex-col items-center text-center">
-        <div className="relative mb-5 flex items-center justify-center">
+        <div className="relative mb-6 flex items-center justify-center">
           <div
-            className={`flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center overflow-hidden rounded-2xl border border-[#D5A642]/55 bg-[#174D35] shadow-md ${
+            className={`flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center overflow-hidden rounded-3xl border border-[#991B1B]/20 bg-[#B91C1C] shadow-lg ${
               reducedMotion ? '' : 'ds-logo-reveal'
             }`}
           >
-            <img
-              src={resolveApiUrl(displayLogo)}
-              alt={title}
-              referrerPolicy="no-referrer"
-              className="h-full w-full object-cover"
-            />
+            {logoUrl && !displayLogo.includes('dhanam_logo_mark') ? (
+              <img
+                src={resolveApiUrl(displayLogo)}
+                alt={title}
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <svg viewBox="0 0 48 48" className="h-14 w-14 sm:h-16 sm:w-16" fill="none" aria-hidden="true">
+                <path
+                  d="M12.5 15.5H19C23.5 15.5 26.2 18.6 26.2 24C26.2 29.4 23.5 32.5 19 32.5H12.5V15.5Z"
+                  stroke="#FFFFFF"
+                  strokeWidth="3.2"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M35.4 18.7C34.6 16.9 32.9 15.8 30.6 15.8C27.9 15.8 26.2 17.3 26.2 19.6C26.2 21.8 27.9 22.9 30.9 23.9C33.8 24.8 35.6 26.1 35.6 28.6C35.6 31.1 33.4 32.7 30.3 32.7C27.8 32.7 25.9 31.7 25 29.9"
+                  stroke="#FEE2E2"
+                  strokeWidth="2.9"
+                  strokeLinecap="round"
+                />
+                <circle cx="17.8" cy="24" r="2" fill="#FFFFFF" />
+              </svg>
+            )}
           </div>
           <div
-            className={`-ml-3 mt-12 flex h-9 w-9 items-center justify-center rounded-xl border border-[#E6E2D3] bg-white text-[#174D35] shadow-sm ${
+            className={`-ml-3 mt-12 flex h-9 w-9 items-center justify-center rounded-full border border-[#E4E4E7] bg-white text-[#B91C1C] shadow-sm ${
               reducedMotion ? '' : 'ds-ribbon-glide'
             }`}
             aria-hidden="true"
           >
-            <ShoppingBag className="h-4 w-4 text-[#D5A642]" />
+            <ShoppingBag className="h-4 w-4" />
           </div>
         </div>
 
         <h1
-          className={`font-editorial text-2xl sm:text-4xl font-semibold tracking-[0.14em] text-[#174D35] pl-[0.14em] ${
+          className={`font-display text-2xl sm:text-4xl font-extrabold tracking-[0.12em] text-[#252525] pl-[0.12em] ${
             reducedMotion ? '' : 'ds-slide-up'
           }`}
         >
           {title}
         </h1>
 
-        <div className="my-3.5 h-[1px] w-32 bg-gradient-to-r from-transparent via-[#D5A642] to-transparent" />
+        <div className="my-3.5 h-[2px] w-20 rounded-full bg-[#B91C1C]" />
 
         <p
-          className={`text-xs sm:text-sm font-medium tracking-[0.18em] uppercase text-[#5A635C] ${
+          className={`text-xs sm:text-sm font-semibold tracking-[0.16em] uppercase text-[#71717A] ${
             reducedMotion ? '' : 'ds-slide-up-delay-1'
           }`}
         >
-          Your Neighbourhood Store
+          Enterprise Retail &amp; POS
         </p>
 
         {/* Clean Progress Track */}
         <div className="mt-7 flex flex-col items-center gap-2">
-          <div className="relative h-1 w-44 overflow-hidden rounded-full bg-[#E6E2D3]">
+          <div className="relative h-1.5 w-44 overflow-hidden rounded-full bg-[#F4F4F5]">
             <div
-              className={`h-full w-full rounded-full bg-gradient-to-r from-[#174D35] via-[#39865A] to-[#D5A642] ${
+              className={`h-full w-full rounded-full bg-[#B91C1C] ${
                 reducedMotion ? 'w-2/3' : 'ds-progress-fill'
               }`}
             />
           </div>
-          <p className="text-[11px] font-medium text-[#5A635C]">
-            {resourcesReady ? 'Welcome in' : 'Preparing aisles'}
+          <p className="text-[11px] font-medium text-[#71717A]">
+            {resourcesReady ? 'Ready to serve' : 'Opening store workspace'}
           </p>
         </div>
       </div>
@@ -223,16 +241,16 @@ export function IntroAnimation({
         <button
           type="button"
           onClick={handleToggleReducedMotion}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E6E2D3] bg-white px-3 py-1.5 text-[11px] font-medium text-[#5A635C] transition-colors hover:border-[#174D35]/40 hover:text-[#174D35]"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#E4E4E7] bg-white px-3.5 py-1.5 text-[11px] font-medium text-[#71717A] transition-colors hover:border-[#B91C1C]/40 hover:text-[#B91C1C]"
           title="Toggle reduced motion accessibility mode"
         >
-          <Sparkles className="h-3.5 w-3.5 text-[#D5A642]" />
+          <Sparkles className="h-3.5 w-3.5 text-[#B91C1C]" />
           <span>{reducedMotion ? 'Motion: Reduced' : 'Reduce Motion'}</span>
         </button>
         <button
           type="button"
           onClick={handleSkip}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#174D35] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#113B29]"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#B91C1C] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#991B1B]"
         >
           Skip Intro
           <ArrowRight className="h-3.5 w-3.5" />

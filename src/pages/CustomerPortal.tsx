@@ -45,6 +45,8 @@ import {
   Clock,
   ArrowRight,
   BadgePercent,
+  Milk,
+  Flame,
 } from 'lucide-react';
 import type {
   AuthUser,
@@ -57,6 +59,7 @@ import type {
   PricingCalculationResponse,
   PrintRequest,
   Product,
+  ProductVariant,
   ProductRequestRecord,
   StoreNotification,
   StoreOffer,
@@ -93,6 +96,8 @@ interface CartItem {
   key: string;
   item_type: 'product' | 'combo';
   product_id?: number;
+  variant_id?: number | null;
+  variant_label?: string;
   combo_id?: number;
   category?: string;
   name: string;
@@ -202,6 +207,7 @@ export function CustomerPortal({
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
   const [catalogMode, setCatalogMode] = useState<'all' | 'wishlist' | 'offers' | 'wholesale'>('all');
+  const [visibleCount, setVisibleCount] = useState(48);
   const [cartPopped, setCartPopped] = useState(false);
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -555,6 +561,8 @@ export function CustomerPortal({
             items: cart.map((item) => ({
               item_type: item.item_type,
               product_id: item.product_id,
+              variant_id: item.variant_id ?? undefined,
+              variant_label: item.variant_label || undefined,
               combo_id: item.combo_id,
               quantity: item.quantity,
               weight_label: item.weight_label,
@@ -606,6 +614,15 @@ export function CustomerPortal({
     });
   }, [products, category, catalogMode, wishlistIds, search]);
 
+  useEffect(() => {
+    setVisibleCount(48);
+  }, [category, catalogMode, search]);
+
+  const visibleProducts = useMemo(
+    () => filteredProducts.slice(0, visibleCount),
+    [filteredProducts, visibleCount]
+  );
+
   const wishlistProducts = useMemo(
     () => products.filter((p) => wishlistIds.includes(p.id)),
     [products, wishlistIds]
@@ -626,18 +643,58 @@ export function CustomerPortal({
     [products]
   );
 
-  const vegetableAndFruitProducts = useMemo(
+  const vegetableOnlyProducts = useMemo(
     () =>
       products
-        .filter((p) => /vegetable|fruit|greens|produce/i.test(p.category) && p.stock_quantity > 0)
+        .filter((p) => /vegetable|greens/i.test(p.category) && p.stock_quantity > 0)
         .slice(0, 10),
+    [products]
+  );
+
+  const bananaFruitProducts = useMemo(
+    () =>
+      products
+        .filter((p) => /fruit/i.test(p.category) && p.stock_quantity > 0)
+        .slice(0, 10),
+    [products]
+  );
+
+  const chapatiBatterProducts = useMemo(
+    () =>
+      products
+        .filter((p) => /batter|chappati|chapati/i.test(p.category) && p.stock_quantity > 0)
+        .slice(0, 10),
+    [products]
+  );
+
+  const snackProducts = useMemo(
+    () =>
+      products
+        .filter((p) => /snack/i.test(p.category) && p.stock_quantity > 0)
+        .slice(0, 12),
+    [products]
+  );
+
+  const dairyProducts = useMemo(
+    () =>
+      products
+        .filter((p) => /milk|dairy/i.test(p.category) && p.stock_quantity > 0)
+        .slice(0, 12),
+    [products]
+  );
+
+  const masalaSpiceProducts = useMemo(
+    () =>
+      products
+        .filter((p) => /masala|spice/i.test(p.category) && p.stock_quantity > 0)
+        .slice(0, 12),
     [products]
   );
 
   const groceryEssentialProducts = useMemo(
     () =>
       products
-        .filter((p) => /grocery|staple|rice|oil|spice|dairy|bakery|household/i.test(p.category) && p.stock_quantity > 0)
+        .filter((p) => /grocery|staple|rice|oil|bakery|household/i.test(p.category) && p.stock_quantity > 0)
         .slice(0, 10),
     [products]
   );
@@ -676,28 +733,56 @@ export function CustomerPortal({
     }
   };
 
-  const addProductToCart = (product: Product, qty = 1, weightLabel = '') => {
+  const addProductToCart = (
+    product: Product,
+    qty = 1,
+    weightLabel = '',
+    variant?: ProductVariant | null
+  ) => {
     if (product.is_available === 0) {
       notify(`${product.english_name} is temporarily unavailable.`, 'error');
       return;
     }
-    if (product.stock_quantity <= 0) {
-      notify(`${product.english_name} is currently out of stock.`, 'error');
+    const activeVariants = (product.variants || []).filter((v) => v.is_active !== 0);
+    const chosenVariant = variant || (activeVariants.length === 1 ? activeVariants[0] : null);
+    const rawPrice = chosenVariant
+      ? chosenVariant.selling_price
+      : Number(product.price_pending) === 1
+      ? null
+      : product.selling_price;
+    if (rawPrice === null || rawPrice === undefined || Number(rawPrice) <= 0) {
+      notify(`Price is updating soon for ${product.english_name}.`, 'info');
       return;
     }
-    const key = weightLabel ? `p-${product.id}-${weightLabel}` : `p-${product.id}`;
+    const stockCap = chosenVariant ? Number(chosenVariant.stock_quantity ?? 0) : Number(product.stock_quantity ?? 0);
+    const unitLbl = chosenVariant?.unit || product.unit;
+    if (stockCap <= 0) {
+      notify(`${product.english_name}${chosenVariant ? ` (${chosenVariant.label})` : ''} is currently out of stock.`, 'error');
+      return;
+    }
+    const key = chosenVariant
+      ? `p-${product.id}-v-${chosenVariant.id}`
+      : weightLabel
+      ? `p-${product.id}-${weightLabel}`
+      : `p-${product.id}`;
+    const displayLabel = chosenVariant ? `${product.english_name} (${chosenVariant.label})` : product.english_name;
+    const retailPrice = Number(rawPrice);
+    const wholesalePrice = chosenVariant
+      ? Number(chosenVariant.wholesale_price ?? retailPrice)
+      : Number(product.wholesale_price || retailPrice);
+
     setCart((prev) => {
       const existing = prev.find((i) => i.key === key);
       if (existing) {
         const nextQty = Math.round((existing.quantity + qty) * 1000) / 1000;
-        if (nextQty > product.stock_quantity) {
-          notify(`Only ${formatNumberIN(product.stock_quantity, 3)} ${product.unit} available.`, 'error');
+        if (nextQty > stockCap) {
+          notify(`Only ${formatNumberIN(stockCap, 3)} ${unitLbl} available.`, 'error');
           return prev;
         }
         return prev.map((i) => (i.key === key ? { ...i, quantity: nextQty } : i));
       }
-      if (qty > product.stock_quantity) {
-        notify(`Only ${formatNumberIN(product.stock_quantity, 3)} ${product.unit} available.`, 'error');
+      if (qty > stockCap) {
+        notify(`Only ${formatNumberIN(stockCap, 3)} ${unitLbl} available.`, 'error');
         return prev;
       }
       return [
@@ -706,24 +791,26 @@ export function CustomerPortal({
           key,
           item_type: 'product',
           product_id: product.id,
+          variant_id: chosenVariant ? chosenVariant.id : null,
+          variant_label: chosenVariant ? chosenVariant.label : weightLabel,
           category: product.category,
-          name: product.english_name,
+          name: displayLabel,
           tamil_name: product.tamil_name,
           image_url: product.image_url,
-          unit: product.unit,
+          unit: unitLbl,
           quantity: qty,
-          retail_price: product.selling_price,
-          wholesale_price: product.wholesale_price,
+          retail_price: retailPrice,
+          wholesale_price: wholesalePrice,
           wholesale_min_qty: product.wholesale_min_qty,
           special_price: product.special_price,
-          max_stock: product.stock_quantity,
-          weight_label: weightLabel,
+          max_stock: stockCap,
+          weight_label: weightLabel || (chosenVariant ? chosenVariant.label : ''),
           is_weight_based: Boolean(product.is_weight_based),
         },
       ];
     });
     triggerCartFeedback();
-    notify(`Added ${product.english_name}${weightLabel ? ` (${weightLabel})` : ''} to cart.`, 'success');
+    notify(`Added ${displayLabel}${weightLabel && !chosenVariant ? ` (${weightLabel})` : ''} to cart.`, 'success');
   };
 
   const addComboToCart = (combo: Combo) => {
@@ -1007,6 +1094,8 @@ export function CustomerPortal({
           items: cart.map((item) => ({
             item_type: item.item_type,
             product_id: item.product_id,
+            variant_id: item.variant_id ?? undefined,
+            variant_label: item.variant_label || undefined,
             combo_id: item.combo_id,
             quantity: item.quantity,
             weight_label: item.weight_label,
@@ -1451,7 +1540,19 @@ export function CustomerPortal({
     .join(' ');
 
   const selectDepartment = (
-    target: 'all' | 'grocery' | 'vegetables' | 'fruits' | 'stationery' | 'water' | 'printing' | 'wholesale'
+    target:
+      | 'all'
+      | 'grocery'
+      | 'dairy'
+      | 'masalas'
+      | 'vegetables'
+      | 'fruits'
+      | 'batter'
+      | 'snacks'
+      | 'stationery'
+      | 'water'
+      | 'printing'
+      | 'wholesale'
   ) => {
     if (target === 'printing') {
       navigateTab('print');
@@ -1474,15 +1575,23 @@ export function CustomerPortal({
     const match = categories.find((cat) => {
       const c = cat.toLowerCase();
       if (target === 'grocery') return c.includes('grocery') || c.includes('rice') || c.includes('essential');
+      if (target === 'dairy') return c.includes('milk') || c.includes('dairy');
+      if (target === 'masalas') return c.includes('masala') || c.includes('spice');
       if (target === 'vegetables') return c.includes('vegetable');
       if (target === 'fruits') return c.includes('fruit');
+      if (target === 'batter') return c.includes('batter') || c.includes('chappati') || c.includes('chapati');
+      if (target === 'snacks') return c.includes('snack');
       if (target === 'stationery') return c.includes('stationery') || c.includes('book');
       if (target === 'water') return c.includes('water');
       return false;
     });
     setCategory(
       match ||
-        (target === 'vegetables'
+        (target === 'dairy'
+          ? 'Milk & Dairy'
+          : target === 'masalas'
+          ? 'Masalas & Spices'
+          : target === 'vegetables'
           ? 'Vegetables'
           : target === 'fruits'
           ? 'Fruits'
@@ -1506,7 +1615,7 @@ export function CustomerPortal({
         isSaved={wishlistIds.includes(product.id)}
         cartQuantity={inCartItem ? inCartItem.quantity : null}
         onToggleWishlist={toggleWishlist}
-        onAddProduct={(p, qty) => addProductToCart(p, qty)}
+        onAddProduct={(p, qty, wLabel, variant) => addProductToCart(p, qty, wLabel, variant)}
         onSelectWeight={(p) => {
           setWeightProduct(p);
           setCustomGrams('500');
@@ -1522,8 +1631,12 @@ export function CustomerPortal({
   const DEPARTMENT_NAV = [
     { id: 'all' as const, label: 'All Departments', icon: LayoutGrid },
     { id: 'grocery' as const, label: 'Groceries', icon: ShoppingBasket },
+    { id: 'dairy' as const, label: 'Milk & Curd', icon: Milk },
+    { id: 'masalas' as const, label: 'Masalas', icon: Flame },
+    { id: 'batter' as const, label: 'Chapati & Batter', icon: Package },
+    { id: 'snacks' as const, label: 'Snacks ₹5–₹50', icon: Sparkles },
     { id: 'vegetables' as const, label: 'Vegetables', icon: Tag },
-    { id: 'fruits' as const, label: 'Fruits', icon: Sparkles },
+    { id: 'fruits' as const, label: 'Bananas', icon: ShoppingBag },
     { id: 'stationery' as const, label: 'Stationery', icon: BookOpen },
     { id: 'water' as const, label: 'Water Supply', icon: Droplets },
     { id: 'printing' as const, label: 'Printing', icon: Printer },
@@ -1533,9 +1646,9 @@ export function CustomerPortal({
   const showMultipleCarousels = products.length > 2 && category === 'All' && !search.trim() && catalogMode === 'all';
 
   return (
-    <div className="min-h-screen bg-[#FAF8F0] text-[#252B27] flex flex-col overflow-x-clip">
+    <div className="min-h-screen bg-[#F7F7F8] text-[#252525] flex flex-col overflow-x-clip">
       {/* Main Retail Header + Horizontal Department Strip */}
-      <header className="bg-white border-b border-[#E6E2D3] sticky top-0 z-30 no-print">
+      <header className="bg-white border-b border-[#E4E4E7] sticky top-0 z-30 no-print">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3 sm:gap-5">
           {/* Left: Store Brand + Location */}
           <div className="flex items-center gap-3 shrink-0">
@@ -1562,10 +1675,10 @@ export function CustomerPortal({
                   deliverySectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }
               }}
-              className="hidden xl:inline-flex items-center gap-1.5 px-2.5 h-8 rounded-lg bg-[#FAF8F0] border border-[#E6E2D3] text-[11px] text-[#5A635C] hover:border-[#174D35]/40 max-w-[205px] transition-colors"
+              className="hidden xl:inline-flex items-center gap-1.5 px-2.5 h-8 rounded-lg bg-[#F7F7F8] border border-[#E4E4E7] text-[11px] text-[#71717A] hover:border-[#B91C1C]/40 max-w-[205px] transition-colors"
               title={selectedAddress || 'Cheyur local delivery zone'}
             >
-              <MapPin className="w-3.5 h-3.5 text-[#D5A642] shrink-0" />
+              <MapPin className="w-3.5 h-3.5 text-[#D97706] shrink-0" />
               <span className="truncate">{selectedAddress || 'Cheyur · 641655'}</span>
             </button>
           </div>
@@ -1573,7 +1686,7 @@ export function CustomerPortal({
           {/* Center: Prominent Product Search Bar */}
           <div className="hidden md:flex flex-1 max-w-xl">
             <div className="relative w-full">
-              <Search className="w-4 h-4 text-[#5A635C] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#71717A] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 ref={searchInputRef}
                 type="text"
@@ -1589,14 +1702,14 @@ export function CustomerPortal({
                   }
                 }}
                 placeholder="Search groceries, vegetables, rice, 20L water, stationery..."
-                className="w-full h-10 pl-10 pr-8 text-xs sm:text-sm bg-[#FAF8F0] text-[#252B27] placeholder:text-[#5A635C] rounded-lg border border-[#E6E2D3] focus:bg-white focus:border-[#174D35] transition-colors"
+                className="w-full h-10 pl-10 pr-8 text-xs sm:text-sm bg-[#F7F7F8] text-[#252525] placeholder:text-[#71717A] rounded-lg border border-[#E4E4E7] focus:bg-white focus:border-[#B91C1C] transition-colors"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch('')}
                   aria-label="Clear search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5A635C] hover:text-[#252B27]"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#71717A] hover:text-[#252525]"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -1617,14 +1730,14 @@ export function CustomerPortal({
               aria-label="Saved wishlist"
               className={`relative p-2 rounded-lg transition-colors ${
                 catalogMode === 'wishlist'
-                  ? 'bg-[#174D35]/10 text-[#174D35]'
-                  : 'text-[#5A635C] hover:text-[#174D35] hover:bg-[#FAF8F0]'
+                  ? 'bg-[#B91C1C]/10 text-[#B91C1C]'
+                  : 'text-[#71717A] hover:text-[#B91C1C] hover:bg-[#F7F7F8]'
               }`}
               title="Wishlist"
             >
-              <Heart className={`w-4 h-4 ${wishlistIds.length > 0 ? 'text-[#174D35]' : ''}`} />
+              <Heart className={`w-4 h-4 ${wishlistIds.length > 0 ? 'text-[#B91C1C]' : ''}`} />
               {wishlistIds.length > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#174D35] text-white text-[10px] font-mono font-bold flex items-center justify-center">
+                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#B91C1C] text-white text-[10px] font-mono font-bold flex items-center justify-center">
                   {wishlistIds.length}
                 </span>
               )}
@@ -1638,20 +1751,20 @@ export function CustomerPortal({
                     setNotifOpen((o) => !o);
                     if (!notifOpen) loadNotifications();
                   }}
-                  className="relative p-2 rounded-lg text-[#5A635C] hover:text-[#174D35] hover:bg-[#FAF8F0] transition-colors"
+                  className="relative p-2 rounded-lg text-[#71717A] hover:text-[#B91C1C] hover:bg-[#F7F7F8] transition-colors"
                   aria-label="Order notifications"
                 >
                   <Bell className="w-4 h-4" />
                   {unreadNotifs > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#D5A642] text-[#252B27] text-[10px] font-mono font-bold flex items-center justify-center">
+                    <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#D97706] text-[#252525] text-[10px] font-mono font-bold flex items-center justify-center">
                       {unreadNotifs > 9 ? '9+' : unreadNotifs}
                     </span>
                   )}
                 </button>
                 {notifOpen && (
-                  <div className="ds-slide-up absolute right-0 mt-2 w-80 bg-white border border-[#E6E2D3] rounded-xl shadow-xl overflow-hidden z-50">
-                    <div className="px-4 py-2.5 border-b border-[#E6E2D3] flex items-center justify-between bg-[#FAF8F0]">
-                      <span className="text-xs font-semibold text-[#252B27]">Order &amp; Store Updates</span>
+                  <div className="ds-slide-up absolute right-0 mt-2 w-80 bg-white border border-[#E4E4E7] rounded-xl shadow-xl overflow-hidden z-50">
+                    <div className="px-4 py-2.5 border-b border-[#E4E4E7] flex items-center justify-between bg-[#F7F7F8]">
+                      <span className="text-xs font-semibold text-[#252525]">Order &amp; Store Updates</span>
                       {unreadNotifs > 0 && (
                         <button
                           type="button"
@@ -1663,23 +1776,23 @@ export function CustomerPortal({
                               notify(err.message || 'Could not update notifications.', 'error');
                             }
                           }}
-                          className="text-[11px] font-medium text-[#174D35] hover:underline"
+                          className="text-[11px] font-medium text-[#B91C1C] hover:underline"
                         >
                           Mark all read
                         </button>
                       )}
                     </div>
-                    <div className="max-h-72 overflow-y-auto divide-y divide-[#E6E2D3]/60">
+                    <div className="max-h-72 overflow-y-auto divide-y divide-[#E4E4E7]/60">
                       {notifications.length === 0 ? (
-                        <p className="py-6 px-4 text-center text-xs text-[#5A635C]">
+                        <p className="py-6 px-4 text-center text-xs text-[#71717A]">
                           No updates yet. Order and print status updates appear here.
                         </p>
                       ) : (
                         notifications.map((n) => (
-                          <div key={n.id} className={`px-4 py-2.5 text-xs ${n.is_read ? '' : 'bg-[#FAF8F0]'}`}>
-                            <p className="font-medium text-[#252B27]">{n.title}</p>
-                            <p className="text-[#5A635C] mt-0.5">{n.message}</p>
-                            <p className="text-[11px] text-[#5A635C]/75 mt-1">{formatDateTimeIST(n.created_at)}</p>
+                          <div key={n.id} className={`px-4 py-2.5 text-xs ${n.is_read ? '' : 'bg-[#F7F7F8]'}`}>
+                            <p className="font-medium text-[#252525]">{n.title}</p>
+                            <p className="text-[#71717A] mt-0.5">{n.message}</p>
+                            <p className="text-[11px] text-[#71717A]/75 mt-1">{formatDateTimeIST(n.created_at)}</p>
                           </div>
                         ))
                       )}
@@ -1692,14 +1805,14 @@ export function CustomerPortal({
             <button
               type="button"
               onClick={() => setCartOpen(true)}
-              className={`inline-flex items-center gap-1.5 h-9 px-3 sm:px-3.5 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center gap-1.5 h-9 px-3 sm:px-3.5 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 cartPopped ? 'ds-cart-pop' : ''
               }`}
             >
-              <ShoppingBag className="w-3.5 h-3.5 text-[#F5EDD6]" />
+              <ShoppingBag className="w-3.5 h-3.5 text-[#FEF2F2]" />
               <span>Cart</span>
               {cart.length > 0 && (
-                <span className="font-mono tabular-nums text-[#F5EDD6]">
+                <span className="font-mono tabular-nums text-[#FEF2F2]">
                   ({cart.length}) · {formatINR(activeTotals.total)}
                 </span>
               )}
@@ -1712,17 +1825,17 @@ export function CustomerPortal({
                   onClick={() => navigateTab('account')}
                   className={`hidden sm:inline-flex items-center gap-1.5 h-9 px-2.5 rounded-lg border text-xs font-medium transition-colors ${
                     activeTab === 'account'
-                      ? 'border-[#174D35] bg-[#174D35]/8 text-[#174D35]'
-                      : 'border-[#E6E2D3] text-[#252B27] hover:bg-[#FAF8F0]'
+                      ? 'border-[#B91C1C] bg-[#B91C1C]/8 text-[#B91C1C]'
+                      : 'border-[#E4E4E7] text-[#252525] hover:bg-[#F7F7F8]'
                   }`}
                 >
-                  <User className="w-3.5 h-3.5 text-[#174D35]" />
+                  <User className="w-3.5 h-3.5 text-[#B91C1C]" />
                   <span className="max-w-[96px] truncate">{user.full_name.split(' ')[0]}</span>
                 </button>
                 <button
                   type="button"
                   onClick={onLogout}
-                  className="p-2 rounded-lg text-[#5A635C] hover:text-red-700 hover:bg-red-50 transition-colors"
+                  className="p-2 rounded-lg text-[#71717A] hover:text-red-700 hover:bg-red-50 transition-colors"
                   title="Sign out"
                   aria-label="Sign out"
                 >
@@ -1733,7 +1846,7 @@ export function CustomerPortal({
               <button
                 type="button"
                 onClick={() => onRequestLogin?.()}
-                className="inline-flex items-center gap-1.5 h-9 px-3 sm:px-3.5 rounded-lg border border-[#174D35]/35 bg-white hover:bg-[#FAF8F0] text-[#174D35] text-xs font-semibold transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 h-9 px-3 sm:px-3.5 rounded-lg border border-[#B91C1C]/35 bg-white hover:bg-[#F7F7F8] text-[#B91C1C] text-xs font-semibold transition-colors whitespace-nowrap"
               >
                 <User className="w-3.5 h-3.5" />
                 <span>Sign In</span>
@@ -1743,7 +1856,7 @@ export function CustomerPortal({
         </div>
 
         {/* Clean Horizontal Department & Quick-Service Navigation Bar */}
-        <div className="hidden md:block bg-[#FAF8F0]/90 border-t border-[#E6E2D3]/80">
+        <div className="hidden md:block bg-[#F7F7F8]/90 border-t border-[#E4E4E7]/80">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 h-10 flex items-center justify-between gap-4">
             <nav
               className="flex items-center gap-1 overflow-x-auto no-scrollbar"
@@ -1759,7 +1872,9 @@ export function CustomerPortal({
                     dept.id !== 'all' &&
                     dept.id !== 'wholesale' &&
                     dept.id !== 'printing' &&
-                    category.toLowerCase().includes(dept.id === 'grocery' ? 'groc' : dept.id));
+                    category
+                      .toLowerCase()
+                      .includes(dept.id === 'grocery' ? 'groc' : dept.id === 'masalas' ? 'masala' : dept.id));
                 return (
                   <button
                     key={dept.id}
@@ -1767,8 +1882,8 @@ export function CustomerPortal({
                     onClick={() => selectDepartment(dept.id)}
                     className={`inline-flex items-center gap-1.5 px-2.5 h-7 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
                       isSelected
-                        ? 'bg-[#174D35] text-white'
-                        : 'text-[#5A635C] hover:text-[#174D35] hover:bg-white'
+                        ? 'bg-[#B91C1C] text-white'
+                        : 'text-[#71717A] hover:text-[#B91C1C] hover:bg-white'
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -1778,14 +1893,14 @@ export function CustomerPortal({
               })}
             </nav>
 
-            <div className="flex items-center gap-4 shrink-0 text-xs font-medium text-[#5A635C]">
+            <div className="flex items-center gap-4 shrink-0 text-xs font-medium text-[#71717A]">
               {NAV_ITEMS.filter((n) => n.key !== 'shop').map((item) => (
                 <button
                   key={item.key}
                   type="button"
                   onClick={() => navigateTab(item.key)}
                   className={`whitespace-nowrap transition-colors ${
-                    activeTab === item.key ? 'text-[#174D35] font-semibold' : 'hover:text-[#174D35]'
+                    activeTab === item.key ? 'text-[#B91C1C] font-semibold' : 'hover:text-[#B91C1C]'
                   }`}
                 >
                   {item.label}
@@ -1801,7 +1916,7 @@ export function CustomerPortal({
         {/* Mobile Search Bar (non-sticky so sticky header remains compact <= 15%) */}
         <div className="md:hidden mb-4">
           <div className="relative">
-            <Search className="w-4 h-4 text-[#5A635C] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#71717A] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
@@ -1816,14 +1931,14 @@ export function CustomerPortal({
                 }
               }}
               placeholder="Search groceries, vegetables, water, stationery..."
-              className="w-full h-10 pl-10 pr-8 text-xs bg-white text-[#252B27] placeholder:text-[#5A635C] rounded-xl border border-[#E6E2D3]"
+              className="w-full h-10 pl-10 pr-8 text-xs bg-white text-[#252525] placeholder:text-[#71717A] rounded-xl border border-[#E4E4E7]"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch('')}
                 aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5A635C]"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#71717A]"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -1844,19 +1959,19 @@ export function CustomerPortal({
         )}
 
         {settings?.appearance?.promo_banner_enabled && settings?.appearance?.promo_banner_text && (
-          <div className="mb-5 rounded-xl border border-[#D5A642]/45 bg-[#F5EDD6]/65 px-4 py-2.5 text-xs font-medium text-[#174D35] flex items-center gap-2">
-            <Sparkles className="w-3.5 h-3.5 text-[#D5A642] shrink-0" />
+          <div className="mb-5 rounded-xl border border-[#D97706]/45 bg-[#FEF2F2]/65 px-4 py-2.5 text-xs font-medium text-[#B91C1C] flex items-center gap-2">
+            <Sparkles className="w-3.5 h-3.5 text-[#D97706] shrink-0" />
             <span>{settings.appearance.promo_banner_text}</span>
           </div>
         )}
 
         {razorpayNotice && (
-          <div className="mb-5 flex items-start justify-between gap-3 rounded-xl border border-[#D5A642]/50 bg-[#F5EDD6] px-4 py-3 text-xs text-[#252B27]">
+          <div className="mb-5 flex items-start justify-between gap-3 rounded-xl border border-[#D97706]/50 bg-[#FEF2F2] px-4 py-3 text-xs text-[#252525]">
             <div className="flex items-start gap-2">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#9F7318]" />
               <span>{razorpayNotice}</span>
             </div>
-            <button type="button" onClick={() => setRazorpayNotice('')} className="text-[#5A635C] hover:text-[#252B27]">
+            <button type="button" onClick={() => setRazorpayNotice('')} className="text-[#71717A] hover:text-[#252525]">
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -1866,24 +1981,24 @@ export function CustomerPortal({
         {activeTab === 'shop' && (
           <div className="space-y-12">
             {/* Editorial Asymmetric Department Store Hero (Full Daylight Photography, Zero Login Form, Zero Dark Overlay Wall) */}
-            <section className="rounded-2xl overflow-hidden bg-white border border-[#E6E2D3] grid lg:grid-cols-12 items-stretch shadow-xs">
-              <div className="lg:col-span-6 p-6 sm:p-10 lg:p-12 flex flex-col justify-between gap-6 bg-gradient-to-br from-[#FAF8F0] to-white">
+            <section className="rounded-2xl overflow-hidden bg-white border border-[#E4E4E7] grid lg:grid-cols-12 items-stretch shadow-xs">
+              <div className="lg:col-span-6 p-6 sm:p-10 lg:p-12 flex flex-col justify-between gap-6 bg-gradient-to-br from-[#F7F7F8] to-white">
                 <div className="space-y-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#39865A]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#16803C]">
                     {settings?.address_line1 || 'A.Kurumbapalayam'} · {settings?.city_pincode || 'Cheyur - 641655'}
                   </p>
-                  <h1 className="font-editorial text-3xl sm:text-4xl lg:text-[42px] font-semibold tracking-tight leading-[1.08] text-[#174D35] text-balance">
+                  <h1 className="font-editorial text-3xl sm:text-4xl lg:text-[42px] font-semibold tracking-tight leading-[1.08] text-[#B91C1C] text-balance">
                     {settings?.appearance?.hero_headline ||
                       'Fresh Groceries, 20L Water Cans & Daily Essentials Delivered Home'}
                   </h1>
-                  <p className="text-sm text-[#5A635C] leading-relaxed max-w-lg">
+                  <p className="text-sm text-[#71717A] leading-relaxed max-w-lg">
                     {settings?.appearance?.hero_subtitle ||
                       (user
                         ? `Welcome back, ${user.full_name}. Browse daily essentials, refill 20L drinking water, or queue printouts directly from our counter.`
                         : 'Shop farm-fresh produce, pantry staples, stationery, wholesale packs, and document printing from your neighbourhood department store.')}
                   </p>
                   {user && user.pricing_tier !== 'retail' && (
-                    <p className="text-xs font-semibold text-[#174D35]">
+                    <p className="text-xs font-semibold text-[#B91C1C]">
                       {user.pricing_tier.toUpperCase()} tier pricing active on eligible items
                     </p>
                   )}
@@ -1898,7 +2013,7 @@ export function CustomerPortal({
                         setCategory('All');
                         scrollToCatalogue();
                       }}
-                      className="inline-flex items-center gap-2 h-11 px-6 rounded-xl bg-[#174D35] hover:bg-[#113B29] text-white text-sm font-semibold transition-colors shadow-xs"
+                      className="inline-flex items-center gap-2 h-11 px-6 rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] text-white text-sm font-semibold transition-colors shadow-xs"
                     >
                       <span>Shop Now</span>
                       <ArrowRight className="w-4 h-4" />
@@ -1906,23 +2021,23 @@ export function CustomerPortal({
                     <button
                       type="button"
                       onClick={() => categoriesSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-                      className="inline-flex items-center gap-2 h-11 px-5 rounded-xl border border-[#174D35]/30 bg-white hover:bg-[#FAF8F0] text-[#174D35] text-sm font-semibold transition-colors"
+                      className="inline-flex items-center gap-2 h-11 px-5 rounded-xl border border-[#B91C1C]/30 bg-white hover:bg-[#F7F7F8] text-[#B91C1C] text-sm font-semibold transition-colors"
                     >
                       Explore Categories
                     </button>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-3 border-t border-[#E6E2D3] text-xs text-[#5A635C]">
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-3 border-t border-[#E4E4E7] text-xs text-[#71717A]">
                     <span>
                       {settings && settings.free_delivery_threshold > 0
                         ? `Free local delivery above ${formatINR(settings.free_delivery_threshold)}`
                         : 'Cheyur local home delivery'}
                     </span>
-                    <span className="text-[#D8D3C2]">·</span>
+                    <span className="text-[#D4D4D8]">·</span>
                     <span>Paytm QR, UPI &amp; Cash on Delivery</span>
                     {featuredOffer && (
                       <>
-                        <span className="text-[#D8D3C2]">·</span>
+                        <span className="text-[#D4D4D8]">·</span>
                         <button
                           type="button"
                           onClick={() => {
@@ -1930,7 +2045,7 @@ export function CustomerPortal({
                             setCatalogMode('offers');
                             scrollToCatalogue();
                           }}
-                          className="font-semibold text-[#174D35] hover:underline"
+                          className="font-semibold text-[#B91C1C] hover:underline"
                         >
                           {featuredOffer.title}
                         </button>
@@ -1940,7 +2055,7 @@ export function CustomerPortal({
                 </div>
               </div>
 
-              <div className="lg:col-span-6 relative min-h-[260px] sm:min-h-[340px] lg:min-h-[420px] bg-[#F3EFE0]">
+              <div className="lg:col-span-6 relative min-h-[260px] sm:min-h-[340px] lg:min-h-[420px] bg-[#F4F4F5]">
                 <img
                   src={resolveApiUrl(settings?.appearance?.store_banner_url) || STORE_ASSETS.heroDepartmentStore}
                   alt="Dhanam Stores fresh vegetables, fruits, and supermarket aisles"
@@ -1948,13 +2063,13 @@ export function CustomerPortal({
                   className="w-full h-full object-cover"
                 />
                 {featuredOffer && (
-                  <div className="absolute bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-xs bg-white/95 backdrop-blur-sm border border-[#E6E2D3] rounded-xl px-4 py-3 shadow-md">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#39865A]">
+                  <div className="absolute bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-xs bg-white/95 backdrop-blur-sm border border-[#E4E4E7] rounded-xl px-4 py-3 shadow-md">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#16803C]">
                       {featuredOffer.festival_name || "Today's Store Feature"}
                     </p>
-                    <p className="font-display text-sm font-bold text-[#252B27] mt-0.5">{featuredOffer.title}</p>
+                    <p className="font-display text-sm font-bold text-[#252525] mt-0.5">{featuredOffer.title}</p>
                     {(featuredOffer.banner_text || featuredOffer.description) && (
-                      <p className="text-xs text-[#5A635C] mt-0.5 line-clamp-2">
+                      <p className="text-xs text-[#71717A] mt-0.5 line-clamp-2">
                         {featuredOffer.banner_text || featuredOffer.description}
                       </p>
                     )}
@@ -1967,17 +2082,17 @@ export function CustomerPortal({
             <section ref={categoriesSectionRef} className="space-y-4">
               <div className="flex items-end justify-between gap-2">
                 <div>
-                  <h2 className="font-editorial text-xl sm:text-2xl font-semibold text-[#252B27] tracking-tight">
+                  <h2 className="font-editorial text-xl sm:text-2xl font-semibold text-[#252525] tracking-tight">
                     Shop by Department
                   </h2>
-                  <p className="text-xs text-[#5A635C] mt-0.5">
+                  <p className="text-xs text-[#71717A] mt-0.5">
                     Fresh produce, daily pantry essentials, 20L water cans, stationery &amp; printing
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => selectDepartment('all')}
-                  className="text-xs font-semibold text-[#174D35] hover:underline inline-flex items-center gap-1"
+                  className="text-xs font-semibold text-[#B91C1C] hover:underline inline-flex items-center gap-1"
                 >
                   Browse All <ArrowRight className="w-3.5 h-3.5" />
                 </button>
@@ -1986,10 +2101,34 @@ export function CustomerPortal({
               <div className="flex gap-3.5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2">
                 {[
                   {
+                    title: 'Milk, Curd & Dairy',
+                    sub: 'Fresh milk, curd, ghee & paneer',
+                    img: STORE_ASSETS.prodMilkDairy,
+                    action: () => selectDepartment('dairy'),
+                  },
+                  {
+                    title: 'Masalas & Spices',
+                    sub: 'Aachi, Sakthi, whole spices & podis',
+                    img: STORE_ASSETS.prodMasalaPowders,
+                    action: () => selectDepartment('masalas'),
+                  },
+                  {
                     title: 'Groceries & Staples',
-                    sub: 'Rice, dal, oils & spices',
-                    img: STORE_ASSETS.promoDailyGroceries,
+                    sub: 'Rice, dal, oils & atta',
+                    img: STORE_ASSETS.prodRiceGrains,
                     action: () => selectDepartment('grocery'),
+                  },
+                  {
+                    title: 'Snacks & Savouries',
+                    sub: '₹5, ₹10, ₹20, ₹50 chips & mixture',
+                    img: STORE_ASSETS.prodChipsCrisps,
+                    action: () => selectDepartment('snacks'),
+                  },
+                  {
+                    title: 'Chapati & Batter',
+                    sub: 'Fresh idli, dosa & soft chapati',
+                    img: STORE_ASSETS.categoryChapatiBatter,
+                    action: () => selectDepartment('batter'),
                   },
                   {
                     title: 'Fresh Vegetables',
@@ -1998,9 +2137,9 @@ export function CustomerPortal({
                     action: () => selectDepartment('vegetables'),
                   },
                   {
-                    title: 'Fresh Fruits',
-                    sub: 'Seasonal orchard picks',
-                    img: STORE_ASSETS.categoryFreshFruits,
+                    title: 'Fresh Bananas',
+                    sub: 'Poovan, Robusta & Nendran',
+                    img: STORE_ASSETS.categoryFreshBananas,
                     action: () => selectDepartment('fruits'),
                   },
                   {
@@ -2012,7 +2151,7 @@ export function CustomerPortal({
                   {
                     title: 'Stationery & Books',
                     sub: 'School & office supplies',
-                    img: STORE_ASSETS.categoryStationeryBooks,
+                    img: STORE_ASSETS.prodNotebooksPens,
                     action: () => selectDepartment('stationery'),
                   },
                   {
@@ -2034,7 +2173,7 @@ export function CustomerPortal({
                     onClick={dept.action}
                     className="group w-[176px] sm:w-[196px] shrink-0 snap-start text-left focus:outline-none"
                   >
-                    <div className="aspect-[4/3] rounded-xl overflow-hidden bg-[#F3EFE0] border border-[#E6E2D3] group-hover:border-[#174D35] transition-colors">
+                    <div className="aspect-[4/3] rounded-xl overflow-hidden bg-[#F4F4F5] border border-[#E4E4E7] group-hover:border-[#B91C1C] transition-colors">
                       <img
                         src={dept.img}
                         alt={dept.title}
@@ -2042,10 +2181,10 @@ export function CustomerPortal({
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                     </div>
-                    <p className="font-display text-sm font-semibold text-[#252B27] group-hover:text-[#174D35] mt-2 truncate">
+                    <p className="font-display text-sm font-semibold text-[#252525] group-hover:text-[#B91C1C] mt-2 truncate">
                       {dept.title}
                     </p>
-                    <p className="text-[11px] text-[#5A635C] truncate">{dept.sub}</p>
+                    <p className="text-[11px] text-[#71717A] truncate">{dept.sub}</p>
                   </button>
                 ))}
               </div>
@@ -2053,11 +2192,11 @@ export function CustomerPortal({
 
             {/* Today's Offers & Promo Coupons */}
             {(availableCoupons.length > 0 || discountedProducts.length > 0) && (
-              <section className="pt-8 border-t border-[#E6E2D3] space-y-5">
+              <section className="pt-8 border-t border-[#E4E4E7] space-y-5">
                 {availableCoupons.length > 0 && (
-                  <div className="flex flex-wrap items-center justify-between gap-3 bg-[#F5EDD6]/55 border border-[#D5A642]/45 rounded-xl px-4 py-3">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-[#252B27]">
-                      <Ticket className="w-4 h-4 text-[#D5A642]" />
+                  <div className="flex flex-wrap items-center justify-between gap-3 bg-[#FEF2F2]/55 border border-[#D97706]/45 rounded-xl px-4 py-3">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-[#252525]">
+                      <Ticket className="w-4 h-4 text-[#D97706]" />
                       <span>Active Store Coupons:</span>
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -2071,10 +2210,10 @@ export function CustomerPortal({
                             setCartOpen(true);
                             notify(`Coupon ${cpn.code} selected for checkout.`, 'success');
                           }}
-                          className="inline-flex items-center gap-2 px-3 py-1 rounded-lg border border-dashed border-[#174D35]/50 bg-white hover:bg-[#FAF8F0] text-xs transition-colors"
+                          className="inline-flex items-center gap-2 px-3 py-1 rounded-lg border border-dashed border-[#B91C1C]/50 bg-white hover:bg-[#F7F7F8] text-xs transition-colors"
                         >
-                          <span className="font-mono font-bold text-[#174D35]">{cpn.code}</span>
-                          <span className="text-[#5A635C]">{cpn.title}</span>
+                          <span className="font-mono font-bold text-[#B91C1C]">{cpn.code}</span>
+                          <span className="text-[#71717A]">{cpn.title}</span>
                         </button>
                       ))}
                     </div>
@@ -2100,7 +2239,7 @@ export function CustomerPortal({
 
             {/* Quick Reorder (Signed-in Repeat Shoppers) */}
             {showMultipleCarousels && quickReorderProducts.length > 0 && (
-              <div className="pt-8 border-t border-[#E6E2D3]">
+              <div className="pt-8 border-t border-[#E4E4E7]">
                 <HorizontalShelf
                   title="Quick Reorder"
                   subtitle="Frequently bought from your past orders"
@@ -2112,7 +2251,7 @@ export function CustomerPortal({
 
             {/* Best Sellers & Popular Products */}
             {showMultipleCarousels && bestSellerProducts.length > 0 && (
-              <div className="pt-8 border-t border-[#E6E2D3]">
+              <div className="pt-8 border-t border-[#E4E4E7]">
                 <HorizontalShelf
                   title="Best Sellers"
                   subtitle="Top daily picks across Cheyur households"
@@ -2122,23 +2261,93 @@ export function CustomerPortal({
               </div>
             )}
 
-            {/* Fresh Vegetables & Produce */}
-            {showMultipleCarousels && vegetableAndFruitProducts.length > 0 && (
-              <div className="pt-8 border-t border-[#E6E2D3]">
+            {/* Fresh Milk, Curd & Dairy */}
+            {showMultipleCarousels && dairyProducts.length > 0 && (
+              <div className="pt-8 border-t border-[#E4E4E7]">
                 <HorizontalShelf
-                  title="Fresh Vegetables & Fruits"
-                  subtitle="Daily hand-sorted produce"
-                  actionLabel="See all produce"
+                  title="Fresh Milk, Curd & Dairy"
+                  subtitle="Aavin, Hatsun, Arokya, Amul milk, curd, butter, ghee & paneer"
+                  actionLabel="View all dairy"
+                  onAction={() => selectDepartment('dairy')}
+                >
+                  {dairyProducts.map((p) => renderProductCard(p, true))}
+                </HorizontalShelf>
+              </div>
+            )}
+
+            {/* Masalas & Spices */}
+            {showMultipleCarousels && masalaSpiceProducts.length > 0 && (
+              <div className="pt-8 border-t border-[#E4E4E7]">
+                <HorizontalShelf
+                  title="Masalas & Spices"
+                  subtitle="Turmeric, chilli, sambar, biryani, chicken & whole spices"
+                  actionLabel="View all masalas"
+                  onAction={() => selectDepartment('masalas')}
+                >
+                  {masalaSpiceProducts.map((p) => renderProductCard(p, true))}
+                </HorizontalShelf>
+              </div>
+            )}
+
+            {/* Readymade Chappati & Fresh Idli/Dosa Batter */}
+            {showMultipleCarousels && chapatiBatterProducts.length > 0 && (
+              <div className="pt-8 border-t border-[#E4E4E7]">
+                <HorizontalShelf
+                  title="Readymade Chapati & Fresh Batter"
+                  subtitle="Soft chapati, parotta, idli & dosa batter stocked daily"
+                  actionLabel="View all batter"
+                  onAction={() => selectDepartment('batter')}
+                >
+                  {chapatiBatterProducts.map((p) => renderProductCard(p, true))}
+                </HorizontalShelf>
+              </div>
+            )}
+
+            {/* Snacks Counter (₹5, ₹10, ₹20, ₹50) */}
+            {showMultipleCarousels && snackProducts.length > 0 && (
+              <div className="pt-8 border-t border-[#E4E4E7]">
+                <HorizontalShelf
+                  title="Snacks & Savouries (₹5 · ₹10 · ₹20 · ₹50)"
+                  subtitle="Lay's, Kurkure, mixture, thattu vadai, murukku & biscuits"
+                  actionLabel="Shop all snacks"
+                  onAction={() => selectDepartment('snacks')}
+                >
+                  {snackProducts.map((p) => renderProductCard(p, true))}
+                </HorizontalShelf>
+              </div>
+            )}
+
+            {/* Fresh Vegetables (NO fruits) */}
+            {showMultipleCarousels && vegetableOnlyProducts.length > 0 && (
+              <div className="pt-8 border-t border-[#E4E4E7]">
+                <HorizontalShelf
+                  title="Fresh Vegetables"
+                  subtitle="Daily hand-sorted farm vegetables"
+                  actionLabel="See all vegetables"
                   onAction={() => selectDepartment('vegetables')}
                 >
-                  {vegetableAndFruitProducts.map((p) => renderProductCard(p, true))}
+                  {vegetableOnlyProducts.map((p) => renderProductCard(p, true))}
+                </HorizontalShelf>
+              </div>
+            )}
+
+            {/* Fruits — Only Bananas */}
+            {showMultipleCarousels && bananaFruitProducts.length > 0 && (
+              <div className="pt-8 border-t border-[#E4E4E7]">
+                <HorizontalShelf
+                  title="Fresh Bananas"
+                  subtitle="Poovan, Robusta, Nendran & Yelakki bananas"
+                  actionLabel="View bananas"
+                  onAction={() => selectDepartment('fruits')}
+                >
+                  {bananaFruitProducts.map((p) => renderProductCard(p, true))}
                 </HorizontalShelf>
               </div>
             )}
 
             {/* Daily Grocery Essentials */}
             {showMultipleCarousels && groceryEssentialProducts.length > 0 && (
-              <div className="pt-8 border-t border-[#E6E2D3]">
+              <div className="pt-8 border-t border-[#E4E4E7]">
                 <HorizontalShelf
                   title="Daily Grocery Essentials"
                   subtitle="Rice, dal, cooking oils & household staples"
@@ -2152,7 +2361,7 @@ export function CustomerPortal({
 
             {/* New Arrivals */}
             {showMultipleCarousels && freshArrivalsProducts.length > 0 && (
-              <div className="pt-8 border-t border-[#E6E2D3]">
+              <div className="pt-8 border-t border-[#E4E4E7]">
                 <HorizontalShelf
                   title="New Arrivals"
                   subtitle="Latest additions stocked on our shelves"
@@ -2164,36 +2373,36 @@ export function CustomerPortal({
 
             {/* Special Value Combo Packs */}
             {combos.length > 0 && category === 'All' && !search.trim() && catalogMode !== 'wishlist' && (
-              <section className="pt-8 border-t border-[#E6E2D3] space-y-4">
+              <section className="pt-8 border-t border-[#E4E4E7] space-y-4">
                 <div className="flex items-baseline justify-between">
                   <div>
-                    <h2 className="font-editorial text-xl sm:text-2xl font-semibold text-[#252B27]">
+                    <h2 className="font-editorial text-xl sm:text-2xl font-semibold text-[#252525]">
                       Value Combo Packs
                     </h2>
-                    <p className="text-xs text-[#5A635C] mt-0.5">Curated multi-item bundles at extra savings</p>
+                    <p className="text-xs text-[#71717A] mt-0.5">Curated multi-item bundles at extra savings</p>
                   </div>
-                  <span className="text-xs text-[#5A635C] font-mono">{combos.length} bundles</span>
+                  <span className="text-xs text-[#71717A] font-mono">{combos.length} bundles</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {combos.map((combo) => {
                     const savings = Math.max(0, combo.regular_total - combo.selling_price);
                     return (
-                      <div key={combo.id} className="bg-white border border-[#E6E2D3] rounded-xl p-5 flex flex-col hover:border-[#174D35]/45 transition-colors">
+                      <div key={combo.id} className="bg-white border border-[#E4E4E7] rounded-xl p-5 flex flex-col hover:border-[#B91C1C]/45 transition-colors">
                         <div className="flex items-start justify-between gap-3">
                           <div>
-                            <h3 className="text-sm font-bold text-[#252B27]">{combo.name}</h3>
-                            {combo.tamil_name && <p className="text-xs text-[#5A635C] mt-0.5">{combo.tamil_name}</p>}
+                            <h3 className="text-sm font-bold text-[#252525]">{combo.name}</h3>
+                            {combo.tamil_name && <p className="text-xs text-[#71717A] mt-0.5">{combo.tamil_name}</p>}
                           </div>
                           <StatusText status={combo.available_stock > 0 ? 'Available' : 'Out of Stock'} />
                         </div>
                         {combo.description && (
-                          <p className="text-xs text-[#5A635C] mt-2 leading-relaxed">{combo.description}</p>
+                          <p className="text-xs text-[#71717A] mt-2 leading-relaxed">{combo.description}</p>
                         )}
-                        <ul className="mt-3 space-y-1 text-xs text-[#5A635C] border-t border-[#E6E2D3]/70 pt-2.5">
+                        <ul className="mt-3 space-y-1 text-xs text-[#71717A] border-t border-[#E4E4E7]/70 pt-2.5">
                           {combo.items.map((it, idx) => (
                             <li key={idx} className="flex justify-between gap-2">
-                              <span className="truncate text-[#252B27]">{it.english_name}</span>
-                              <span className="font-mono tabular-nums text-[#5A635C] shrink-0">
+                              <span className="truncate text-[#252525]">{it.english_name}</span>
+                              <span className="font-mono tabular-nums text-[#71717A] shrink-0">
                                 {formatNumberIN(it.quantity, 2)} {it.unit}
                               </span>
                             </li>
@@ -2201,12 +2410,12 @@ export function CustomerPortal({
                         </ul>
                         <div className="mt-auto pt-4 flex items-end justify-between gap-3">
                           <div>
-                            <p className="text-base font-bold font-mono tabular-nums text-[#252B27]">
+                            <p className="text-base font-bold font-mono tabular-nums text-[#252525]">
                               {formatINR(combo.selling_price)}
                             </p>
                             {savings > 0 && (
-                              <p className="text-[11px] text-[#39865A] font-semibold">
-                                <span className="line-through text-[#5A635C]/70 mr-1.5 font-mono">
+                              <p className="text-[11px] text-[#16803C] font-semibold">
+                                <span className="line-through text-[#71717A]/70 mr-1.5 font-mono">
                                   {formatINR(combo.regular_total)}
                                 </span>
                                 Save {formatINR(savings)}
@@ -2217,7 +2426,7 @@ export function CustomerPortal({
                             type="button"
                             disabled={combo.available_stock <= 0}
                             onClick={() => addComboToCart(combo)}
-                            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#174D35] hover:bg-[#113B29] disabled:bg-[#F3EFE0] disabled:text-[#5A635C] text-white text-xs font-semibold transition-colors"
+                            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] disabled:bg-[#F4F4F5] disabled:text-[#71717A] text-white text-xs font-semibold transition-colors"
                           >
                             <Plus className="w-3.5 h-3.5" />
                             Add Combo
@@ -2231,10 +2440,10 @@ export function CustomerPortal({
             )}
 
             {/* Complete Store Catalogue + Filter Controls */}
-            <section ref={catalogueSectionRef} className="pt-8 border-t border-[#E6E2D3] space-y-5">
+            <section ref={catalogueSectionRef} className="pt-8 border-t border-[#E4E4E7] space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                 <div>
-                  <h2 className="font-editorial text-xl sm:text-2xl font-semibold text-[#252B27]">
+                  <h2 className="font-editorial text-xl sm:text-2xl font-semibold text-[#252525]">
                     {catalogMode === 'wishlist'
                       ? 'Saved Wishlist'
                       : catalogMode === 'offers'
@@ -2245,7 +2454,7 @@ export function CustomerPortal({
                       ? 'Store Catalogue'
                       : category}
                   </h2>
-                  <p className="text-xs text-[#5A635C] mt-0.5">
+                  <p className="text-xs text-[#71717A] mt-0.5">
                     Real-time shelf availability · <span className="font-mono tabular-nums">{filteredProducts.length}</span>{' '}
                     {filteredProducts.length === 1 ? 'item' : 'items'}
                   </p>
@@ -2264,8 +2473,8 @@ export function CustomerPortal({
                       onClick={() => setCatalogMode(m.key)}
                       className={`h-8 px-3 rounded-lg border text-xs font-semibold transition-colors ${
                         catalogMode === m.key
-                          ? 'border-[#174D35] bg-[#174D35] text-white'
-                          : 'border-[#E6E2D3] bg-white text-[#5A635C] hover:text-[#252B27]'
+                          ? 'border-[#B91C1C] bg-[#B91C1C] text-white'
+                          : 'border-[#E4E4E7] bg-white text-[#71717A] hover:text-[#252525]'
                       }`}
                     >
                       {m.label}
@@ -2284,8 +2493,8 @@ export function CustomerPortal({
                       onClick={() => setCategory(cat)}
                       className={`px-3.5 h-8 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 border ${
                         active
-                          ? 'bg-[#174D35] text-white border-[#174D35]'
-                          : 'bg-white text-[#5A635C] border-[#E6E2D3] hover:border-[#174D35]/40 hover:text-[#252B27]'
+                          ? 'bg-[#B91C1C] text-white border-[#B91C1C]'
+                          : 'bg-white text-[#71717A] border-[#E4E4E7] hover:border-[#B91C1C]/40 hover:text-[#252525]'
                       }`}
                     >
                       {cat}
@@ -2297,16 +2506,16 @@ export function CustomerPortal({
               {loadingCatalog ? (
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
                   {Array.from({ length: 4 }).map((_, i) => (
-                    <div key={i} className="bg-white border border-[#E6E2D3] rounded-xl p-3 space-y-3">
-                      <div className="aspect-[4/3] bg-[#F3EFE0] rounded-lg animate-pulse" />
-                      <div className="h-4 bg-[#F3EFE0] rounded w-3/4 animate-pulse" />
-                      <div className="h-3 bg-[#F3EFE0] rounded w-1/2 animate-pulse" />
+                    <div key={i} className="bg-white border border-[#E4E4E7] rounded-xl p-3 space-y-3">
+                      <div className="aspect-[4/3] bg-[#F4F4F5] rounded-lg animate-pulse" />
+                      <div className="h-4 bg-[#F4F4F5] rounded w-3/4 animate-pulse" />
+                      <div className="h-3 bg-[#F4F4F5] rounded w-1/2 animate-pulse" />
                     </div>
                   ))}
                 </div>
               ) : filteredProducts.length === 0 ? (
-                <div className="bg-white border border-[#E6E2D3] rounded-2xl overflow-hidden grid md:grid-cols-12 items-center">
-                  <div className="md:col-span-5 aspect-[16/10] md:aspect-auto md:h-full bg-[#F3EFE0]">
+                <div className="bg-white border border-[#E4E4E7] rounded-2xl overflow-hidden grid md:grid-cols-12 items-center">
+                  <div className="md:col-span-5 aspect-[16/10] md:aspect-auto md:h-full bg-[#F4F4F5]">
                     <img
                       src={getCategoryVisualAsset(category)}
                       alt={category === 'All' ? 'Fresh groceries' : category}
@@ -2315,14 +2524,14 @@ export function CustomerPortal({
                     />
                   </div>
                   <div className="md:col-span-7 p-8">
-                    <h3 className="font-editorial text-lg font-semibold text-[#252B27]">
+                    <h3 className="font-editorial text-lg font-semibold text-[#252525]">
                       {products.length === 0
                         ? 'Store inventory is being updated'
                         : category !== 'All'
                         ? `No active items in ${category} yet`
                         : 'No matching products found'}
                     </h3>
-                    <p className="text-xs text-[#5A635C] mt-1.5 leading-relaxed max-w-md">
+                    <p className="text-xs text-[#71717A] mt-1.5 leading-relaxed max-w-md">
                       Try another category, clear active filters, or request an item directly from {storeName} for quick stock arrival.
                     </p>
                     <div className="mt-4 flex flex-wrap gap-2">
@@ -2334,7 +2543,7 @@ export function CustomerPortal({
                             setCategory('All');
                             setCatalogMode('all');
                           }}
-                          className="h-9 px-3.5 rounded-lg border border-[#D8D3C2] text-xs font-medium text-[#252B27] hover:bg-[#FAF8F0]"
+                          className="h-9 px-3.5 rounded-lg border border-[#D4D4D8] text-xs font-medium text-[#252525] hover:bg-[#F7F7F8]"
                         >
                           Show All Items
                         </button>
@@ -2342,7 +2551,7 @@ export function CustomerPortal({
                       <button
                         type="button"
                         onClick={() => navigateTab('request')}
-                        className="h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-semibold"
+                        className="h-9 px-4 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-semibold"
                       >
                         Request Item
                       </button>
@@ -2350,26 +2559,43 @@ export function CustomerPortal({
                   </div>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                  {filteredProducts.map((p) => renderProductCard(p, false))}
+                <div className="space-y-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    {visibleProducts.map((p) => renderProductCard(p, false))}
+                  </div>
+                  {visibleCount < filteredProducts.length && (
+                    <div className="flex flex-col items-center gap-2 pt-2">
+                      <p className="text-xs text-[#71717A]">
+                        Showing <span className="font-mono tabular-nums font-semibold text-[#252525]">{visibleProducts.length}</span> of{' '}
+                        <span className="font-mono tabular-nums font-semibold text-[#252525]">{filteredProducts.length}</span> products
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setVisibleCount((c) => c + 48)}
+                        className="h-10 px-6 rounded-xl bg-white border border-[#B91C1C] text-[#B91C1C] hover:bg-[#B91C1C] hover:text-white text-xs font-semibold transition-colors"
+                      >
+                        Show {Math.min(48, filteredProducts.length - visibleProducts.length)} More Products ({filteredProducts.length - visibleProducts.length} remaining)
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </section>
 
             {/* In-Store Services & Pillars (Hairline Editorial Strip — Not a Box Wall) */}
-            <section className="pt-8 border-t border-[#E6E2D3] space-y-6">
+            <section className="pt-8 border-t border-[#E4E4E7] space-y-6">
               <div className="flex flex-wrap items-end justify-between gap-2">
                 <div>
-                  <h2 className="font-editorial text-xl sm:text-2xl font-semibold text-[#252B27]">
+                  <h2 className="font-editorial text-xl sm:text-2xl font-semibold text-[#252525]">
                     In-Store Services &amp; Guarantee
                   </h2>
-                  <p className="text-xs text-[#5A635C] mt-0.5">
+                  <p className="text-xs text-[#71717A] mt-0.5">
                     Everyday utility counters and neighbourhood trust under one roof
                   </p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E6E2D3] bg-white border border-[#E6E2D3] rounded-2xl overflow-hidden">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E4E4E7] bg-white border border-[#E4E4E7] rounded-2xl overflow-hidden">
                 {COUNTER_SERVICES.map((svc) => {
                   const Icon = svc.icon;
                   return (
@@ -2377,14 +2603,14 @@ export function CustomerPortal({
                       key={svc.title}
                       type="button"
                       onClick={svc.onClick}
-                      className="p-5 text-left hover:bg-[#FAF8F0]/70 transition-colors flex flex-col justify-between gap-4 group"
+                      className="p-5 text-left hover:bg-[#F7F7F8]/70 transition-colors flex flex-col justify-between gap-4 group"
                     >
                       <div>
-                        <Icon className="w-5 h-5 text-[#174D35] mb-3" />
-                        <h3 className="font-display text-sm font-bold text-[#252B27]">{svc.title}</h3>
-                        <p className="text-xs text-[#5A635C] mt-1 leading-relaxed">{svc.subtitle}</p>
+                        <Icon className="w-5 h-5 text-[#B91C1C] mb-3" />
+                        <h3 className="font-display text-sm font-bold text-[#252525]">{svc.title}</h3>
+                        <p className="text-xs text-[#71717A] mt-1 leading-relaxed">{svc.subtitle}</p>
                       </div>
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#174D35] group-hover:text-[#39865A]">
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#B91C1C] group-hover:text-[#16803C]">
                         {svc.actionLabel} <ArrowRight className="w-3.5 h-3.5" />
                       </span>
                     </button>
@@ -2418,11 +2644,11 @@ export function CustomerPortal({
                   const Icon = pillar.icon;
                   return (
                     <div key={pillar.title} className="space-y-1.5">
-                      <div className="flex items-center gap-2 text-[#174D35]">
+                      <div className="flex items-center gap-2 text-[#B91C1C]">
                         <Icon className="w-4 h-4 shrink-0" />
-                        <h3 className="font-display text-xs sm:text-sm font-bold text-[#252B27]">{pillar.title}</h3>
+                        <h3 className="font-display text-xs sm:text-sm font-bold text-[#252525]">{pillar.title}</h3>
                       </div>
-                      <p className="text-xs text-[#5A635C] leading-relaxed">{pillar.desc}</p>
+                      <p className="text-xs text-[#71717A] leading-relaxed">{pillar.desc}</p>
                     </div>
                   );
                 })}
@@ -2430,21 +2656,21 @@ export function CustomerPortal({
             </section>
 
             {/* Delivery Information & Store Location Footer Band */}
-            <section ref={deliverySectionRef} className="pt-8 border-t border-[#E6E2D3] grid lg:grid-cols-12 gap-6 items-stretch">
-              <div className="lg:col-span-5 bg-[#174D35] text-white rounded-2xl p-6 sm:p-8 flex flex-col justify-between space-y-6">
+            <section ref={deliverySectionRef} className="pt-8 border-t border-[#E4E4E7] grid lg:grid-cols-12 gap-6 items-stretch">
+              <div className="lg:col-span-5 bg-[#B91C1C] text-white rounded-2xl p-6 sm:p-8 flex flex-col justify-between space-y-6">
                 <div className="space-y-3">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D5A642]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D97706]">
                     Delivery &amp; Store Pickup
                   </p>
                   <h2 className="font-editorial text-2xl font-semibold">
                     Cheyur Home Delivery
                   </h2>
-                  <p className="text-xs text-[#F5EDD6] leading-relaxed">
+                  <p className="text-xs text-[#FEF2F2] leading-relaxed">
                     Orders packed fresh at A.Kurumbapalayam and delivered along Cheyur local routes, or ready fast for counter pickup.
                   </p>
-                  <dl className="space-y-2 text-xs text-[#FAF8F0] pt-3 border-t border-white/15">
+                  <dl className="space-y-2 text-xs text-[#F7F7F8] pt-3 border-t border-white/15">
                     <div className="flex items-center justify-between gap-2">
-                      <dt className="text-[#F5EDD6]">Free Delivery Threshold</dt>
+                      <dt className="text-[#FEF2F2]">Free Delivery Threshold</dt>
                       <dd className="font-mono font-semibold tabular-nums">
                         {settings && settings.free_delivery_threshold > 0
                           ? formatINR(settings.free_delivery_threshold)
@@ -2452,14 +2678,14 @@ export function CustomerPortal({
                       </dd>
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <dt className="text-[#F5EDD6]">Minimum Delivery Order</dt>
+                      <dt className="text-[#FEF2F2]">Minimum Delivery Order</dt>
                       <dd className="font-mono font-semibold tabular-nums">
                         {settings && settings.min_order_amount > 0 ? formatINR(settings.min_order_amount) : 'No minimum'}
                       </dd>
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <dt className="text-[#F5EDD6]">Store Pickup</dt>
-                      <dd className="font-semibold text-[#D5A642]">Free · Ready Fast</dd>
+                      <dt className="text-[#FEF2F2]">Store Pickup</dt>
+                      <dd className="font-semibold text-[#D97706]">Free · Ready Fast</dd>
                     </div>
                   </dl>
                 </div>
@@ -2468,7 +2694,7 @@ export function CustomerPortal({
                   <button
                     type="button"
                     onClick={() => navigateTab('orders')}
-                    className="h-9 px-4 rounded-lg bg-[#D5A642] hover:bg-[#C39534] text-[#252B27] text-xs font-bold transition-colors"
+                    className="h-9 px-4 rounded-lg bg-[#D97706] hover:bg-[#B45309] text-[#252525] text-xs font-bold transition-colors"
                   >
                     Track My Orders
                   </button>
@@ -2482,21 +2708,21 @@ export function CustomerPortal({
                 </div>
               </div>
 
-              <div className="lg:col-span-7 bg-white border border-[#E6E2D3] rounded-2xl p-6 sm:p-7 flex flex-col justify-between space-y-4">
+              <div className="lg:col-span-7 bg-white border border-[#E4E4E7] rounded-2xl p-6 sm:p-7 flex flex-col justify-between space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#39865A]">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#16803C]">
                       Store Location &amp; Contact
                     </p>
-                    <h2 className="font-editorial text-xl font-semibold text-[#252B27] mt-1">{storeName}</h2>
-                    <p className="text-xs text-[#5A635C] mt-1 leading-relaxed">{addressLine}</p>
+                    <h2 className="font-editorial text-xl font-semibold text-[#252525] mt-1">{storeName}</h2>
+                    <p className="text-xs text-[#71717A] mt-1 leading-relaxed">{addressLine}</p>
                   </div>
                   {whatsappEnabled && (
                     <a
                       href={whatsappSupportUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#39865A] hover:bg-[#2E6E4A] text-white text-xs font-semibold transition-colors"
+                      className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#16803C] hover:bg-[#14532D] text-white text-xs font-semibold transition-colors"
                     >
                       <MessageCircle className="w-3.5 h-3.5" />
                       WhatsApp Store
@@ -2504,21 +2730,21 @@ export function CustomerPortal({
                   )}
                 </div>
 
-                <div className="grid sm:grid-cols-3 gap-3 text-xs border-y border-[#E6E2D3] py-3">
+                <div className="grid sm:grid-cols-3 gap-3 text-xs border-y border-[#E4E4E7] py-3">
                   <div>
-                    <p className="text-[11px] text-[#5A635C]">Helpline</p>
-                    <p className="font-mono font-semibold text-[#252B27] mt-0.5">{storePhone}</p>
+                    <p className="text-[11px] text-[#71717A]">Helpline</p>
+                    <p className="font-mono font-semibold text-[#252525] mt-0.5">{storePhone}</p>
                   </div>
                   <div>
-                    <p className="text-[11px] text-[#5A635C]">Open Hours</p>
-                    <p className="font-semibold text-[#252B27] mt-0.5 flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5 text-[#D5A642]" />
+                    <p className="text-[11px] text-[#71717A]">Open Hours</p>
+                    <p className="font-semibold text-[#252525] mt-0.5 flex items-center gap-1">
+                      <Clock className="w-3.5 h-3.5 text-[#D97706]" />
                       {settings?.business_hours_open || '07:00 AM'} – {settings?.business_hours_close || '09:30 PM'}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] text-[#5A635C]">Email</p>
-                    <p className="font-medium text-[#252B27] mt-0.5 truncate">
+                    <p className="text-[11px] text-[#71717A]">Email</p>
+                    <p className="font-medium text-[#252525] mt-0.5 truncate">
                       {settings?.email || 'kmtraders1826@gmail.com'}
                     </p>
                   </div>
@@ -2541,8 +2767,8 @@ export function CustomerPortal({
           <div className="space-y-5 ds-fade-in">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h1 className="font-editorial text-2xl font-semibold text-[#252B27]">My Orders &amp; Delivery Tracking</h1>
-                <p className="text-xs text-[#5A635C] mt-0.5">
+                <h1 className="font-editorial text-2xl font-semibold text-[#252525]">My Orders &amp; Delivery Tracking</h1>
+                <p className="text-xs text-[#71717A] mt-0.5">
                   Track status steps, submit Paytm UTR references, share via WhatsApp, or print your A4 bill.
                 </p>
               </div>
@@ -2551,7 +2777,7 @@ export function CustomerPortal({
                   href={whatsappSupportUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#39865A] hover:bg-[#2E6E4A] text-white text-xs font-semibold transition-colors"
+                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#16803C] hover:bg-[#14532D] text-white text-xs font-semibold transition-colors"
                 >
                   <MessageCircle className="w-3.5 h-3.5" />
                   WhatsApp Order Help
@@ -2560,11 +2786,11 @@ export function CustomerPortal({
             </div>
 
             {loadingOrders ? (
-              <div className="bg-white border border-[#E6E2D3] rounded-2xl p-8 text-center text-xs text-[#5A635C]">
+              <div className="bg-white border border-[#E4E4E7] rounded-2xl p-8 text-center text-xs text-[#71717A]">
                 Loading orders...
               </div>
             ) : orders.length === 0 ? (
-              <div className="bg-white border border-[#E6E2D3] rounded-2xl">
+              <div className="bg-white border border-[#E4E4E7] rounded-2xl">
                 <EmptyState
                   icon={<ClipboardList className="w-5 h-5" />}
                   title="No orders placed yet"
@@ -2573,7 +2799,7 @@ export function CustomerPortal({
                     <button
                       type="button"
                       onClick={() => setActiveTab('shop')}
-                      className="h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-semibold"
+                      className="h-9 px-4 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-semibold"
                     >
                       Browse Store
                     </button>
@@ -2590,39 +2816,39 @@ export function CustomerPortal({
                     `Hello ${storeName}, regarding Order ${order.invoice_number} (Total: ${formatINR(order.total_amount)}). Status: ${order.order_status}.`
                   );
                   return (
-                    <div key={order.id} className="bg-white border border-[#E6E2D3] rounded-2xl p-5 space-y-4">
+                    <div key={order.id} className="bg-white border border-[#E4E4E7] rounded-2xl p-5 space-y-4">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
                           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                            <span className="font-mono text-sm font-bold text-[#252B27]">
+                            <span className="font-mono text-sm font-bold text-[#252525]">
                               {order.invoice_number}
                             </span>
-                            <span className="text-[#E6E2D3]">·</span>
+                            <span className="text-[#E4E4E7]">·</span>
                             <StatusText status={order.order_status} />
-                            <span className="text-[#E6E2D3]">·</span>
+                            <span className="text-[#E4E4E7]">·</span>
                             <StatusText status={order.payment_status} />
                           </div>
-                          <p className="text-xs text-[#5A635C] mt-1">
+                          <p className="text-xs text-[#71717A] mt-1">
                             Placed on {formatDateTimeIST(order.created_at)} ·{' '}
                             {order.delivery_type === 'pickup' ? 'Store Pickup' : 'Home Delivery'} ·{' '}
                             {order.payment_method.replace('_', ' / ').toUpperCase()}
                             {order.coupon_code ? ` · Coupon ${order.coupon_code}` : ''}
                           </p>
                           {order.delivery_address && (
-                            <p className="text-xs text-[#5A635C] mt-1">
+                            <p className="text-xs text-[#71717A] mt-1">
                               {order.delivery_address}
                               {order.delivery_distance_km ? ` (${order.delivery_distance_km} km from store)` : ''}
                             </p>
                           )}
                           {order.payment_reference && (
-                            <p className="text-[11px] font-mono text-[#174D35] mt-1">
+                            <p className="text-[11px] font-mono text-[#B91C1C] mt-1">
                               UPI / UTR Ref: <strong>{order.payment_reference}</strong>
                               {order.payment_status === 'Verification Required' && ' (Awaiting store verification)'}
                             </p>
                           )}
                         </div>
                         <div className="text-right">
-                          <p className="text-lg font-bold font-mono tabular-nums text-[#252B27]">
+                          <p className="text-lg font-bold font-mono tabular-nums text-[#252525]">
                             {formatINR(order.total_amount)}
                           </p>
                           <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
@@ -2635,7 +2861,7 @@ export function CustomerPortal({
                                     setUtrModalOrder(order);
                                     setUtrInput(order.payment_reference || '');
                                   }}
-                                  className="inline-flex items-center gap-1 h-8 px-3 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-semibold"
+                                  className="inline-flex items-center gap-1 h-8 px-3 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-semibold"
                                 >
                                   <QrCode className="w-3.5 h-3.5" />
                                   {order.payment_reference ? 'Update UTR' : 'Pay UPI / Submit UTR'}
@@ -2645,7 +2871,7 @@ export function CustomerPortal({
                               href={waShareUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 h-8 px-3 rounded-lg border border-[#39865A]/40 text-xs font-medium text-[#39865A] hover:bg-[#39865A]/10"
+                              className="inline-flex items-center gap-1 h-8 px-3 rounded-lg border border-[#16803C]/40 text-xs font-medium text-[#16803C] hover:bg-[#16803C]/10"
                             >
                               <MessageCircle className="w-3.5 h-3.5" />
                               WhatsApp
@@ -2653,7 +2879,7 @@ export function CustomerPortal({
                             <button
                               type="button"
                               onClick={() => setInvoiceOrder(order)}
-                              className="inline-flex items-center gap-1 h-8 px-3 rounded-lg border border-[#D8D3C2] text-xs font-medium text-[#252B27] hover:bg-[#FAF8F0]"
+                              className="inline-flex items-center gap-1 h-8 px-3 rounded-lg border border-[#D4D4D8] text-xs font-medium text-[#252525] hover:bg-[#F7F7F8]"
                             >
                               <FileText className="w-3.5 h-3.5" />
                               View / Print Bill
@@ -2672,13 +2898,13 @@ export function CustomerPortal({
                       </div>
 
                       {!isCancelled && (
-                        <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 pt-2 border-t border-[#E6E2D3]/70">
+                        <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 pt-2 border-t border-[#E4E4E7]/70">
                           {ORDER_STEPS.map((step, idx) => {
                             const reached = stepIdx >= idx;
                             return (
                               <div key={step} className="space-y-1">
-                                <div className={`h-1.5 rounded-full ${reached ? 'bg-[#174D35]' : 'bg-[#E6E2D3]'}`} />
-                                <p className={`text-[11px] leading-tight ${reached ? 'font-semibold text-[#252B27]' : 'text-[#5A635C]/70'}`}>
+                                <div className={`h-1.5 rounded-full ${reached ? 'bg-[#B91C1C]' : 'bg-[#E4E4E7]'}`} />
+                                <p className={`text-[11px] leading-tight ${reached ? 'font-semibold text-[#252525]' : 'text-[#71717A]/70'}`}>
                                   {step}
                                 </p>
                               </div>
@@ -2687,22 +2913,22 @@ export function CustomerPortal({
                         </div>
                       )}
 
-                      <div className="overflow-x-auto border-t border-[#E6E2D3]/70 pt-3">
+                      <div className="overflow-x-auto border-t border-[#E4E4E7]/70 pt-3">
                         <table className="w-full text-xs">
-                          <tbody className="divide-y divide-[#E6E2D3]/50">
+                          <tbody className="divide-y divide-[#E4E4E7]/50">
                             {(order.items || []).map((it) => (
                               <tr key={it.id}>
-                                <td className="py-1.5 text-[#252B27] font-medium">
+                                <td className="py-1.5 text-[#252525] font-medium">
                                   {it.name}
                                   {it.tamil_name && (
-                                    <span className="text-[#5A635C] font-normal ml-1.5">{it.tamil_name}</span>
+                                    <span className="text-[#71717A] font-normal ml-1.5">{it.tamil_name}</span>
                                   )}
                                 </td>
-                                <td className="py-1.5 text-right font-mono tabular-nums text-[#5A635C] whitespace-nowrap px-3">
+                                <td className="py-1.5 text-right font-mono tabular-nums text-[#71717A] whitespace-nowrap px-3">
                                   {it.weight_label || `${formatNumberIN(it.quantity, 3)} ${it.unit}`} ×{' '}
                                   {formatINR(it.unit_price)}
                                 </td>
-                                <td className="py-1.5 text-right font-mono tabular-nums font-medium text-[#252B27] whitespace-nowrap">
+                                <td className="py-1.5 text-right font-mono tabular-nums font-medium text-[#252525] whitespace-nowrap">
                                   {formatINR(it.line_total)}
                                 </td>
                               </tr>
@@ -2722,18 +2948,18 @@ export function CustomerPortal({
         {activeTab === 'print' && (
           <div className="grid lg:grid-cols-12 gap-6 items-start ds-fade-in">
             <div className="lg:col-span-5 space-y-4">
-              <div className="bg-white border border-[#E6E2D3] rounded-2xl overflow-hidden">
-                <div className="relative h-36 bg-[#174D35]">
+              <div className="bg-white border border-[#E4E4E7] rounded-2xl overflow-hidden">
+                <div className="relative h-36 bg-[#B91C1C]">
                   <img
                     src={STORE_ASSETS.printStation}
                     alt="Dhanam Stores print service desk"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0E2F21]/92 via-[#174D35]/55 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0E2F21]/92 via-[#B91C1C]/55 to-transparent" />
                   <div className="absolute bottom-3 left-4 right-4 text-white">
                     <h1 className="font-editorial text-lg font-semibold">Upload Document for Print &amp; Xerox</h1>
-                    <p className="text-[11px] text-[#F5EDD6]">
+                    <p className="text-[11px] text-[#FEF2F2]">
                       {settings?.printer_model || 'Canon PIXMA G3010'} · A4, Legal &amp; A3 Ink Tank
                     </p>
                   </div>
@@ -2781,12 +3007,12 @@ export function CustomerPortal({
                         }}
                         className={`p-3 rounded-xl border text-left transition-colors disabled:opacity-45 disabled:cursor-not-allowed ${
                           printService === svc.id
-                            ? 'border-[#174D35] bg-[#174D35]/8 text-[#174D35]'
-                            : 'border-[#E6E2D3] hover:border-[#174D35]/40'
+                            ? 'border-[#B91C1C] bg-[#B91C1C]/8 text-[#B91C1C]'
+                            : 'border-[#E4E4E7] hover:border-[#B91C1C]/40'
                         }`}
                       >
                         <p className="font-semibold">{svc.label}</p>
-                        <p className="font-mono tabular-nums text-[#5A635C] mt-0.5">
+                        <p className="font-mono tabular-nums text-[#71717A] mt-0.5">
                           {svc.enabled ? `${formatINR(svc.rate)} / page` : 'Temporarily paused'}
                         </p>
                       </button>
@@ -2795,7 +3021,7 @@ export function CustomerPortal({
 
                   {enabledPaperSizes.length > 0 && (
                     <div>
-                      <label className="block text-xs font-medium text-[#252B27] mb-1">Paper Size</label>
+                      <label className="block text-xs font-medium text-[#252525] mb-1">Paper Size</label>
                       <div className="grid grid-cols-3 gap-2">
                         {enabledPaperSizes.map((ps) => (
                           <button
@@ -2804,8 +3030,8 @@ export function CustomerPortal({
                             onClick={() => setPrintPaperSize(ps.size)}
                             className={`h-8 rounded-lg border text-xs font-semibold ${
                               printPaperSize === ps.size
-                                ? 'border-[#174D35] bg-[#174D35]/8 text-[#174D35]'
-                                : 'border-[#E6E2D3] text-[#5A635C]'
+                                ? 'border-[#B91C1C] bg-[#B91C1C]/8 text-[#B91C1C]'
+                                : 'border-[#E4E4E7] text-[#71717A]'
                             }`}
                           >
                             {ps.size}
@@ -2817,7 +3043,7 @@ export function CustomerPortal({
 
                   {(settings?.print_pricing?.custom_services || []).some((cs) => cs.enabled) && (
                     <div>
-                      <label className="block text-xs font-medium text-[#252B27] mb-1">
+                      <label className="block text-xs font-medium text-[#252525] mb-1">
                         Or Special / Custom Print Service
                       </label>
                       <select
@@ -2834,7 +3060,7 @@ export function CustomerPortal({
                             setPrintOption('custom');
                           }
                         }}
-                        className="w-full h-9 px-2.5 text-xs border border-[#D8D3C2] rounded-lg bg-white"
+                        className="w-full h-9 px-2.5 text-xs border border-[#D4D4D8] rounded-lg bg-white"
                       >
                         <option value="">Use standard service above</option>
                         {(settings?.print_pricing?.custom_services || [])
@@ -2851,11 +3077,11 @@ export function CustomerPortal({
 
                   {printService === 'color_print' && (
                     <div>
-                      <label className="block text-xs font-medium text-[#252B27] mb-1">Colour Quality</label>
+                      <label className="block text-xs font-medium text-[#252525] mb-1">Colour Quality</label>
                       <select
                         value={printOption}
                         onChange={(e) => setPrintOption(e.target.value)}
-                        className="w-full h-9 px-2.5 text-xs border border-[#D8D3C2] rounded-lg bg-white"
+                        className="w-full h-9 px-2.5 text-xs border border-[#D4D4D8] rounded-lg bg-white"
                       >
                         <option value="normal">Normal Colour ({formatINR(settings?.print_pricing?.color_normal ?? 10)}/pg)</option>
                         <option value="hq">High Quality ({formatINR(settings?.print_pricing?.color_high_quality ?? 15)}/pg)</option>
@@ -2866,11 +3092,11 @@ export function CustomerPortal({
 
                   {printService === 'scanning' && (
                     <div>
-                      <label className="block text-xs font-medium text-[#252B27] mb-1">Scan Format</label>
+                      <label className="block text-xs font-medium text-[#252525] mb-1">Scan Format</label>
                       <select
                         value={printOption}
                         onChange={(e) => setPrintOption(e.target.value)}
-                        className="w-full h-9 px-2.5 text-xs border border-[#D8D3C2] rounded-lg bg-white"
+                        className="w-full h-9 px-2.5 text-xs border border-[#D4D4D8] rounded-lg bg-white"
                       >
                         <option value="standard">Standard Image Scan (JPG/PNG)</option>
                         <option value="pdf">
@@ -2881,7 +3107,7 @@ export function CustomerPortal({
                   )}
 
                   <div>
-                    <label className="block text-xs font-medium text-[#252B27] mb-1">
+                    <label className="block text-xs font-medium text-[#252525] mb-1">
                       Document File (PDF, JPG, PNG, WebP — max 20 MB) *
                     </label>
                     <input
@@ -2890,10 +3116,10 @@ export function CustomerPortal({
                       accept=".pdf,image/jpeg,image/png,image/webp"
                       required
                       onChange={(e) => setPrintFile(e.target.files?.[0] || null)}
-                      className="w-full text-xs text-[#5A635C] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-[#FAF8F0] file:text-[#174D35] file:font-semibold hover:file:bg-[#F5EDD6] border border-[#D8D3C2] rounded-lg p-1.5"
+                      className="w-full text-xs text-[#71717A] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-[#F7F7F8] file:text-[#B91C1C] file:font-semibold hover:file:bg-[#FEF2F2] border border-[#D4D4D8] rounded-lg p-1.5"
                     />
                     {printFile && (
-                      <p className="text-[11px] text-[#174D35] mt-1 truncate">
+                      <p className="text-[11px] text-[#B91C1C] mt-1 truncate">
                         Selected: {printFile.name} ({(printFile.size / 1024).toFixed(0)} KB)
                       </p>
                     )}
@@ -2901,31 +3127,31 @@ export function CustomerPortal({
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-medium text-[#252B27] mb-1">Pages</label>
+                      <label className="block text-xs font-medium text-[#252525] mb-1">Pages</label>
                       <input
                         type="number"
                         min={1}
                         max={2000}
                         value={printPages}
                         onChange={(e) => setPrintPages(Math.max(1, Number(e.target.value) || 1))}
-                        className="w-full h-9 px-3 text-sm font-mono border border-[#D8D3C2] rounded-lg"
+                        className="w-full h-9 px-3 text-sm font-mono border border-[#D4D4D8] rounded-lg"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-[#252B27] mb-1">Copies</label>
+                      <label className="block text-xs font-medium text-[#252525] mb-1">Copies</label>
                       <input
                         type="number"
                         min={1}
                         max={500}
                         value={printCopies}
                         onChange={(e) => setPrintCopies(Math.max(1, Number(e.target.value) || 1))}
-                        className="w-full h-9 px-3 text-sm font-mono border border-[#D8D3C2] rounded-lg"
+                        className="w-full h-9 px-3 text-sm font-mono border border-[#D4D4D8] rounded-lg"
                       />
                     </div>
                   </div>
 
                   {(printService === 'bw_print' || printService === 'xerox' || printService === 'color_print') && (
-                    <label className="flex items-center gap-2 text-xs text-[#252B27] cursor-pointer">
+                    <label className="flex items-center gap-2 text-xs text-[#252525] cursor-pointer">
                       <input
                         type="checkbox"
                         checked={printDuplex}
@@ -2935,25 +3161,25 @@ export function CustomerPortal({
                             setPrintOption(e.target.checked ? 'double' : 'single');
                           }
                         }}
-                        className="rounded border-[#D8D3C2] accent-[#174D35]"
+                        className="rounded border-[#D4D4D8] accent-[#B91C1C]"
                       />
                       Double-sided (front &amp; back)
                     </label>
                   )}
 
                   <div>
-                    <label className="block text-xs font-medium text-[#252B27] mb-1">Instructions (optional)</label>
+                    <label className="block text-xs font-medium text-[#252525] mb-1">Instructions (optional)</label>
                     <textarea
                       rows={2}
                       value={printNotes}
                       onChange={(e) => setPrintNotes(e.target.value)}
                       placeholder="e.g., Print pages 1–4 only, spiral binding"
-                      className="w-full px-3 py-2 text-xs border border-[#D8D3C2] rounded-lg resize-none"
+                      className="w-full px-3 py-2 text-xs border border-[#D4D4D8] rounded-lg resize-none"
                     />
                   </div>
 
-                  <div className="pt-2 border-t border-[#E6E2D3] space-y-1 text-xs">
-                    <div className="flex items-center justify-between text-[#5A635C]">
+                  <div className="pt-2 border-t border-[#E4E4E7] space-y-1 text-xs">
+                    <div className="flex items-center justify-between text-[#71717A]">
                       <span>
                         Rate ({printPaperSize}): <span className="font-mono">{formatINR(printQuote.unitRate)}</span>/page
                         {printQuote.bulkApplied ? ' (Bulk discount)' : ''}
@@ -2961,8 +3187,8 @@ export function CustomerPortal({
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-[#5A635C]">Estimated Total</span>
-                      <span className="text-base font-bold font-mono tabular-nums text-[#252B27]">
+                      <span className="text-[#71717A]">Estimated Total</span>
+                      <span className="text-base font-bold font-mono tabular-nums text-[#252525]">
                         {formatINR(printQuote.total)}
                       </span>
                     </div>
@@ -2971,7 +3197,7 @@ export function CustomerPortal({
                   <button
                     type="submit"
                     disabled={uploadingPrint}
-                    className="w-full inline-flex items-center justify-center gap-2 h-10 rounded-lg bg-[#174D35] hover:bg-[#113B29] disabled:opacity-60 text-white text-xs font-semibold transition-colors"
+                    className="w-full inline-flex items-center justify-center gap-2 h-10 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] disabled:opacity-60 text-white text-xs font-semibold transition-colors"
                   >
                     <Upload className="w-3.5 h-3.5" />
                     {uploadingPrint ? 'Uploading document...' : 'Submit Print Request'}
@@ -2980,10 +3206,10 @@ export function CustomerPortal({
               </div>
             </div>
 
-            <div className="lg:col-span-7 bg-white border border-[#E6E2D3] rounded-2xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-[#E6E2D3]">
-                <h2 className="font-editorial text-base font-semibold text-[#252B27]">My Print Requests</h2>
-                <p className="text-xs text-[#5A635C] mt-0.5">Real-time status from the print desk queue</p>
+            <div className="lg:col-span-7 bg-white border border-[#E4E4E7] rounded-2xl overflow-hidden">
+              <div className="px-5 py-4 border-b border-[#E4E4E7]">
+                <h2 className="font-editorial text-base font-semibold text-[#252525]">My Print Requests</h2>
+                <p className="text-xs text-[#71717A] mt-0.5">Real-time status from the print desk queue</p>
               </div>
               {printRequests.length === 0 ? (
                 <EmptyState
@@ -2992,19 +3218,19 @@ export function CustomerPortal({
                   description="Upload a PDF or photo on the left to queue a printout."
                 />
               ) : (
-                <div className="divide-y divide-[#E6E2D3]/60">
+                <div className="divide-y divide-[#E4E4E7]/60">
                   {printRequests.map((req) => (
                     <div key={req.id} className="p-4 flex flex-wrap items-start justify-between gap-3 text-xs">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono font-semibold text-[#252B27]">{req.request_code}</span>
-                          <span className="text-[#E6E2D3]">·</span>
+                          <span className="font-mono font-semibold text-[#252525]">{req.request_code}</span>
+                          <span className="text-[#E4E4E7]">·</span>
                           <StatusText status={req.status} />
-                          <span className="text-[#E6E2D3]">·</span>
+                          <span className="text-[#E4E4E7]">·</span>
                           <StatusText status={req.payment_status} />
                         </div>
-                        <p className="text-[#252B27] font-medium mt-1 truncate">{req.file_name || 'Document'}</p>
-                        <p className="text-[#5A635C] mt-0.5">
+                        <p className="text-[#252525] font-medium mt-1 truncate">{req.file_name || 'Document'}</p>
+                        <p className="text-[#71717A] mt-0.5">
                           {req.custom_service_name ||
                             (req.service_type === 'color_print'
                               ? 'Colour'
@@ -3016,9 +3242,9 @@ export function CustomerPortal({
                           {req.paper_size || 'A4'} · {req.page_count}p × {req.copies} copies {req.duplex ? '· Duplex' : ''} ·{' '}
                           {formatDateTimeIST(req.created_at)}
                         </p>
-                        {req.notes && <p className="text-[#5A635C] mt-1">{req.notes}</p>}
+                        {req.notes && <p className="text-[#71717A] mt-1">{req.notes}</p>}
                       </div>
-                      <p className="font-mono font-bold text-sm text-[#252B27] tabular-nums shrink-0">
+                      <p className="font-mono font-bold text-sm text-[#252525] tabular-nums shrink-0">
                         {formatINR(req.total_amount)}
                       </p>
                     </div>
@@ -3032,56 +3258,56 @@ export function CustomerPortal({
         {/* REQUEST UNAVAILABLE PRODUCT TAB */}
         {activeTab === 'request' && (
           <div className="grid lg:grid-cols-12 gap-6 items-start ds-fade-in">
-            <div className="lg:col-span-5 bg-white border border-[#E6E2D3] rounded-2xl p-5">
-              <h1 className="font-editorial text-lg font-semibold text-[#252B27]">Request an Unavailable Product</h1>
-              <p className="text-xs text-[#5A635C] mt-1">
+            <div className="lg:col-span-5 bg-white border border-[#E4E4E7] rounded-2xl p-5">
+              <h1 className="font-editorial text-lg font-semibold text-[#252525]">Request an Unavailable Product</h1>
+              <p className="text-xs text-[#71717A] mt-1">
                 Can&apos;t find an item, brand, or pack size? Tell us and we&apos;ll notify you when it arrives.
               </p>
               <form onSubmit={handleSubmitProductRequest} className="mt-4 space-y-3.5">
                 <div>
-                  <label className="block text-xs font-medium text-[#252B27] mb-1">Product Name *</label>
+                  <label className="block text-xs font-medium text-[#252525] mb-1">Product Name *</label>
                   <input
                     type="text"
                     required
                     value={reqName}
                     onChange={(e) => setReqName(e.target.value)}
                     placeholder="e.g., Ponni Boiled Rice / Aavin Ghee"
-                    className="w-full h-9 px-3 text-sm border border-[#D8D3C2] rounded-lg"
+                    className="w-full h-9 px-3 text-sm border border-[#D4D4D8] rounded-lg"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#252B27] mb-1">Brand / Pack Details</label>
+                  <label className="block text-xs font-medium text-[#252525] mb-1">Brand / Pack Details</label>
                   <textarea
                     rows={2}
                     value={reqDetails}
                     onChange={(e) => setReqDetails(e.target.value)}
                     placeholder="Preferred brand, flavour, or notes"
-                    className="w-full px-3 py-2 text-xs border border-[#D8D3C2] rounded-lg resize-none"
+                    className="w-full px-3 py-2 text-xs border border-[#D4D4D8] rounded-lg resize-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#252B27] mb-1">Quantity Needed</label>
+                  <label className="block text-xs font-medium text-[#252525] mb-1">Quantity Needed</label>
                   <input
                     type="text"
                     value={reqQty}
                     onChange={(e) => setReqQty(e.target.value)}
                     placeholder="e.g., 25 kg bag or 2 packs"
-                    className="w-full h-9 px-3 text-sm border border-[#D8D3C2] rounded-lg"
+                    className="w-full h-9 px-3 text-sm border border-[#D4D4D8] rounded-lg"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={submittingReq}
-                  className="w-full h-10 rounded-lg bg-[#174D35] hover:bg-[#113B29] disabled:opacity-60 text-white text-xs font-semibold transition-colors"
+                  className="w-full h-10 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] disabled:opacity-60 text-white text-xs font-semibold transition-colors"
                 >
                   {submittingReq ? 'Sending request...' : 'Submit Product Request'}
                 </button>
               </form>
             </div>
 
-            <div className="lg:col-span-7 bg-white border border-[#E6E2D3] rounded-2xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-[#E6E2D3]">
-                <h2 className="font-editorial text-base font-semibold text-[#252B27]">Your Requested Items</h2>
+            <div className="lg:col-span-7 bg-white border border-[#E4E4E7] rounded-2xl overflow-hidden">
+              <div className="px-5 py-4 border-b border-[#E4E4E7]">
+                <h2 className="font-editorial text-base font-semibold text-[#252525]">Your Requested Items</h2>
               </div>
               {productRequests.length === 0 ? (
                 <EmptyState
@@ -3090,18 +3316,18 @@ export function CustomerPortal({
                   description="Your submitted item requests and availability updates will appear here."
                 />
               ) : (
-                <div className="divide-y divide-[#E6E2D3]/60">
+                <div className="divide-y divide-[#E4E4E7]/60">
                   {productRequests.map((r) => (
                     <div key={r.id} className="p-4 flex items-start justify-between gap-3 text-xs">
                       <div>
-                        <p className="font-semibold text-[#252B27]">{r.product_name}</p>
+                        <p className="font-semibold text-[#252525]">{r.product_name}</p>
                         {(r.brand_or_details || r.quantity_needed) && (
-                          <p className="text-[#5A635C] mt-0.5">
+                          <p className="text-[#71717A] mt-0.5">
                             {[r.brand_or_details, r.quantity_needed ? `Qty: ${r.quantity_needed}` : ''].filter(Boolean).join(' · ')}
                           </p>
                         )}
-                        {r.admin_notes && <p className="text-[#174D35] mt-1">Store note: {r.admin_notes}</p>}
-                        <p className="text-[11px] text-[#5A635C]/75 mt-1">{formatDateTimeIST(r.created_at)}</p>
+                        {r.admin_notes && <p className="text-[#B91C1C] mt-1">Store note: {r.admin_notes}</p>}
+                        <p className="text-[11px] text-[#71717A]/75 mt-1">{formatDateTimeIST(r.created_at)}</p>
                       </div>
                       <StatusText status={r.status} />
                     </div>
@@ -3117,47 +3343,47 @@ export function CustomerPortal({
           <div className="space-y-6 ds-fade-in">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h1 className="font-editorial text-2xl font-semibold text-[#252B27]">Account, Addresses &amp; Credit Statement</h1>
-                <p className="text-xs text-[#5A635C] mt-0.5">
-                  {user?.email} · {user?.mobile} · Tier: <span className="capitalize font-medium text-[#252B27]">{user?.pricing_tier || 'retail'}</span>
+                <h1 className="font-editorial text-2xl font-semibold text-[#252525]">Account, Addresses &amp; Credit Statement</h1>
+                <p className="text-xs text-[#71717A] mt-0.5">
+                  {user?.email} · {user?.mobile} · Tier: <span className="capitalize font-medium text-[#252525]">{user?.pricing_tier || 'retail'}</span>
                 </p>
               </div>
               <a
                 href={`tel:${storePhone}`}
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-[#D8D3C2] bg-white text-xs font-semibold text-[#252B27] hover:bg-[#FAF8F0]"
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-[#D4D4D8] bg-white text-xs font-semibold text-[#252525] hover:bg-[#F7F7F8]"
               >
-                <Phone className="w-3.5 h-3.5 text-[#39865A]" />
+                <Phone className="w-3.5 h-3.5 text-[#16803C]" />
                 Call Store ({storePhone})
               </a>
             </div>
 
             {ledgerData && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="bg-white border border-[#E6E2D3] rounded-2xl p-4">
-                  <p className="text-xs text-[#5A635C] flex items-center gap-1.5">
-                    <CreditCard className="w-3.5 h-3.5 text-[#174D35]" /> Store Credit Due
+                <div className="bg-white border border-[#E4E4E7] rounded-2xl p-4">
+                  <p className="text-xs text-[#71717A] flex items-center gap-1.5">
+                    <CreditCard className="w-3.5 h-3.5 text-[#B91C1C]" /> Store Credit Due
                   </p>
-                  <p className="text-xl font-bold font-mono tabular-nums text-[#252B27] mt-1">
+                  <p className="text-xl font-bold font-mono tabular-nums text-[#252525] mt-1">
                     {formatINR(ledgerData.customer.outstanding_balance)}
                   </p>
                   {ledgerData.customer.credit_due_date && (
                     <p className="text-[11px] text-[#9F7318] mt-0.5">Due date: {formatDateIST(ledgerData.customer.credit_due_date)}</p>
                   )}
                 </div>
-                <div className="bg-white border border-[#E6E2D3] rounded-2xl p-4">
-                  <p className="text-xs text-[#5A635C] flex items-center gap-1.5">
-                    <Droplets className="w-3.5 h-3.5 text-[#39865A]" /> Pending Empty 20L Cans
+                <div className="bg-white border border-[#E4E4E7] rounded-2xl p-4">
+                  <p className="text-xs text-[#71717A] flex items-center gap-1.5">
+                    <Droplets className="w-3.5 h-3.5 text-[#16803C]" /> Pending Empty 20L Cans
                   </p>
-                  <p className="text-xl font-bold font-mono tabular-nums text-[#252B27] mt-1">
+                  <p className="text-xl font-bold font-mono tabular-nums text-[#252525] mt-1">
                     {ledgerData.customer.water_pending_cans} cans
                   </p>
-                  <p className="text-[11px] text-[#5A635C] mt-0.5">
+                  <p className="text-[11px] text-[#71717A] mt-0.5">
                     Deposit held: {formatINR(ledgerData.customer.water_deposit_held)}
                   </p>
                 </div>
-                <div className="bg-white border border-[#E6E2D3] rounded-2xl p-4">
-                  <p className="text-xs text-[#5A635C]">Water Supply Balance</p>
-                  <p className="text-xl font-bold font-mono tabular-nums text-[#252B27] mt-1">
+                <div className="bg-white border border-[#E4E4E7] rounded-2xl p-4">
+                  <p className="text-xs text-[#71717A]">Water Supply Balance</p>
+                  <p className="text-xl font-bold font-mono tabular-nums text-[#252525] mt-1">
                     {formatINR(ledgerData.customer.water_balance)}
                   </p>
                 </div>
@@ -3166,86 +3392,86 @@ export function CustomerPortal({
 
             <div className="grid lg:grid-cols-2 gap-6 items-start">
               <div className="space-y-6">
-                <form onSubmit={handleSaveProfile} className="bg-white border border-[#E6E2D3] rounded-2xl p-5 space-y-3.5">
-                  <h2 className="font-editorial text-base font-semibold text-[#252B27]">Profile Details</h2>
+                <form onSubmit={handleSaveProfile} className="bg-white border border-[#E4E4E7] rounded-2xl p-5 space-y-3.5">
+                  <h2 className="font-editorial text-base font-semibold text-[#252525]">Profile Details</h2>
                   <div>
-                    <label className="block text-xs font-medium text-[#252B27] mb-1">Full Name</label>
+                    <label className="block text-xs font-medium text-[#252525] mb-1">Full Name</label>
                     <input
                       type="text"
                       required
                       value={profName}
                       onChange={(e) => setProfName(e.target.value)}
-                      className="w-full h-9 px-3 text-sm border border-[#D8D3C2] rounded-lg"
+                      className="w-full h-9 px-3 text-sm border border-[#D4D4D8] rounded-lg"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#252B27] mb-1">Mobile Number</label>
+                    <label className="block text-xs font-medium text-[#252525] mb-1">Mobile Number</label>
                     <input
                       type="tel"
                       required
                       value={profMobile}
                       onChange={(e) => setProfMobile(e.target.value)}
-                      className="w-full h-9 px-3 text-sm font-mono border border-[#D8D3C2] rounded-lg"
+                      className="w-full h-9 px-3 text-sm font-mono border border-[#D4D4D8] rounded-lg"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#252B27] mb-1">Default Address</label>
+                    <label className="block text-xs font-medium text-[#252525] mb-1">Default Address</label>
                     <textarea
                       rows={2}
                       value={profAddress}
                       onChange={(e) => setProfAddress(e.target.value)}
-                      className="w-full px-3 py-2 text-xs border border-[#D8D3C2] rounded-lg resize-none"
+                      className="w-full px-3 py-2 text-xs border border-[#D4D4D8] rounded-lg resize-none"
                     />
                   </div>
-                  <label className="flex items-center gap-2 text-xs text-[#252B27] cursor-pointer">
+                  <label className="flex items-center gap-2 text-xs text-[#252525] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={profConsent}
                       onChange={(e) => setProfConsent(e.target.checked)}
-                      className="rounded border-[#D8D3C2] accent-[#174D35]"
+                      className="rounded border-[#D4D4D8] accent-[#B91C1C]"
                     />
                     Receive order and print status notifications
                   </label>
                   <button
                     type="submit"
                     disabled={savingProfile}
-                    className="h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] disabled:opacity-60 text-white text-xs font-semibold transition-colors"
+                    className="h-9 px-4 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] disabled:opacity-60 text-white text-xs font-semibold transition-colors"
                   >
                     {savingProfile ? 'Saving...' : 'Save Profile'}
                   </button>
                 </form>
 
                 {/* Change Password */}
-                <form onSubmit={handleChangePassword} className="bg-white border border-[#E6E2D3] rounded-2xl p-5 space-y-3.5">
+                <form onSubmit={handleChangePassword} className="bg-white border border-[#E4E4E7] rounded-2xl p-5 space-y-3.5">
                   <div className="flex items-center gap-2">
-                    <Lock className="w-4 h-4 text-[#D5A642]" />
-                    <h2 className="font-editorial text-base font-semibold text-[#252B27]">Change Password</h2>
+                    <Lock className="w-4 h-4 text-[#D97706]" />
+                    <h2 className="font-editorial text-base font-semibold text-[#252525]">Change Password</h2>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#252B27] mb-1">Current Password</label>
+                    <label className="block text-xs font-medium text-[#252525] mb-1">Current Password</label>
                     <input
                       type="password"
                       required
                       value={currPwd}
                       onChange={(e) => setCurrPwd(e.target.value)}
-                      className="w-full h-9 px-3 text-xs border border-[#D8D3C2] rounded-lg"
+                      className="w-full h-9 px-3 text-xs border border-[#D4D4D8] rounded-lg"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#252B27] mb-1">New Password (min 6 characters)</label>
+                    <label className="block text-xs font-medium text-[#252525] mb-1">New Password (min 6 characters)</label>
                     <input
                       type="password"
                       required
                       minLength={6}
                       value={newPwd}
                       onChange={(e) => setNewPwd(e.target.value)}
-                      className="w-full h-9 px-3 text-xs border border-[#D8D3C2] rounded-lg"
+                      className="w-full h-9 px-3 text-xs border border-[#D4D4D8] rounded-lg"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={changingPwd}
-                    className="h-9 px-4 rounded-lg bg-[#252B27] hover:bg-[#174D35] disabled:opacity-60 text-white text-xs font-semibold transition-colors"
+                    className="h-9 px-4 rounded-lg bg-[#252525] hover:bg-[#B91C1C] disabled:opacity-60 text-white text-xs font-semibold transition-colors"
                   >
                     {changingPwd ? 'Updating...' : 'Update Password'}
                   </button>
@@ -3253,25 +3479,25 @@ export function CustomerPortal({
               </div>
 
               {/* Saved Delivery Addresses */}
-              <div className="bg-white border border-[#E6E2D3] rounded-2xl p-5 space-y-4">
-                <h2 className="font-editorial text-base font-semibold text-[#252B27]">Saved Delivery Addresses</h2>
+              <div className="bg-white border border-[#E4E4E7] rounded-2xl p-5 space-y-4">
+                <h2 className="font-editorial text-base font-semibold text-[#252525]">Saved Delivery Addresses</h2>
                 {addresses.length > 0 && (
                   <div className="space-y-2">
                     {addresses.map((addr) => (
-                      <div key={addr.id} className="p-3 rounded-xl border border-[#E6E2D3] bg-[#FAF8F0]/50 flex items-start justify-between gap-2 text-xs">
+                      <div key={addr.id} className="p-3 rounded-xl border border-[#E4E4E7] bg-[#F7F7F8]/50 flex items-start justify-between gap-2 text-xs">
                         <div>
-                          <p className="font-semibold text-[#252B27]">
-                            {addr.label} {addr.is_default ? <span className="text-[#174D35] font-normal">· Default</span> : null}
+                          <p className="font-semibold text-[#252525]">
+                            {addr.label} {addr.is_default ? <span className="text-[#B91C1C] font-normal">· Default</span> : null}
                           </p>
-                          <p className="text-[#5A635C] mt-0.5">{addr.address_line}</p>
+                          <p className="text-[#71717A] mt-0.5">{addr.address_line}</p>
                           {(addr.landmark || addr.pincode) && (
-                            <p className="text-[#5A635C]/80 mt-0.5">{[addr.landmark, addr.pincode].filter(Boolean).join(' · ')}</p>
+                            <p className="text-[#71717A]/80 mt-0.5">{[addr.landmark, addr.pincode].filter(Boolean).join(' · ')}</p>
                           )}
                         </div>
                         <button
                           type="button"
                           onClick={() => handleDeleteAddress(addr.id)}
-                          className="p-1.5 text-[#5A635C] hover:text-red-600"
+                          className="p-1.5 text-[#71717A] hover:text-red-600"
                           aria-label="Delete address"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -3281,14 +3507,14 @@ export function CustomerPortal({
                   </div>
                 )}
 
-                <form onSubmit={handleAddAddress} className="space-y-2.5 pt-2 border-t border-[#E6E2D3]">
+                <form onSubmit={handleAddAddress} className="space-y-2.5 pt-2 border-t border-[#E4E4E7]">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-xs font-medium text-[#252B27]">Add new address</p>
+                    <p className="text-xs font-medium text-[#252525]">Add new address</p>
                     <div className="flex items-center gap-3">
                       <button
                         type="button"
                         onClick={() => setShowSavedAddrMap((v) => !v)}
-                        className="text-[11px] font-medium text-[#5A635C] hover:text-[#174D35]"
+                        className="text-[11px] font-medium text-[#71717A] hover:text-[#B91C1C]"
                       >
                         {showSavedAddrMap ? 'Hide Map' : 'Pin on Map'}
                       </button>
@@ -3296,7 +3522,7 @@ export function CustomerPortal({
                         type="button"
                         onClick={handleCaptureSavedAddressLocation}
                         disabled={locatingAddr}
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#174D35] hover:underline"
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#B91C1C] hover:underline"
                       >
                         <MapPin className="w-3 h-3" />
                         {locatingAddr ? 'Detecting GPS...' : newAddrLat ? `GPS (${newAddrLat}, ${newAddrLng})` : 'Pin Current GPS'}
@@ -3318,8 +3544,8 @@ export function CustomerPortal({
                   />
 
                   {addrDetectedPreview && (
-                    <div className="p-2.5 rounded-lg bg-[#FAF8F0] border border-[#E6E2D3] text-[11px] space-y-1.5">
-                      <p className="text-[#174D35] leading-snug">
+                    <div className="p-2.5 rounded-lg bg-[#F7F7F8] border border-[#E4E4E7] text-[11px] space-y-1.5">
+                      <p className="text-[#B91C1C] leading-snug">
                         <strong>Detected location:</strong> {addrDetectedPreview}
                       </p>
                       <div className="flex gap-2">
@@ -3329,11 +3555,11 @@ export function CustomerPortal({
                             setNewAddrLine(addrDetectedPreview);
                             setAddrDetectedPreview('');
                           }}
-                          className="h-6 px-2 rounded bg-[#174D35] text-white font-medium"
+                          className="h-6 px-2 rounded bg-[#B91C1C] text-white font-medium"
                         >
                           Use Detected Address
                         </button>
-                        <button type="button" onClick={() => setAddrDetectedPreview('')} className="text-[#5A635C] hover:underline">
+                        <button type="button" onClick={() => setAddrDetectedPreview('')} className="text-[#71717A] hover:underline">
                           Dismiss
                         </button>
                       </div>
@@ -3346,14 +3572,14 @@ export function CustomerPortal({
                       value={newAddrLabel}
                       onChange={(e) => setNewAddrLabel(e.target.value)}
                       placeholder="Label (Home / Shop)"
-                      className="h-9 px-3 text-xs border border-[#D8D3C2] rounded-lg"
+                      className="h-9 px-3 text-xs border border-[#D4D4D8] rounded-lg"
                     />
                     <input
                       type="text"
                       value={newAddrPin}
                       onChange={(e) => setNewAddrPin(e.target.value)}
                       placeholder="Pincode"
-                      className="h-9 px-3 text-xs font-mono border border-[#D8D3C2] rounded-lg"
+                      className="h-9 px-3 text-xs font-mono border border-[#D4D4D8] rounded-lg"
                     />
                   </div>
                   <input
@@ -3362,14 +3588,14 @@ export function CustomerPortal({
                     value={newAddrLine}
                     onChange={(e) => setNewAddrLine(e.target.value)}
                     placeholder="Door no., street, area"
-                    className="w-full h-9 px-3 text-xs border border-[#D8D3C2] rounded-lg"
+                    className="w-full h-9 px-3 text-xs border border-[#D4D4D8] rounded-lg"
                   />
                   <input
                     type="text"
                     value={newAddrLandmark}
                     onChange={(e) => setNewAddrLandmark(e.target.value)}
                     placeholder="Landmark (optional)"
-                    className="w-full h-9 px-3 text-xs border border-[#D8D3C2] rounded-lg"
+                    className="w-full h-9 px-3 text-xs border border-[#D4D4D8] rounded-lg"
                   />
                   {showSavedAddrMap && (
                     <DeliveryPinMap
@@ -3384,7 +3610,7 @@ export function CustomerPortal({
                   <button
                     type="submit"
                     disabled={addingAddr}
-                    className="h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-semibold transition-colors"
+                    className="h-9 px-4 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-semibold transition-colors"
                   >
                     {addingAddr ? 'Adding...' : 'Save Address'}
                   </button>
@@ -3393,18 +3619,18 @@ export function CustomerPortal({
             </div>
 
             {wishlistProducts.length > 0 && (
-              <div className="bg-white border border-[#E6E2D3] rounded-2xl overflow-hidden">
-                <div className="px-5 py-3.5 border-b border-[#E6E2D3]">
-                  <h2 className="font-editorial text-base font-semibold text-[#252B27]">
+              <div className="bg-white border border-[#E4E4E7] rounded-2xl overflow-hidden">
+                <div className="px-5 py-3.5 border-b border-[#E4E4E7]">
+                  <h2 className="font-editorial text-base font-semibold text-[#252525]">
                     Saved Wishlist ({wishlistProducts.length})
                   </h2>
                 </div>
-                <div className="divide-y divide-[#E6E2D3]/60">
+                <div className="divide-y divide-[#E4E4E7]/60">
                   {wishlistProducts.map((p) => (
                     <div key={p.id} className="px-5 py-3 flex items-center justify-between gap-3 text-xs">
                       <div className="min-w-0">
-                        <p className="font-medium text-[#252B27] truncate">{p.english_name}</p>
-                        <p className="text-[#5A635C] font-mono tabular-nums">
+                        <p className="font-medium text-[#252525] truncate">{p.english_name}</p>
+                        <p className="text-[#71717A] font-mono tabular-nums">
                           {formatINR(p.selling_price)} / {p.unit}
                         </p>
                       </div>
@@ -3413,14 +3639,14 @@ export function CustomerPortal({
                           type="button"
                           disabled={p.stock_quantity <= 0}
                           onClick={() => addProductToCart(p, 1)}
-                          className="h-8 px-3 rounded-lg bg-[#174D35] hover:bg-[#113B29] disabled:bg-[#F3EFE0] text-white font-semibold"
+                          className="h-8 px-3 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] disabled:bg-[#F4F4F5] text-white font-semibold"
                         >
                           Add to Cart
                         </button>
                         <button
                           type="button"
                           onClick={() => toggleWishlist(p.id)}
-                          className="p-1.5 text-[#5A635C] hover:text-red-600"
+                          className="p-1.5 text-[#71717A] hover:text-red-600"
                           aria-label="Remove from wishlist"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -3433,14 +3659,14 @@ export function CustomerPortal({
             )}
 
             {/* Credit Ledger Statement */}
-            <div className="bg-white border border-[#E6E2D3] rounded-2xl overflow-hidden">
-              <div className="px-5 py-3.5 border-b border-[#E6E2D3] flex items-center justify-between">
-                <h2 className="font-editorial text-base font-semibold text-[#252B27]">Credit &amp; Payment Ledger</h2>
+            <div className="bg-white border border-[#E4E4E7] rounded-2xl overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-[#E4E4E7] flex items-center justify-between">
+                <h2 className="font-editorial text-base font-semibold text-[#252525]">Credit &amp; Payment Ledger</h2>
                 {ledgerData && ledgerData.entries.length > 0 && (
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#174D35] hover:underline no-print"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#B91C1C] hover:underline no-print"
                   >
                     <Printer className="w-3.5 h-3.5" />
                     Print Statement
@@ -3457,7 +3683,7 @@ export function CustomerPortal({
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="bg-[#FAF8F0] border-b border-[#E6E2D3] text-[#5A635C]">
+                      <tr className="bg-[#F7F7F8] border-b border-[#E4E4E7] text-[#71717A]">
                         <th className="py-2.5 px-4 text-left font-medium">Date &amp; Time (IST)</th>
                         <th className="py-2.5 px-4 text-left font-medium">Type</th>
                         <th className="py-2.5 px-4 text-left font-medium">Method / Ref</th>
@@ -3465,28 +3691,28 @@ export function CustomerPortal({
                         <th className="py-2.5 px-4 text-right font-medium">Balance After</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E6E2D3]/60">
+                    <tbody className="divide-y divide-[#E4E4E7]/60">
                       {ledgerData.entries.map((entry) => {
                         const isPayment = entry.entry_type.includes('payment');
                         return (
                           <tr key={entry.id}>
-                            <td className="py-2.5 px-4 text-[#5A635C] whitespace-nowrap">{formatDateTimeIST(entry.created_at)}</td>
-                            <td className="py-2.5 px-4 font-medium text-[#252B27] capitalize">
+                            <td className="py-2.5 px-4 text-[#71717A] whitespace-nowrap">{formatDateTimeIST(entry.created_at)}</td>
+                            <td className="py-2.5 px-4 font-medium text-[#252525] capitalize">
                               {entry.entry_type.replace('_', ' ')}
-                              {entry.notes && <span className="block text-[11px] font-normal text-[#5A635C]">{entry.notes}</span>}
+                              {entry.notes && <span className="block text-[11px] font-normal text-[#71717A]">{entry.notes}</span>}
                             </td>
-                            <td className="py-2.5 px-4 text-[#5A635C] font-mono">
+                            <td className="py-2.5 px-4 text-[#71717A] font-mono">
                               {entry.payment_method} {entry.reference_no ? `· ${entry.reference_no}` : ''}
                             </td>
                             <td
                               className={`py-2.5 px-4 text-right font-mono tabular-nums font-semibold whitespace-nowrap ${
-                                isPayment ? 'text-[#39865A]' : 'text-[#9F7318]'
+                                isPayment ? 'text-[#16803C]' : 'text-[#9F7318]'
                               }`}
                             >
                               {isPayment ? '-' : '+'}
                               {formatINR(entry.amount)}
                             </td>
-                            <td className="py-2.5 px-4 text-right font-mono tabular-nums text-[#252B27] whitespace-nowrap">
+                            <td className="py-2.5 px-4 text-right font-mono tabular-nums text-[#252525] whitespace-nowrap">
                               {formatINR(entry.balance_after)}
                             </td>
                           </tr>
@@ -3503,14 +3729,14 @@ export function CustomerPortal({
 
       {/* Mobile Bottom Navigation Bar (Home, Categories, Search, Cart, Account) */}
       <nav
-        className="md:hidden fixed bottom-0 inset-x-0 h-[56px] bg-white border-t border-[#E6E2D3] grid grid-cols-5 z-30 no-print"
+        className="md:hidden fixed bottom-0 inset-x-0 h-[56px] bg-white border-t border-[#E4E4E7] grid grid-cols-5 z-30 no-print"
         aria-label="Mobile storefront navigation"
       >
         <button
           type="button"
           onClick={() => setActiveTab('shop')}
           className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold ${
-            activeTab === 'shop' ? 'text-[#174D35]' : 'text-[#5A635C]'
+            activeTab === 'shop' ? 'text-[#B91C1C]' : 'text-[#71717A]'
           }`}
         >
           <Home className="w-4 h-4" />
@@ -3522,7 +3748,7 @@ export function CustomerPortal({
             setActiveTab('shop');
             setTimeout(() => categoriesSectionRef.current?.scrollIntoView({ behavior: 'smooth' }), 60);
           }}
-          className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#5A635C]"
+          className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#71717A]"
         >
           <LayoutGrid className="w-4 h-4" />
           <span>Categories</span>
@@ -3533,7 +3759,7 @@ export function CustomerPortal({
             setActiveTab('shop');
             setTimeout(() => searchInputRef.current?.focus(), 60);
           }}
-          className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#5A635C]"
+          className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#71717A]"
         >
           <Search className="w-4 h-4" />
           <span>Search</span>
@@ -3541,16 +3767,16 @@ export function CustomerPortal({
         <button
           type="button"
           onClick={() => setCartOpen(true)}
-          className="relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#174D35]"
+          className="relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#B91C1C]"
         >
-          <ShoppingBag className="w-4 h-4 text-[#D5A642]" />
+          <ShoppingBag className="w-4 h-4 text-[#D97706]" />
           <span>Cart{cart.length > 0 ? ` (${cart.length})` : ''}</span>
         </button>
         <button
           type="button"
           onClick={() => navigateTab('account')}
           className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold ${
-            activeTab === 'account' ? 'text-[#174D35]' : 'text-[#5A635C]'
+            activeTab === 'account' ? 'text-[#B91C1C]' : 'text-[#71717A]'
           }`}
         >
           <User className="w-4 h-4" />
@@ -3582,17 +3808,17 @@ export function CustomerPortal({
                     addProductToCart(weightProduct, preset.qty, preset.label);
                     setWeightProduct(null);
                   }}
-                  className="p-3 rounded-xl border border-[#E6E2D3] hover:border-[#174D35] hover:bg-[#FAF8F0] disabled:opacity-40 text-center transition-colors"
+                  className="p-3 rounded-xl border border-[#E4E4E7] hover:border-[#B91C1C] hover:bg-[#F7F7F8] disabled:opacity-40 text-center transition-colors"
                 >
-                  <p className="text-sm font-semibold text-[#252B27]">{preset.label}</p>
-                  <p className="text-xs font-mono tabular-nums text-[#174D35] mt-0.5">
+                  <p className="text-sm font-semibold text-[#252525]">{preset.label}</p>
+                  <p className="text-xs font-mono tabular-nums text-[#B91C1C] mt-0.5">
                     {formatINR(weightProduct.selling_price * preset.qty)}
                   </p>
                 </button>
               ))}
             </div>
-            <div className="pt-3 border-t border-[#E6E2D3] space-y-2">
-              <label className="block text-xs font-medium text-[#252B27]">Custom weight (grams)</label>
+            <div className="pt-3 border-t border-[#E4E4E7] space-y-2">
+              <label className="block text-xs font-medium text-[#252525]">Custom weight (grams)</label>
               <div className="flex gap-2">
                 <input
                   type="number"
@@ -3600,7 +3826,7 @@ export function CustomerPortal({
                   step={50}
                   value={customGrams}
                   onChange={(e) => setCustomGrams(e.target.value)}
-                  className="flex-1 h-9 px-3 text-sm font-mono border border-[#D8D3C2] rounded-lg"
+                  className="flex-1 h-9 px-3 text-sm font-mono border border-[#D4D4D8] rounded-lg"
                 />
                 <button
                   type="button"
@@ -3611,7 +3837,7 @@ export function CustomerPortal({
                     addProductToCart(weightProduct, qty, g >= 1000 ? `${qty}kg` : `${g}g`);
                     setWeightProduct(null);
                   }}
-                  className="h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-semibold"
+                  className="h-9 px-4 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-semibold"
                 >
                   Add {customGrams}g
                 </button>
@@ -3625,18 +3851,18 @@ export function CustomerPortal({
       {cartOpen && (
         <div className="fixed inset-0 z-50 flex justify-end no-print" role="dialog" aria-modal="true" aria-label="Shopping cart">
           <div
-            className="ds-fade-in fixed inset-0 bg-[#252B27]/50"
+            className="ds-fade-in fixed inset-0 bg-[#252525]/50"
             onClick={() => setCartOpen(false)}
           />
-          <div className="ds-drawer-slide relative z-10 w-full max-w-md bg-white h-full shadow-2xl border-l border-[#E6E2D3] flex flex-col">
-            <div className="h-14 px-5 border-b border-[#113B29] flex items-center justify-between shrink-0 bg-[#174D35] text-white">
+          <div className="ds-drawer-slide relative z-10 w-full max-w-md bg-white h-full shadow-2xl border-l border-[#E4E4E7] flex flex-col">
+            <div className="h-14 px-5 border-b border-[#991B1B] flex items-center justify-between shrink-0 bg-[#B91C1C] text-white">
               <h2 className="font-editorial text-base font-semibold">
                 Your Cart ({cart.length} {cart.length === 1 ? 'item' : 'items'})
               </h2>
               <button
                 type="button"
                 onClick={() => setCartOpen(false)}
-                className="p-1.5 rounded-lg text-[#F5EDD6] hover:text-white hover:bg-white/10"
+                className="p-1.5 rounded-lg text-[#FEF2F2] hover:text-white hover:bg-white/10"
                 aria-label="Close cart"
               >
                 <X className="w-4 h-4" />
@@ -3655,30 +3881,30 @@ export function CustomerPortal({
               <form onSubmit={handlePlaceOrder} className="flex-1 flex flex-col min-h-0">
                 <div className="flex-1 overflow-y-auto p-5 space-y-5">
                   {activeTotals.freeRemaining > 0 && deliveryType === 'delivery' && (
-                    <p className="text-xs text-[#174D35] bg-[#F5EDD6]/70 border border-[#D5A642]/45 rounded-lg px-3 py-2">
+                    <p className="text-xs text-[#B91C1C] bg-[#FEF2F2]/70 border border-[#D97706]/45 rounded-lg px-3 py-2">
                       Add <span className="font-mono font-semibold">{formatINR(activeTotals.freeRemaining)}</span> more for free home delivery.
                     </p>
                   )}
 
                   {/* Line Items */}
-                  <div className="divide-y divide-[#E6E2D3]/60">
+                  <div className="divide-y divide-[#E4E4E7]/60">
                     {cart.map((item) => {
                       const unitPrice = item.item_type === 'combo' ? item.retail_price : computeUnitPrice(item, item.quantity, user);
                       return (
                         <div key={item.key} className="py-3 flex items-start justify-between gap-3 text-xs">
                           <div className="min-w-0 flex-1">
-                            <p className="font-semibold text-[#252B27] truncate">{item.name}</p>
-                            <p className="text-[#5A635C] font-mono tabular-nums mt-0.5">
+                            <p className="font-semibold text-[#252525] truncate">{item.name}</p>
+                            <p className="text-[#71717A] font-mono tabular-nums mt-0.5">
                               {formatINR(unitPrice)} / {item.unit}
                               {item.weight_label ? ` · ${item.weight_label}` : ''}
                             </p>
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
-                            <div className="flex items-center border border-[#D8D3C2] rounded-lg h-7">
+                            <div className="flex items-center border border-[#D4D4D8] rounded-lg h-7">
                               <button
                                 type="button"
                                 onClick={() => updateCartQty(item.key, -1)}
-                                className="px-1.5 text-[#5A635C] hover:text-[#252B27]"
+                                className="px-1.5 text-[#71717A] hover:text-[#252525]"
                                 aria-label="Decrease"
                               >
                                 <Minus className="w-3 h-3" />
@@ -3687,19 +3913,19 @@ export function CustomerPortal({
                               <button
                                 type="button"
                                 onClick={() => updateCartQty(item.key, 1)}
-                                className="px-1.5 text-[#5A635C] hover:text-[#252B27]"
+                                className="px-1.5 text-[#71717A] hover:text-[#252525]"
                                 aria-label="Increase"
                               >
                                 <Plus className="w-3 h-3" />
                               </button>
                             </div>
-                            <span className="w-16 text-right font-mono font-semibold tabular-nums text-[#252B27]">
+                            <span className="w-16 text-right font-mono font-semibold tabular-nums text-[#252525]">
                               {formatINR(unitPrice * item.quantity)}
                             </span>
                             <button
                               type="button"
                               onClick={() => removeCartItem(item.key)}
-                              className="text-[#5A635C] hover:text-red-600"
+                              className="text-[#71717A] hover:text-red-600"
                               aria-label="Remove item"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -3713,15 +3939,15 @@ export function CustomerPortal({
                   {/* Promo Coupon Box & Authenticated Checkout Sections */}
                   {user && (
                     <>
-                  <div className="pt-3 border-t border-[#E6E2D3] space-y-2">
-                    <label className="block text-xs font-semibold text-[#252B27]">Coupon / Promo Code</label>
+                  <div className="pt-3 border-t border-[#E4E4E7] space-y-2">
+                    <label className="block text-xs font-semibold text-[#252525]">Coupon / Promo Code</label>
                     <div className="flex gap-2">
                       <input
                         type="text"
                         value={couponInput}
                         onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
                         placeholder="Enter code (e.g. DHANAM10)"
-                        className="flex-1 h-9 px-3 text-xs font-mono uppercase border border-[#D8D3C2] rounded-lg"
+                        className="flex-1 h-9 px-3 text-xs font-mono uppercase border border-[#D4D4D8] rounded-lg"
                       />
                       {appliedCouponCode ? (
                         <button
@@ -3731,7 +3957,7 @@ export function CustomerPortal({
                             setCouponInput('');
                             setPricingError('');
                           }}
-                          className="h-9 px-3 rounded-lg border border-[#D8D3C2] text-xs font-medium text-[#252B27] hover:bg-[#FAF8F0]"
+                          className="h-9 px-3 rounded-lg border border-[#D4D4D8] text-xs font-medium text-[#252525] hover:bg-[#F7F7F8]"
                         >
                           Remove
                         </button>
@@ -3739,7 +3965,7 @@ export function CustomerPortal({
                         <button
                           type="button"
                           onClick={() => void handleApplyCoupon()}
-                          className="h-9 px-3.5 rounded-lg bg-[#39865A] hover:bg-[#2E6E4A] text-white text-xs font-semibold"
+                          className="h-9 px-3.5 rounded-lg bg-[#16803C] hover:bg-[#14532D] text-white text-xs font-semibold"
                         >
                           Apply
                         </button>
@@ -3751,15 +3977,15 @@ export function CustomerPortal({
                       </p>
                     )}
                     {activeTotals.couponApplied && (
-                      <p className="text-[11px] text-[#174D35] font-medium">
+                      <p className="text-[11px] text-[#B91C1C] font-medium">
                         Applied <strong>{activeTotals.couponApplied.code}</strong>: {activeTotals.couponApplied.title}
                       </p>
                     )}
                   </div>
 
                   {/* Fulfilment & Address */}
-                  <div className="space-y-2.5 pt-3 border-t border-[#E6E2D3]">
-                    <p className="text-xs font-semibold text-[#252B27]">Fulfilment</p>
+                  <div className="space-y-2.5 pt-3 border-t border-[#E4E4E7]">
+                    <p className="text-xs font-semibold text-[#252525]">Fulfilment</p>
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
@@ -3767,8 +3993,8 @@ export function CustomerPortal({
                         onClick={() => setDeliveryType('delivery')}
                         className={`flex items-center justify-center gap-1.5 h-9 rounded-lg border text-xs font-medium disabled:opacity-40 ${
                           deliveryType === 'delivery'
-                            ? 'border-[#174D35] bg-[#174D35]/8 text-[#174D35]'
-                            : 'border-[#E6E2D3] text-[#5A635C]'
+                            ? 'border-[#B91C1C] bg-[#B91C1C]/8 text-[#B91C1C]'
+                            : 'border-[#E4E4E7] text-[#71717A]'
                         }`}
                       >
                         <Truck className="w-3.5 h-3.5" />
@@ -3779,8 +4005,8 @@ export function CustomerPortal({
                         onClick={() => setDeliveryType('pickup')}
                         className={`flex items-center justify-center gap-1.5 h-9 rounded-lg border text-xs font-medium ${
                           deliveryType === 'pickup'
-                            ? 'border-[#174D35] bg-[#174D35]/8 text-[#174D35]'
-                            : 'border-[#E6E2D3] text-[#5A635C]'
+                            ? 'border-[#B91C1C] bg-[#B91C1C]/8 text-[#B91C1C]'
+                            : 'border-[#E4E4E7] text-[#71717A]'
                         }`}
                       >
                         <Package className="w-3.5 h-3.5" />
@@ -3789,7 +4015,7 @@ export function CustomerPortal({
                     </div>
 
                     {activeTotals.minOrderGap > 0 && deliveryType === 'delivery' && (
-                      <p className="text-[11px] text-[#7A5915] bg-[#F5EDD6] border border-[#D5A642]/45 rounded-lg px-3 py-2">
+                      <p className="text-[11px] text-[#7A5915] bg-[#FEF2F2] border border-[#D97706]/45 rounded-lg px-3 py-2">
                         Minimum order for delivery is{' '}
                         <span className="font-mono font-semibold">{formatINR(activeTotals.minOrderAmount)}</span>. Add{' '}
                         <span className="font-mono font-semibold">{formatINR(activeTotals.minOrderGap)}</span> more or select Store Pickup.
@@ -3802,7 +4028,7 @@ export function CustomerPortal({
                           <select
                             value={deliveryTimeSlot}
                             onChange={(e) => setDeliveryTimeSlot(e.target.value)}
-                            className="w-full h-9 px-2.5 text-xs border border-[#D8D3C2] rounded-lg bg-white"
+                            className="w-full h-9 px-2.5 text-xs border border-[#D4D4D8] rounded-lg bg-white"
                           >
                             {settings.delivery_time_slots.map((slot) => (
                               <option key={slot} value={slot}>
@@ -3824,7 +4050,7 @@ export function CustomerPortal({
                                 setDeliveryLng(found.longitude);
                               }
                             }}
-                            className="w-full h-9 px-2.5 text-xs border border-[#D8D3C2] rounded-lg bg-white"
+                            className="w-full h-9 px-2.5 text-xs border border-[#D4D4D8] rounded-lg bg-white"
                           >
                             <option value="">Choose saved address...</option>
                             {addresses.map((a) => (
@@ -3836,12 +4062,12 @@ export function CustomerPortal({
                         )}
 
                         <div className="flex items-center justify-between gap-2">
-                          <label className="text-xs font-medium text-[#252B27]">Delivery Address *</label>
+                          <label className="text-xs font-medium text-[#252525]">Delivery Address *</label>
                           <div className="flex items-center gap-3">
                             <button
                               type="button"
                               onClick={() => setShowCheckoutMap((v) => !v)}
-                              className="text-[11px] font-medium text-[#5A635C] hover:text-[#174D35]"
+                              className="text-[11px] font-medium text-[#71717A] hover:text-[#B91C1C]"
                             >
                               {showCheckoutMap ? 'Hide Map' : 'Pin on Map'}
                             </button>
@@ -3852,7 +4078,7 @@ export function CustomerPortal({
                                 void handleCaptureLocation();
                               }}
                               disabled={locating}
-                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#174D35] hover:underline"
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#B91C1C] hover:underline"
                             >
                               <MapPin className="w-3 h-3" />
                               {locating ? 'Detecting GPS...' : deliveryLat ? 'GPS Active' : 'Detect GPS'}
@@ -3875,8 +4101,8 @@ export function CustomerPortal({
                         />
 
                         {detectedAddressPreview && (
-                          <div className="p-2.5 rounded-lg bg-[#FAF8F0] border border-[#E6E2D3] text-[11px] space-y-1.5">
-                            <p className="text-[#174D35] leading-snug">
+                          <div className="p-2.5 rounded-lg bg-[#F7F7F8] border border-[#E4E4E7] text-[11px] space-y-1.5">
+                            <p className="text-[#B91C1C] leading-snug">
                               <strong>Detected Address:</strong> {detectedAddressPreview.address}
                             </p>
                             <div className="flex items-center gap-2">
@@ -3886,14 +4112,14 @@ export function CustomerPortal({
                                   setSelectedAddress(detectedAddressPreview.address);
                                   setDetectedAddressPreview(null);
                                 }}
-                                className="h-6 px-2.5 rounded bg-[#174D35] text-white font-medium"
+                                className="h-6 px-2.5 rounded bg-[#B91C1C] text-white font-medium"
                               >
                                 Use Detected Address
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setDetectedAddressPreview(null)}
-                                className="text-[#5A635C] hover:underline"
+                                className="text-[#71717A] hover:underline"
                               >
                                 Keep Typed Text
                               </button>
@@ -3908,14 +4134,14 @@ export function CustomerPortal({
                             value={selectedAddress}
                             onChange={(e) => setSelectedAddress(e.target.value)}
                             placeholder="Door no., street, landmark..."
-                            className="col-span-2 px-3 py-2 text-xs border border-[#D8D3C2] rounded-lg resize-none"
+                            className="col-span-2 px-3 py-2 text-xs border border-[#D4D4D8] rounded-lg resize-none"
                           />
                           <input
                             type="text"
                             value={deliveryPincode}
                             onChange={(e) => setDeliveryPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                             placeholder="Pincode"
-                            className="h-full px-3 text-xs font-mono border border-[#D8D3C2] rounded-lg"
+                            className="h-full px-3 text-xs font-mono border border-[#D4D4D8] rounded-lg"
                           />
                         </div>
 
@@ -3934,8 +4160,8 @@ export function CustomerPortal({
                   </div>
 
                   {/* Payment Method */}
-                  <div className="space-y-2.5 pt-3 border-t border-[#E6E2D3]">
-                    <p className="text-xs font-semibold text-[#252B27]">Payment Method</p>
+                  <div className="space-y-2.5 pt-3 border-t border-[#E4E4E7]">
+                    <p className="text-xs font-semibold text-[#252525]">Payment Method</p>
                     <div className="grid grid-cols-3 gap-1.5">
                       {[
                         {
@@ -3962,8 +4188,8 @@ export function CustomerPortal({
                             onClick={() => setPaymentMethod(m.id)}
                             className={`h-9 px-2 rounded-lg border text-[11px] font-medium transition-colors ${
                               paymentMethod === m.id
-                                ? 'border-[#174D35] bg-[#174D35]/8 text-[#174D35]'
-                                : 'border-[#E6E2D3] text-[#5A635C]'
+                                ? 'border-[#B91C1C] bg-[#B91C1C]/8 text-[#B91C1C]'
+                                : 'border-[#E4E4E7] text-[#71717A]'
                             }`}
                           >
                             {m.label}
@@ -3972,13 +4198,13 @@ export function CustomerPortal({
                     </div>
 
                     {paymentMethod === 'paytm_upi' && (
-                      <div className="rounded-xl border border-[#E6E2D3] bg-[#FAF8F0] p-3 space-y-3 text-center">
-                        <div className="flex items-center justify-between gap-2 text-left bg-white border border-[#E6E2D3] rounded-lg px-2.5 py-2">
+                      <div className="rounded-xl border border-[#E4E4E7] bg-[#F7F7F8] p-3 space-y-3 text-center">
+                        <div className="flex items-center justify-between gap-2 text-left bg-white border border-[#E4E4E7] rounded-lg px-2.5 py-2">
                           <div>
-                            <p className="text-[11px] font-bold text-[#252B27]">
+                            <p className="text-[11px] font-bold text-[#252525]">
                               {settings?.paytm_merchant_name || 'KAMALESH P'}
                             </p>
-                            <p className="text-[11px] font-mono text-[#5A635C]">
+                            <p className="text-[11px] font-mono text-[#71717A]">
                               {settings?.paytm_upi_id || 'paytm.s38mno4@pty'}
                             </p>
                           </div>
@@ -3988,7 +4214,7 @@ export function CustomerPortal({
                               navigator.clipboard?.writeText(settings?.paytm_upi_id || 'paytm.s38mno4@pty').catch(() => {});
                               notify('UPI ID copied.', 'success');
                             }}
-                            className="inline-flex items-center gap-1 h-7 px-2 rounded border border-[#E6E2D3] text-[11px] text-[#252B27] hover:bg-[#FAF8F0]"
+                            className="inline-flex items-center gap-1 h-7 px-2 rounded border border-[#E4E4E7] text-[11px] text-[#252525] hover:bg-[#F7F7F8]"
                           >
                             <Copy className="w-3 h-3" />
                             Copy
@@ -4004,7 +4230,7 @@ export function CustomerPortal({
 
                         {upiUri && (
                           <details className="text-left">
-                            <summary className="text-[11px] font-medium text-[#174D35] cursor-pointer">
+                            <summary className="text-[11px] font-medium text-[#B91C1C] cursor-pointer">
                               Or scan exact-amount QR ({formatINR(activeTotals.total)})
                             </summary>
                             <div className="pt-2 flex justify-center">
@@ -4018,7 +4244,7 @@ export function CustomerPortal({
                           value={paymentRef}
                           onChange={(e) => setPaymentRef(e.target.value)}
                           placeholder="Enter 12-digit UPI UTR / Reference Number"
-                          className="w-full h-9 px-3 text-xs font-mono border border-[#D8D3C2] rounded-lg bg-white"
+                          className="w-full h-9 px-3 text-xs font-mono border border-[#D4D4D8] rounded-lg bg-white"
                         />
                       </div>
                     )}
@@ -4028,7 +4254,7 @@ export function CustomerPortal({
                       value={orderNotes}
                       onChange={(e) => setOrderNotes(e.target.value)}
                       placeholder="Delivery or packing notes (optional)"
-                      className="w-full h-9 px-3 text-xs border border-[#D8D3C2] rounded-lg"
+                      className="w-full h-9 px-3 text-xs border border-[#D4D4D8] rounded-lg"
                     />
                   </div>
                     </>
@@ -4036,37 +4262,37 @@ export function CustomerPortal({
                 </div>
 
                 {/* Sticky Totals & Place Order CTA */}
-                <div className="p-5 border-t border-[#E6E2D3] bg-[#FAF8F0] space-y-3 shrink-0">
+                <div className="p-5 border-t border-[#E4E4E7] bg-[#F7F7F8] space-y-3 shrink-0">
                   <div className="space-y-1 text-xs">
-                    <div className="flex justify-between text-[#5A635C]">
+                    <div className="flex justify-between text-[#71717A]">
                       <span>Subtotal</span>
                       <span className="font-mono tabular-nums">{formatINR(activeTotals.subtotal)}</span>
                     </div>
                     {activeTotals.itemDiscount > 0 && (
-                      <div className="flex justify-between text-[#39865A] font-medium">
+                      <div className="flex justify-between text-[#16803C] font-medium">
                         <span>Product &amp; Offer Savings</span>
                         <span className="font-mono tabular-nums">-{formatINR(activeTotals.itemDiscount)}</span>
                       </div>
                     )}
                     {activeTotals.billDiscount > 0 && (
-                      <div className="flex justify-between text-[#174D35] font-medium">
+                      <div className="flex justify-between text-[#B91C1C] font-medium">
                         <span>Store Campaign Discount</span>
                         <span className="font-mono tabular-nums">-{formatINR(activeTotals.billDiscount)}</span>
                       </div>
                     )}
                     {activeTotals.couponDiscount > 0 && (
-                      <div className="flex justify-between text-[#174D35] font-semibold">
+                      <div className="flex justify-between text-[#B91C1C] font-semibold">
                         <span>Coupon ({activeTotals.couponApplied?.code || appliedCouponCode})</span>
                         <span className="font-mono tabular-nums">-{formatINR(activeTotals.couponDiscount)}</span>
                       </div>
                     )}
                     {activeTotals.taxAmount > 0 && (
-                      <div className="flex justify-between text-[#5A635C]">
+                      <div className="flex justify-between text-[#71717A]">
                         <span>Tax</span>
                         <span className="font-mono tabular-nums">{formatINR(activeTotals.taxAmount)}</span>
                       </div>
                     )}
-                    <div className="flex justify-between text-[#5A635C]">
+                    <div className="flex justify-between text-[#71717A]">
                       <span>
                         Delivery
                         {activeTotals.distanceKm !== null ? ` (${activeTotals.distanceKm} km)` : ''}
@@ -4075,7 +4301,7 @@ export function CustomerPortal({
                         {activeTotals.deliveryCharge > 0 ? formatINR(activeTotals.deliveryCharge) : 'Free'}
                       </span>
                     </div>
-                    <div className="flex justify-between text-sm font-bold text-[#252B27] pt-1.5 border-t border-[#E6E2D3]">
+                    <div className="flex justify-between text-sm font-bold text-[#252525] pt-1.5 border-t border-[#E4E4E7]">
                       <span>Total Payable {calculatingPrice ? '...' : ''}</span>
                       <span className="font-mono tabular-nums">{formatINR(activeTotals.total)}</span>
                     </div>
@@ -4090,7 +4316,7 @@ export function CustomerPortal({
                         Boolean(pricingError) ||
                         (deliveryType === 'delivery' && activeTotals.minOrderGap > 0)
                       }
-                      className="w-full h-10 rounded-lg bg-[#174D35] hover:bg-[#113B29] disabled:opacity-60 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
+                      className="w-full h-10 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] disabled:opacity-60 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
                     >
                       <CheckCircle2 className="w-4 h-4" />
                       {settings?.is_holiday
@@ -4101,7 +4327,7 @@ export function CustomerPortal({
                     </button>
                   ) : (
                     <div className="space-y-2.5">
-                      <p className="text-[11px] text-[#5A635C] text-center">
+                      <p className="text-[11px] text-[#71717A] text-center">
                         Your cart items are saved. Sign in or register to enter your delivery pin &amp; pay.
                       </p>
                       <button
@@ -4110,7 +4336,7 @@ export function CustomerPortal({
                           setCartOpen(false);
                           onRequestLogin?.();
                         }}
-                        className="w-full h-10 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
+                        className="w-full h-10 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
                       >
                         <User className="w-4 h-4" />
                         Sign In / Register to Checkout
@@ -4131,13 +4357,13 @@ export function CustomerPortal({
         title={utilityModalKind === 'money_transfer' ? 'Money Transfer Desk' : 'Mobile & DTH Recharge Desk'}
         size="sm"
       >
-        <div className="space-y-3 text-xs text-[#5A635C] leading-relaxed">
+        <div className="space-y-3 text-xs text-[#71717A] leading-relaxed">
           <p>
             {utilityModalKind === 'money_transfer'
               ? `Instant domestic money transfer services are available at ${storeName} (${settings?.address_line1 || 'A.Kurumbapalayam Bus Stop, Cheyur - 641655'}).`
               : `Prepaid mobile, Jio/Airtel/VI packs, and DTH recharges are processed instantly at our counter or via WhatsApp request.`}
           </p>
-          <div className="rounded-lg bg-[#FAF8F0] border border-[#E6E2D3] p-3 font-mono text-[11px] text-[#252B27]">
+          <div className="rounded-lg bg-[#F7F7F8] border border-[#E4E4E7] p-3 font-mono text-[11px] text-[#252525]">
             Store Helpline / WhatsApp: {whatsappNumber}
           </div>
           <a
@@ -4149,7 +4375,7 @@ export function CustomerPortal({
             )}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full inline-flex items-center justify-center gap-1.5 h-9 rounded-lg bg-[#39865A] hover:bg-[#2E6E4A] text-white font-semibold transition-colors"
+            className="w-full inline-flex items-center justify-center gap-1.5 h-9 rounded-lg bg-[#16803C] hover:bg-[#14532D] text-white font-semibold transition-colors"
           >
             <MessageCircle className="w-3.5 h-3.5" />
             Enquire via WhatsApp
@@ -4168,17 +4394,17 @@ export function CustomerPortal({
       >
         {utrModalOrder && (
           <form onSubmit={handleSubmitOrderUtr} className="space-y-4 text-xs">
-            <div className="flex items-center justify-between rounded-xl bg-[#FAF8F0] border border-[#E6E2D3] px-3.5 py-2.5">
+            <div className="flex items-center justify-between rounded-xl bg-[#F7F7F8] border border-[#E4E4E7] px-3.5 py-2.5">
               <div>
-                <p className="text-[11px] text-[#5A635C]">Order Payable Amount</p>
-                <p className="text-xl font-bold font-mono tabular-nums text-[#174D35]">
+                <p className="text-[11px] text-[#71717A]">Order Payable Amount</p>
+                <p className="text-xl font-bold font-mono tabular-nums text-[#B91C1C]">
                   {formatINR(utrModalOrder.total_amount)}
                 </p>
               </div>
               <div className="text-right">
-                <p className="font-bold text-[#252B27]">{settings?.paytm_merchant_name || 'KAMALESH P'}</p>
+                <p className="font-bold text-[#252525]">{settings?.paytm_merchant_name || 'KAMALESH P'}</p>
                 <div className="flex items-center justify-end gap-1 mt-0.5">
-                  <code className="font-mono text-[11px] text-[#5A635C]">
+                  <code className="font-mono text-[11px] text-[#71717A]">
                     {settings?.paytm_upi_id || 'paytm.s38mno4@pty'}
                   </code>
                   <button
@@ -4187,7 +4413,7 @@ export function CustomerPortal({
                       navigator.clipboard?.writeText(settings?.paytm_upi_id || 'paytm.s38mno4@pty').catch(() => {});
                       notify('UPI ID copied.', 'success');
                     }}
-                    className="p-1 text-[#5A635C] hover:text-[#174D35]"
+                    className="p-1 text-[#71717A] hover:text-[#B91C1C]"
                     title="Copy UPI ID"
                   >
                     <Copy className="w-3 h-3" />
@@ -4206,7 +4432,7 @@ export function CustomerPortal({
             </div>
 
             <div>
-              <label className="block font-medium text-[#252B27] mb-1">
+              <label className="block font-medium text-[#252525] mb-1">
                 UPI Transaction Reference / UTR Number *
               </label>
               <input
@@ -4215,22 +4441,22 @@ export function CustomerPortal({
                 value={utrInput}
                 onChange={(e) => setUtrInput(e.target.value)}
                 placeholder="e.g., 432198765432"
-                className="w-full h-9 px-3 font-mono border border-[#D8D3C2] rounded-lg"
+                className="w-full h-9 px-3 font-mono border border-[#D4D4D8] rounded-lg"
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-[#E6E2D3]">
+            <div className="flex justify-end gap-2 pt-2 border-t border-[#E4E4E7]">
               <button
                 type="button"
                 onClick={() => setUtrModalOrder(null)}
-                className="h-9 px-3.5 rounded-lg border border-[#E6E2D3] font-medium"
+                className="h-9 px-3.5 rounded-lg border border-[#E4E4E7] font-medium"
               >
                 Close
               </button>
               <button
                 type="submit"
                 disabled={submittingUtr}
-                className="h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white font-semibold"
+                className="h-9 px-4 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] text-white font-semibold"
               >
                 {submittingUtr ? 'Submitting...' : 'Submit UTR for Verification'}
               </button>

@@ -320,15 +320,15 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
   return (
     <div className="space-y-5">
       {/* Control Centre Top Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white border border-[#E6E2D3] rounded-xl p-4 shadow-xs">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white border border-[#E4E4E7] rounded-xl p-4 shadow-xs">
         <div>
-          <h1 className="font-editorial text-2xl font-bold text-[#252B27] tracking-tight">
+          <h1 className="font-editorial text-2xl font-bold text-[#252525] tracking-tight">
             Admin Control Centre
           </h1>
-          <p className="text-xs text-[#5A635C] mt-0.5">
+          <p className="text-xs text-[#71717A] mt-0.5">
             Complete store, product, pricing, print rates, discount, delivery, payment, staff RBAC, appearance &amp; printer configuration
             {settings.settings_updated_at ? (
-              <span className="ml-2 text-[#5A635C]/80">
+              <span className="ml-2 text-[#71717A]/80">
                 · Last saved {formatDateTimeIST(settings.settings_updated_at)} by {settings.settings_updated_by || 'Admin'}
               </span>
             ) : null}
@@ -338,7 +338,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
           <button
             type="button"
             onClick={() => setConfirmResetOpen(true)}
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#E6E2D3] bg-white hover:bg-[#FAF8F0] text-xs font-medium text-[#252B27]"
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F7F7F8] text-xs font-medium text-[#252525]"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Reset to Defaults
@@ -348,7 +348,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
               type="button"
               disabled={saving}
               onClick={() => handleSaveSettings()}
-              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] disabled:opacity-60 text-white text-xs font-semibold"
+              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] disabled:opacity-60 text-white text-xs font-semibold"
             >
               <Save className="w-3.5 h-3.5" />
               {saving ? 'Saving...' : 'Save Changes'}
@@ -358,7 +358,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
       </div>
 
       {/* Section Navigation */}
-      <div className="flex items-center gap-1 p-1 bg-[#EFECE0] rounded-xl overflow-x-auto">
+      <div className="flex items-center gap-1 p-1 bg-[#F4F4F5] rounded-xl overflow-x-auto">
         {TAB_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = tab === item.key;
@@ -368,7 +368,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
               type="button"
               onClick={() => setTab(item.key)}
               className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg whitespace-nowrap transition-colors ${
-                active ? 'bg-white text-[#174D35] shadow-sm font-semibold' : 'text-[#5A635C] hover:text-[#252B27]'
+                active ? 'bg-white text-[#B91C1C] shadow-sm font-semibold' : 'text-[#71717A] hover:text-[#252525]'
               }`}
             >
               <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -380,13 +380,13 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
 
       {/* A. BUSINESS SETTINGS */}
       {tab === 'business' && (
-        <form onSubmit={handleSaveSettings} className="bg-white border border-[#E6E2D3] rounded-xl p-6 space-y-6 max-w-4xl text-xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E6E2D3]">
+        <form onSubmit={handleSaveSettings} className="bg-white border border-[#E4E4E7] rounded-xl p-6 space-y-6 max-w-4xl text-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E4E4E7]">
             <div className="flex items-center gap-3">
               {form.store_logo_url ? (
-                <img src={resolveApiUrl(form.store_logo_url)} alt="Store Logo" className="w-14 h-14 rounded-xl object-cover border border-[#E6E2D3]" />
+                <img src={resolveApiUrl(form.store_logo_url)} alt="Store Logo" className="w-14 h-14 rounded-xl object-cover border border-[#E4E4E7]" />
               ) : (
-                <div className="w-14 h-14 rounded-xl bg-[#F5EDD6] border border-[#D5A642]/50 flex items-center justify-center text-[#174D35] font-bold">
+                <div className="w-14 h-14 rounded-xl bg-[#FEF2F2] border border-[#D97706]/50 flex items-center justify-center text-[#B91C1C] font-bold">
                   LOGO
                 </div>
               )}
@@ -492,7 +492,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
               type="checkbox"
               checked={Boolean(form.business_hours_confirmed)}
               onChange={(e) => setForm({ ...form, business_hours_confirmed: e.target.checked })}
-              className="rounded accent-[#174D35]"
+              className="rounded accent-[#B91C1C]"
             />
             Store opening &amp; closing hours confirmed — show hours on public login page
           </label>
@@ -517,7 +517,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-200">
             <div className="flex items-center gap-2 pt-4">
-              <input type="checkbox" checked={form.tax_enabled} onChange={(e) => setForm({ ...form, tax_enabled: e.target.checked })} className="rounded accent-[#174D35]" />
+              <input type="checkbox" checked={form.tax_enabled} onChange={(e) => setForm({ ...form, tax_enabled: e.target.checked })} className="rounded accent-[#B91C1C]" />
               <span className="font-medium text-slate-700">Enable GST / Tax on Invoices</span>
             </div>
             <div>
@@ -536,13 +536,13 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
           </div>
 
           {/* WhatsApp Business & Templates */}
-          <div className="rounded-xl border border-[#D5A642]/50 bg-[#F5EDD6]/40 p-4 space-y-4">
+          <div className="rounded-xl border border-[#D97706]/50 bg-[#FEF2F2]/40 p-4 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <MessageCircle className="w-4 h-4 text-[#174D35]" />
+                <MessageCircle className="w-4 h-4 text-[#B91C1C]" />
                 <div>
-                  <h3 className="text-sm font-semibold text-[#252B27]">WhatsApp Business Settings &amp; Templates</h3>
-                  <p className="text-[11px] text-[#5A635C]">
+                  <h3 className="text-sm font-semibold text-[#252525]">WhatsApp Business Settings &amp; Templates</h3>
+                  <p className="text-[11px] text-[#71717A]">
                     Click-to-Chat (wa.me) links work out of the box. Cloud API test verifies live Meta WhatsApp credentials if configured.
                   </p>
                 </div>
@@ -551,7 +551,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                 type="button"
                 disabled={waTestState.testing}
                 onClick={handleTestWhatsApp}
-                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#174D35]/40 bg-white hover:bg-[#FAF8F0] text-[#174D35] font-semibold"
+                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#B91C1C]/40 bg-white hover:bg-[#F7F7F8] text-[#B91C1C] font-semibold"
               >
                 <MessageCircle className="w-3.5 h-3.5" />
                 {waTestState.testing ? 'Testing...' : 'Test WhatsApp Cloud API'}
@@ -595,7 +595,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                     type="checkbox"
                     checked={form.whatsapp_enabled !== false}
                     onChange={(e) => setForm({ ...form, whatsapp_enabled: e.target.checked })}
-                    className="rounded accent-[#174D35]"
+                    className="rounded accent-[#B91C1C]"
                   />
                   Enable WhatsApp Business &amp; Storefront Support
                 </label>
@@ -605,7 +605,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                       type="checkbox"
                       checked={Boolean(form.whatsapp_notify_order)}
                       onChange={(e) => setForm({ ...form, whatsapp_notify_order: e.target.checked })}
-                      className="rounded accent-[#174D35]"
+                      className="rounded accent-[#B91C1C]"
                     />
                     Order receipts
                   </label>
@@ -614,7 +614,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                       type="checkbox"
                       checked={Boolean(form.whatsapp_notify_status)}
                       onChange={(e) => setForm({ ...form, whatsapp_notify_status: e.target.checked })}
-                      className="rounded accent-[#174D35]"
+                      className="rounded accent-[#B91C1C]"
                     />
                     Status updates
                   </label>
@@ -622,7 +622,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#D5A642]/30">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#D97706]/30">
               {(
                 [
                   ['order_placed', 'Order Placed Template'],
@@ -733,7 +733,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                 type="checkbox"
                 checked={form.default_product_visible}
                 onChange={(e) => setForm({ ...form, default_product_visible: e.target.checked })}
-                className="rounded accent-[#174D35]"
+                className="rounded accent-[#B91C1C]"
               />
               New products visible to customers by default
             </label>
@@ -742,7 +742,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                 type="checkbox"
                 checked={form.default_product_available}
                 onChange={(e) => setForm({ ...form, default_product_available: e.target.checked })}
-                className="rounded accent-[#174D35]"
+                className="rounded accent-[#B91C1C]"
               />
               New products marked available for online orders by default
             </label>
@@ -781,7 +781,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                           print_pricing: { ...form.print_pricing, [field]: e.target.checked },
                         })
                       }
-                      className="rounded accent-[#174D35]"
+                      className="rounded accent-[#B91C1C]"
                     />
                     {label}
                   </label>
@@ -1166,7 +1166,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                             next[idx] = { ...svc, enabled: e.target.checked };
                             setForm({ ...form, print_pricing: { ...form.print_pricing, custom_services: next } });
                           }}
-                          className="rounded accent-[#174D35]"
+                          className="rounded accent-[#B91C1C]"
                         />
                         <button
                           type="button"
@@ -1215,7 +1215,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                 <button
                   type="button"
                   onClick={handleAddCustomPrint}
-                  className="col-span-2 inline-flex items-center justify-center gap-1 h-8 rounded bg-[#174D35] hover:bg-[#113B29] text-white font-medium"
+                  className="col-span-2 inline-flex items-center justify-center gap-1 h-8 rounded bg-[#B91C1C] hover:bg-[#991B1B] text-white font-medium"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Add
@@ -1241,7 +1241,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                             );
                             setForm({ ...form, print_pricing: { ...form.print_pricing, paper_sizes: next } });
                           }}
-                          className="rounded accent-[#174D35]"
+                          className="rounded accent-[#B91C1C]"
                         />
                         Enabled
                       </label>
@@ -1301,7 +1301,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                         utility_pricing: { ...form.utility_pricing, water_supply_enabled: e.target.checked },
                       })
                     }
-                    className="rounded accent-[#174D35]"
+                    className="rounded accent-[#B91C1C]"
                   />
                   Service Enabled
                 </label>
@@ -1320,7 +1320,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                   <input value={form.water_can_barcode} onChange={(e) => setForm({ ...form, water_can_barcode: e.target.value })} className="w-full h-9 px-3 font-mono rounded-lg border border-slate-300" />
                 </div>
                 <label className="flex items-center gap-2 pt-5 cursor-pointer">
-                  <input type="checkbox" checked={form.water_can_deposit_enabled} onChange={(e) => setForm({ ...form, water_can_deposit_enabled: e.target.checked })} className="rounded accent-[#174D35]" />
+                  <input type="checkbox" checked={form.water_can_deposit_enabled} onChange={(e) => setForm({ ...form, water_can_deposit_enabled: e.target.checked })} className="rounded accent-[#B91C1C]" />
                   Require Can Deposit
                 </label>
               </div>
@@ -1387,7 +1387,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                         utility_pricing: { ...form.utility_pricing, money_transfer_enabled: e.target.checked },
                       })
                     }
-                    className="rounded accent-[#174D35]"
+                    className="rounded accent-[#B91C1C]"
                   />
                   Money Transfer Enabled
                 </label>
@@ -1401,7 +1401,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                         utility_pricing: { ...form.utility_pricing, mobile_recharge_enabled: e.target.checked },
                       })
                     }
-                    className="rounded accent-[#174D35]"
+                    className="rounded accent-[#B91C1C]"
                   />
                   Mobile Recharge Enabled
                 </label>
@@ -1445,7 +1445,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                 onChange={(e) =>
                   setForm({ ...form, discounts: { ...form.discounts, combo_discounts_enabled: e.target.checked } })
                 }
-                className="rounded accent-[#174D35]"
+                className="rounded accent-[#B91C1C]"
               />
               Enable Combo Bundle Offers
             </label>
@@ -1460,7 +1460,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                   onChange={(e) =>
                     setForm({ ...form, discounts: { ...form.discounts, global_discount_enabled: e.target.checked } })
                   }
-                  className="rounded accent-[#174D35]"
+                  className="rounded accent-[#B91C1C]"
                 />
                 Global Storewide Discount
               </label>
@@ -1586,7 +1586,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
               type="checkbox"
               checked={form.delivery_enabled}
               onChange={(e) => setForm({ ...form, delivery_enabled: e.target.checked })}
-              className="rounded accent-[#174D35]"
+              className="rounded accent-[#B91C1C]"
             />
             Enable Local Home Delivery for Customers
           </label>
@@ -1612,8 +1612,8 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
 
           <div className="pt-4 border-t border-slate-200 space-y-3">
             <div className="flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-[#174D35]" />
-              <h3 className="font-semibold text-[#252B27]">Store GPS Origin &amp; Distance-Based Delivery Fee</h3>
+              <MapPin className="w-4 h-4 text-[#B91C1C]" />
+              <h3 className="font-semibold text-[#252525]">Store GPS Origin &amp; Distance-Based Delivery Fee</h3>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
               <div>
@@ -1696,7 +1696,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                   ];
                   setForm({ ...form, area_delivery_charges: next });
                 }}
-                className="inline-flex items-center gap-1 h-8 px-3 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white font-medium"
+                className="inline-flex items-center gap-1 h-8 px-3 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] text-white font-medium"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add Area Rule
@@ -1763,7 +1763,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                           next[idx] = { ...rule, enabled: e.target.checked };
                           setForm({ ...form, area_delivery_charges: next });
                         }}
-                        className="rounded accent-[#174D35]"
+                        className="rounded accent-[#B91C1C]"
                       />
                       <button
                         type="button"
@@ -1835,7 +1835,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                 type="checkbox"
                 checked={form.payment_cash_enabled}
                 onChange={(e) => togglePaymentMethod('payment_cash_enabled', e.target.checked)}
-                className="mt-0.5 rounded accent-[#174D35]"
+                className="mt-0.5 rounded accent-[#B91C1C]"
               />
               <div>
                 <p className="font-semibold text-slate-900">Cash / COD</p>
@@ -1848,7 +1848,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                 type="checkbox"
                 checked={form.payment_paytm_enabled}
                 onChange={(e) => togglePaymentMethod('payment_paytm_enabled', e.target.checked)}
-                className="mt-0.5 rounded accent-[#174D35]"
+                className="mt-0.5 rounded accent-[#B91C1C]"
               />
               <div>
                 <p className="font-semibold text-slate-900">Paytm / UPI QR</p>
@@ -1861,7 +1861,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                 type="checkbox"
                 checked={form.payment_razorpay_enabled}
                 onChange={(e) => togglePaymentMethod('payment_razorpay_enabled', e.target.checked)}
-                className="mt-0.5 rounded accent-[#174D35]"
+                className="mt-0.5 rounded accent-[#B91C1C]"
               />
               <div>
                 <p className="font-semibold text-slate-900">Razorpay Gateway</p>
@@ -1918,7 +1918,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                 type="checkbox"
                 checked={form.payment_verification_required_for_upi}
                 onChange={(e) => setForm({ ...form, payment_verification_required_for_upi: e.target.checked })}
-                className="rounded accent-[#174D35]"
+                className="rounded accent-[#B91C1C]"
               />
               Require manual UTR/Soundbox verification for UPI payments
             </label>
@@ -1927,7 +1927,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                 type="checkbox"
                 checked={form.paytm_soundbox_enabled}
                 onChange={(e) => setForm({ ...form, paytm_soundbox_enabled: e.target.checked })}
-                className="rounded accent-[#174D35]"
+                className="rounded accent-[#B91C1C]"
               />
               Paytm Soundbox Enabled
             </label>
@@ -1936,7 +1936,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                 type="checkbox"
                 checked={form.refunds_enabled}
                 onChange={(e) => setForm({ ...form, refunds_enabled: e.target.checked })}
-                className="rounded accent-[#174D35]"
+                className="rounded accent-[#B91C1C]"
               />
               Allow Admin Payment Refunds
             </label>
@@ -1958,8 +1958,8 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
           {/* Change Own Password */}
           <form onSubmit={handleChangeSelfPassword} className="bg-white border border-slate-200 rounded-xl p-5 max-w-2xl space-y-3 text-xs">
             <div className="flex items-center gap-2">
-              <KeyRound className="w-4 h-4 text-[#174D35]" />
-              <h3 className="text-sm font-semibold text-[#252B27]">Change My Account Password</h3>
+              <KeyRound className="w-4 h-4 text-[#B91C1C]" />
+              <h3 className="text-sm font-semibold text-[#252525]">Change My Account Password</h3>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <input
@@ -1992,7 +1992,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
             <button
               type="submit"
               disabled={changingSelfPw}
-              className="h-8 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white font-medium"
+              className="h-8 px-4 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] text-white font-medium"
             >
               {changingSelfPw ? 'Updating...' : 'Update My Password'}
             </button>
@@ -2013,7 +2013,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                   notification_prefs: { ...form.notification_prefs, master_enabled: e.target.checked },
                 })
               }
-              className="rounded accent-[#174D35]"
+              className="rounded accent-[#B91C1C]"
             />
             Enable Store Notification Alerts
           </label>
@@ -2038,7 +2038,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                       notification_prefs: { ...form.notification_prefs, [k]: e.target.checked },
                     })
                   }
-                  className="rounded accent-[#174D35]"
+                  className="rounded accent-[#B91C1C]"
                 />
                 <span className="font-medium text-slate-800">{lbl}</span>
               </label>
@@ -2051,7 +2051,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                 type="checkbox"
                 checked={form.voice_notifications_enabled}
                 onChange={(e) => setForm({ ...form, voice_notifications_enabled: e.target.checked })}
-                className="rounded accent-[#174D35]"
+                className="rounded accent-[#B91C1C]"
               />
               Enable Spoken Voice Announcements
             </label>
@@ -2070,16 +2070,16 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
       {/* I. APPEARANCE SETTINGS */}
       {tab === 'appearance' && (
         <form onSubmit={handleSaveSettings} className="bg-white border border-slate-200 rounded-xl p-6 space-y-6 max-w-4xl text-xs">
-          <div className="rounded-lg border border-[#D5A642]/50 bg-[#F5EDD6]/50 p-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="rounded-lg border border-[#D97706]/50 bg-[#FEF2F2]/50 p-3.5 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="font-semibold text-[#252B27]">Brand Palette Presets</p>
-              <p className="text-[11px] text-[#5A635C]">One-click Forest Green, Botanical Gold &amp; Emerald retail combinations</p>
+              <p className="font-semibold text-[#252525]">Brand Palette Presets</p>
+              <p className="text-[11px] text-[#71717A]">One-click Forest Green, Botanical Gold &amp; Emerald retail combinations</p>
             </div>
             <div className="flex flex-wrap gap-2">
               {[
-                { label: 'Dhanam Signature', primary: '#174D35', secondary: '#39865A' },
-                { label: 'Botanical Gold', primary: '#174D35', secondary: '#D5A642' },
-                { label: 'Emerald Heritage', primary: '#252B27', secondary: '#39865A' },
+                { label: 'Dhanam Signature', primary: '#B91C1C', secondary: '#16803C' },
+                { label: 'Botanical Gold', primary: '#B91C1C', secondary: '#D97706' },
+                { label: 'Emerald Heritage', primary: '#252525', secondary: '#16803C' },
               ].map((preset) => (
                 <button
                   key={preset.label}
@@ -2273,7 +2273,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                       appearance: { ...form.appearance, promo_banner_enabled: e.target.checked },
                     })
                   }
-                  className="rounded accent-[#174D35]"
+                  className="rounded accent-[#B91C1C]"
                 />
                 Show Customer Homepage Announcement / Offer Strip
               </label>
@@ -2304,7 +2304,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                           appearance: { ...form.appearance, intro_enabled: e.target.checked },
                         })
                       }
-                      className="rounded accent-[#174D35]"
+                      className="rounded accent-[#B91C1C]"
                     />
                     Play startup intro animation once per browser session
                   </label>
@@ -2318,7 +2318,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                           appearance: { ...form.appearance, intro_reduced_motion: e.target.checked },
                         })
                       }
-                      className="rounded accent-[#174D35]"
+                      className="rounded accent-[#B91C1C]"
                     />
                     Default to Reduced Motion mode (accessibility)
                   </label>
@@ -2653,7 +2653,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
                         },
                       })
                     }
-                    className="rounded accent-[#174D35]"
+                    className="rounded accent-[#B91C1C]"
                   />
                   {lbl}
                 </label>
@@ -2669,10 +2669,10 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
           <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <Database className="w-5 h-5 text-[#174D35]" />
+                <Database className="w-5 h-5 text-[#B91C1C]" />
                 <div>
-                  <h2 className="text-sm font-semibold text-[#252B27]">Database &amp; Full Backup</h2>
-                  <p className="text-xs text-[#5A635C]">
+                  <h2 className="text-sm font-semibold text-[#252525]">Database &amp; Full Backup</h2>
+                  <p className="text-xs text-[#71717A]">
                     {integrations?.database.engine || 'SQLite'} · Path: <code>{integrations?.database.path}</code>
                   </p>
                 </div>
@@ -2680,7 +2680,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
               <button
                 type="button"
                 onClick={handleDownloadBackup}
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium"
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-medium"
               >
                 <Download className="w-3.5 h-3.5" />
                 Export JSON Backup
@@ -2794,7 +2794,7 @@ export function SettingsPage({ settings, onSettingsUpdated, isAdmin = true }: Se
             type="button"
             disabled={saving}
             onClick={() => handleSaveSettings()}
-            className="inline-flex items-center gap-1.5 h-9 px-5 rounded-lg bg-[#174D35] hover:bg-[#113B29] disabled:opacity-60 text-white text-xs font-semibold shadow-sm"
+            className="inline-flex items-center gap-1.5 h-9 px-5 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] disabled:opacity-60 text-white text-xs font-semibold shadow-sm"
           >
             <Save className="w-3.5 h-3.5" />
             {saving ? 'Saving...' : 'Save Configuration'}

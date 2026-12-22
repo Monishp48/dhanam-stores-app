@@ -217,7 +217,7 @@ export function PrintDispatchModal({
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-3.5">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#174D35] text-white shrink-0">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#B91C1C] text-white shrink-0">
               <Printer className="h-4 w-4" />
             </div>
             <div className="min-w-0">
@@ -349,7 +349,7 @@ export function PrintDispatchModal({
                   type="checkbox"
                   checked={duplex}
                   onChange={(e) => setDuplex(e.target.checked)}
-                  className="rounded accent-[#174D35]"
+                  className="rounded accent-[#B91C1C]"
                 />
                 Double-sided
               </label>
@@ -360,7 +360,7 @@ export function PrintDispatchModal({
                 type="button"
                 disabled={busy}
                 onClick={handleOpenPrinterApp}
-                className="w-full inline-flex items-center justify-center gap-1.5 h-10 rounded-lg bg-[#174D35] hover:bg-[#113B29] disabled:opacity-50 text-white font-semibold"
+                className="w-full inline-flex items-center justify-center gap-1.5 h-10 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] disabled:opacity-50 text-white font-semibold"
               >
                 {busy ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Printer className="w-4 h-4" />}
                 Open Windows Printer App

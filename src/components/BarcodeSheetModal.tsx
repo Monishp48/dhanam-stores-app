@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react';
 import JsBarcode from 'jsbarcode';
-import { CheckCircle2, Download, Printer, QrCode, Search, X, AlertCircle, Send } from 'lucide-react';
+import { CheckCircle2, Download, Printer, QrCode, Search, X, AlertCircle, Send, Wand2 } from 'lucide-react';
 import type { BarcodeFormat, BarcodeLabelConfig, Product, StoreSettings } from '../types';
 import { apiFetch } from '../lib/api';
 import { BarcodeDisplay } from './BarcodeDisplay';
 import {
   detectBarcodeFormat,
   exportBarcodeSheetPdf,
+  generateBarcodeValue,
   isValidEan13,
   verifyBarcodePattern,
   type SheetLabelItem,
@@ -25,6 +26,7 @@ interface BarcodeSheetModalProps {
   products: Product[];
   initialProductIds?: number[];
   settings: StoreSettings;
+  onProductsUpdated?: () => Promise<void> | void;
   onNotify: (msg: string, tone?: 'success' | 'error') => void;
 }
 
@@ -34,6 +36,7 @@ export function BarcodeSheetModal({
   products,
   initialProductIds = [],
   settings,
+  onProductsUpdated,
   onNotify,
 }: BarcodeSheetModalProps) {
   const defaultCfg = settings.printer_config?.barcode_label || {
@@ -68,11 +71,52 @@ export function BarcodeSheetModal({
   });
   const [formatMap, setFormatMap] = useState<Record<number, BarcodeFormat>>({});
   const [queuing, setQueuing] = useState(false);
+  const [generatingId, setGeneratingId] = useState<number | 'all' | null>(null);
+
+  const missingBarcodeProducts = useMemo(
+    () => products.filter((p) => !(p.barcode || '').trim()),
+    [products]
+  );
 
   const printableProducts = useMemo(
     () => products.filter((p) => (p.barcode || p.product_code || '').trim().length > 0),
     [products]
   );
+
+  const handleGenerateOneBarcode = async (p: Product) => {
+    setGeneratingId(p.id);
+    try {
+      const fmt: BarcodeFormat = config.default_format || 'CODE128';
+      const val = generateBarcodeValue(fmt, settings.barcode_prefix || 'DHN');
+      await apiFetch(`/api/products/${p.id}`, {
+        method: 'PUT',
+        json: { barcode: val, barcode_format: fmt },
+      });
+      setCopiesMap((prev) => ({ ...prev, [p.id]: prev[p.id] || 6 }));
+      onNotify(`Generated ${val} for ${p.english_name} (6 labels selected).`, 'success');
+      await onProductsUpdated?.();
+    } catch (err: any) {
+      onNotify(err.message || 'Could not generate barcode.', 'error');
+    } finally {
+      setGeneratingId(null);
+    }
+  };
+
+  const handleGenerateAllMissing = async () => {
+    setGeneratingId('all');
+    try {
+      const res = await apiFetch<{ updated_count: number }>('/api/products/bulk-generate-barcodes', {
+        method: 'POST',
+        json: { format: config.default_format || 'CODE128' },
+      });
+      onNotify(`Generated barcodes for ${res.updated_count} product(s).`, 'success');
+      await onProductsUpdated?.();
+    } catch (err: any) {
+      onNotify(err.message || 'Could not bulk-generate barcodes.', 'error');
+    } finally {
+      setGeneratingId(null);
+    }
+  };
 
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -210,7 +254,7 @@ export function BarcodeSheetModal({
           const price = `${settings.currency_symbol || '₹'}${Number(lbl.product.selling_price || 0).toFixed(2)}`;
           return `<div style="width:${config.label_width_mm}mm;height:${config.label_height_mm}mm;border:1px dashed #cbd5e1;padding:1.5mm;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;box-sizing:border-box;overflow:hidden;page-break-inside:avoid;">
             <div style="width:100%;line-height:1.15;">
-              ${config.show_store_name ? `<div style="font-size:7px;font-weight:700;text-transform:uppercase;color:#174D35;">${settings.store_name.replace(/</g, '&lt;')}</div>` : ''}
+              ${config.show_store_name ? `<div style="font-size:7px;font-weight:700;text-transform:uppercase;color:#B91C1C;">${settings.store_name.replace(/</g, '&lt;')}</div>` : ''}
               ${config.show_product_name ? `<div style="font-size:8.5px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${lbl.product.english_name.replace(/</g, '&lt;')}</div>` : ''}
               ${config.show_tamil_name && lbl.product.tamil_name ? `<div style="font-size:7.5px;color:#475569;">${lbl.product.tamil_name.replace(/</g, '&lt;')}</div>` : ''}
             </div>
@@ -255,7 +299,7 @@ export function BarcodeSheetModal({
         {/* Modal Header (Hidden when printing) */}
         <div className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-3.5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#174D35] text-white">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#B91C1C] text-[#D97706]">
               <QrCode className="h-5 w-5" />
             </div>
             <div>
@@ -272,7 +316,7 @@ export function BarcodeSheetModal({
               type="button"
               disabled={queuing}
               onClick={handleQueuePrintJob}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#174D35]/40 bg-[#F5EDD6]/60 px-3 text-xs font-semibold text-[#174D35] hover:bg-[#F5EDD6] disabled:opacity-50"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#B91C1C]/30 bg-[#FEF2F2] px-3 text-xs font-semibold text-[#B91C1C] hover:bg-[#F5E8C6] disabled:opacity-50"
             >
               <Send className="h-3.5 w-3.5" />
               {queuing ? 'Queuing...' : 'Queue to Agent'}
@@ -288,7 +332,7 @@ export function BarcodeSheetModal({
             <button
               type="button"
               onClick={handlePrintA4}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#174D35] px-3.5 text-xs font-semibold text-white hover:bg-[#113B29]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#B91C1C] px-3.5 text-xs font-semibold text-white hover:bg-[#991B1B]"
             >
               <Printer className="h-4 w-4" />
               Print A4 Sheet
@@ -363,7 +407,7 @@ export function BarcodeSheetModal({
                       }
                       className={`h-7 rounded border px-2 text-[11px] font-medium transition-colors ${
                         active
-                          ? 'border-[#174D35] bg-[#F5EDD6]/70 text-[#174D35]'
+                          ? 'border-[#B91C1C] bg-[#FEF2F2]/70 text-[#B91C1C]'
                           : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
                       }`}
                     >
@@ -448,7 +492,7 @@ export function BarcodeSheetModal({
                     type="checkbox"
                     checked={config.show_store_name}
                     onChange={(e) => setConfig({ ...config, show_store_name: e.target.checked })}
-                    className="rounded accent-[#174D35]"
+                    className="rounded accent-[#B91C1C]"
                   />
                   Store Name
                 </label>
@@ -457,7 +501,7 @@ export function BarcodeSheetModal({
                     type="checkbox"
                     checked={config.show_product_name}
                     onChange={(e) => setConfig({ ...config, show_product_name: e.target.checked })}
-                    className="rounded accent-[#174D35]"
+                    className="rounded accent-[#B91C1C]"
                   />
                   Product Name
                 </label>
@@ -466,7 +510,7 @@ export function BarcodeSheetModal({
                     type="checkbox"
                     checked={config.show_tamil_name}
                     onChange={(e) => setConfig({ ...config, show_tamil_name: e.target.checked })}
-                    className="rounded accent-[#174D35]"
+                    className="rounded accent-[#B91C1C]"
                   />
                   Tamil Name
                 </label>
@@ -475,7 +519,7 @@ export function BarcodeSheetModal({
                     type="checkbox"
                     checked={config.show_price}
                     onChange={(e) => setConfig({ ...config, show_price: e.target.checked })}
-                    className="rounded accent-[#174D35]"
+                    className="rounded accent-[#B91C1C]"
                   />
                   Price (₹)
                 </label>
@@ -484,7 +528,7 @@ export function BarcodeSheetModal({
                     type="checkbox"
                     checked={config.show_product_id}
                     onChange={(e) => setConfig({ ...config, show_product_id: e.target.checked })}
-                    className="rounded accent-[#174D35]"
+                    className="rounded accent-[#B91C1C]"
                   />
                   Product ID
                 </label>
@@ -505,6 +549,39 @@ export function BarcodeSheetModal({
                   Clear All
                 </button>
               </div>
+
+              {missingBarcodeProducts.length > 0 && (
+                <div className="rounded-lg border border-[#D97706]/40 bg-[#FEF2F2] p-2.5 space-y-2">
+                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <span className="font-semibold text-[#252525]">
+                      {missingBarcodeProducts.length} product(s) without barcode
+                    </span>
+                    <button
+                      type="button"
+                      disabled={generatingId !== null}
+                      onClick={handleGenerateAllMissing}
+                      className="inline-flex items-center gap-1 h-6 px-2 rounded bg-[#B91C1C] text-white font-semibold disabled:opacity-50"
+                    >
+                      <Wand2 className="w-3 h-3" />
+                      {generatingId === 'all' ? 'Generating...' : 'Generate All'}
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap gap-1 max-h-20 overflow-y-auto">
+                    {missingBarcodeProducts.slice(0, 10).map((mp) => (
+                      <button
+                        key={mp.id}
+                        type="button"
+                        disabled={generatingId !== null}
+                        onClick={() => handleGenerateOneBarcode(mp)}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-[#D97706]/40 text-[10px] font-medium text-[#252525] hover:bg-[#F4F4F5]"
+                      >
+                        <Wand2 className="w-2.5 h-2.5 text-[#16803C]" />
+                        {mp.english_name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <div className="relative">
                 <Search className="absolute left-2.5 top-2 h-4 w-4 text-slate-400" />
@@ -592,7 +669,7 @@ export function BarcodeSheetModal({
                     >
                       <div className="w-full leading-tight">
                         {config.show_store_name && (
-                          <p className="truncate text-[8px] font-bold uppercase tracking-wider text-[#174D35]">
+                          <p className="truncate text-[8px] font-bold uppercase tracking-wider text-[#B91C1C]">
                             {settings.store_name}
                           </p>
                         )}

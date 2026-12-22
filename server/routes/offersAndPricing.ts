@@ -14,6 +14,7 @@ import {
   serializeCoupon,
   serializeStoreOffer,
 } from '../helpers.ts';
+import { attachVariantsToProducts } from './variants.ts';
 
 function slugifyOffer(title: string): string {
   const base = title
@@ -139,6 +140,7 @@ export function registerOffersAndPricingRoutes(app: Express): void {
       const {
         resolvedLines: _rl,
         requiredStockByProduct: _rs,
+        requiredStockByVariant: _rv,
         customerRow: _cr,
         effectivePricing: _ep,
         couponRecord: _rec,
@@ -159,9 +161,7 @@ export function registerOffersAndPricingRoutes(app: Express): void {
       .prepare('SELECT * FROM products WHERE is_active = 1 AND is_visible = 1 ORDER BY is_quick_item DESC, english_name ASC')
       .all() as any[];
 
-    const products = rawProducts.map(
-      ({ buying_price: _bp, supplier_id: _sid, supplier_name: _sn, ...pub }) => pub
-    );
+    const products = attachVariantsToProducts(rawProducts, true);
 
     const rawCombos = db
       .prepare('SELECT * FROM combos WHERE is_active = 1 ORDER BY id DESC')

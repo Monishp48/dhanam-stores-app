@@ -142,13 +142,22 @@ export const DELIVERY_PERMISSION_LABELS: Record<keyof DeliveryPermissions, strin
 };
 
 export const PRODUCT_CATEGORIES = [
-  'Grocery',
-  'Vegetables',
-  'Stationery',
-  'Water Supply',
-  'Household',
+  'Rice and Grains',
+  'Dals and Pulses',
+  'Cooking Oils',
+  'Masala and Spices',
+  'Snacks and Biscuits',
+  'Chocolates and Sweets',
+  'Beverages',
+  'Dairy Products',
+  'Household Cleaning',
   'Personal Care',
-  'Other Products',
+  'Soaps and Detergents',
+  'Vegetables',
+  'Fruits',
+  'Stationery',
+  'Water Cans',
+  'Other Grocery Products',
 ] as const;
 
 export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
@@ -199,6 +208,14 @@ export type PaymentStatus =
   | 'Refunded';
 
 export type PaymentMethod = 'cash' | 'paytm_upi' | 'razorpay' | 'credit' | 'split';
+
+export interface PaymentSplit {
+  method: 'cash' | 'paytm_upi' | 'razorpay' | 'credit';
+  amount: number;
+  net_amount?: number;
+  reference?: string;
+  status?: PaymentStatus;
+}
 
 export type PricingTier = 'retail' | 'wholesale' | 'special';
 
@@ -373,6 +390,28 @@ export interface PrintAgentStatus {
   seconds_since_seen: number | null;
 }
 
+export interface ProductVariant {
+  id: number;
+  product_id: number;
+  variant_code: string;
+  label: string;
+  unit: string;
+  size_value?: number | null;
+  sku: string;
+  barcode: string | null;
+  barcode_format?: BarcodeFormat;
+  mrp: number | null;
+  selling_price: number | null;
+  purchase_price: number | null;
+  wholesale_price: number | null;
+  stock_quantity: number;
+  low_stock_threshold: number;
+  is_default: number;
+  is_active: number;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface Product {
   id: number;
   product_code: string;
@@ -381,10 +420,13 @@ export interface Product {
   barcode: string | null;
   barcode_format?: BarcodeFormat;
   image_url: string;
+  back_image_url?: string;
   category: string;
   subcategory: string;
   brand?: string;
   product_size?: string;
+  description?: string;
+  base_product_group?: string;
   buying_price: number;
   selling_price: number;
   wholesale_price: number;
@@ -403,6 +445,10 @@ export interface Product {
   is_visible?: number;
   is_available?: number;
   is_active: number;
+  price_pending?: number;
+  image_verified?: number;
+  image_status?: string;
+  variants?: ProductVariant[];
   original_price?: number | null;
   offer_active?: number;
   offer_type?: ProductOfferType;
@@ -522,7 +568,10 @@ export interface OrderRecord {
   cost_total: number;
   paid_amount: number;
   credit_amount: number;
+  change_returned?: number;
   payment_method: PaymentMethod;
+  payment_splits_json?: string;
+  payment_splits?: PaymentSplit[];
   payment_status: PaymentStatus;
   payment_reference: string;
   order_status: OrderStatus;
@@ -539,6 +588,44 @@ export interface OrderRecord {
   created_at: string;
   updated_at: string;
   items?: OrderItem[];
+}
+
+export interface ProductHistoryResponse {
+  product: Product;
+  variants: Product[];
+  sales: Array<{
+    order_id: number;
+    invoice_number: string;
+    channel: string;
+    customer_name: string;
+    quantity: number;
+    unit_price: number;
+    line_total: number;
+    payment_status: string;
+    order_status: string;
+    created_at: string;
+  }>;
+  purchases: Array<{
+    id: number;
+    supplier_name: string;
+    invoice_ref: string;
+    quantity: number;
+    buying_price: number;
+    line_total: number;
+    status: string;
+    created_at: string;
+  }>;
+  adjustments: Array<{
+    id: number;
+    delta: number;
+    previous_qty: number;
+    new_qty: number;
+    reason: string;
+    reference_type: string;
+    reference_id: string;
+    performed_by: string;
+    created_at: string;
+  }>;
 }
 
 export type VerificationLineStatus =
@@ -658,8 +745,12 @@ export interface PosCartItem {
   key: string;
   item_type: 'product' | 'combo';
   product_id?: number;
+  variant_id?: number | null;
+  variant_label?: string;
+  barcode_scanned?: string;
   combo_id?: number;
   category?: string;
+  image_url?: string;
   name: string;
   tamil_name: string;
   unit: string;
@@ -1047,7 +1138,7 @@ export interface StoreSettings {
 
   // Section J: Printer Settings
   printer_model: string;
-  default_invoice_layout: 'a4' | 'compact';
+  default_invoice_layout: 'a4' | 'compact' | 'a5' | 'thermal_80mm' | 'thermal_58mm';
   printer_config: PrinterConfig;
 
   // Meta

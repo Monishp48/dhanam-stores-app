@@ -49,17 +49,17 @@ class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryStat
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#FAF8F0] flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-white border border-[#E6E2D3] rounded-2xl p-6 text-center space-y-3 shadow-sm">
-            <div className="w-10 h-10 rounded-lg bg-red-50 text-red-600 flex items-center justify-center mx-auto">
+        <div className="min-h-screen bg-[#F7F7F8] flex items-center justify-center p-6">
+          <div className="max-w-md w-full bg-white border border-[#E4E4E7] rounded-3xl p-6 text-center space-y-3 shadow-sm">
+            <div className="w-11 h-11 rounded-full bg-red-50 text-[#B91C1C] flex items-center justify-center mx-auto">
               <AlertCircle className="w-5 h-5" />
             </div>
-            <h1 className="font-display text-base font-bold text-[#252B27]">Something went wrong</h1>
-            <p className="text-xs text-[#5A635C] leading-relaxed">{this.state.message}</p>
+            <h1 className="font-display text-base font-bold text-[#252525]">Something went wrong</h1>
+            <p className="text-xs text-[#71717A] leading-relaxed">{this.state.message}</p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-medium transition-colors"
+              className="inline-flex items-center gap-1.5 h-9 px-5 rounded-full bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-semibold transition-colors"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               Reload Application
@@ -110,6 +110,9 @@ function parseAppRoute(pathname: string): ParsedRoute {
 }
 
 function getDefaultNav(user: AuthUser): NavKey {
+  if (user.role === 'admin' || user.permissions.pos) {
+    return 'pos';
+  }
   const firstAllowed = SIDEBAR_ITEMS.find((item) => item.visible(user));
   return firstAllowed ? firstAllowed.key : 'dashboard';
 }
@@ -139,7 +142,7 @@ function AppContent() {
     } catch {
       // Ignore storage access restrictions
     }
-    return 'dashboard';
+    return 'pos';
   });
   const [introDone, setIntroDone] = useState(false);
   const [publicSettingsLoaded, setPublicSettingsLoaded] = useState(false);
@@ -350,10 +353,10 @@ function AppContent() {
 
   if (!sessionChecked) {
     content = (
-      <div className="min-h-screen bg-[#FAF8F0] flex items-center justify-center p-6">
+      <div className="min-h-screen bg-[#F7F7F8] flex items-center justify-center p-6">
         <div className="flex flex-col items-center gap-3 text-center">
-          <div className="w-8 h-8 rounded-full border-2 border-[#174D35] border-t-transparent animate-spin" />
-          <p className="text-xs font-medium text-[#5A635C]">Loading Dhanam Stores...</p>
+          <div className="w-8 h-8 rounded-full border-2 border-[#B91C1C] border-t-transparent animate-spin" />
+          <p className="text-xs font-medium text-[#71717A]">Loading Dhanam Stores...</p>
         </div>
       </div>
     );
@@ -379,14 +382,14 @@ function AppContent() {
     );
   } else if (parsedRoute.isDashboard && parsedRoute.portal !== user.role) {
     content = (
-      <div className="min-h-screen bg-[#FAF8F0] flex items-center justify-center p-6">
-        <div className="max-w-md w-full bg-white border border-[#E6E2D3] rounded-2xl p-6 text-center space-y-4 shadow-sm">
-          <div className="w-12 h-12 rounded-xl bg-[#174D35] text-[#D5A642] flex items-center justify-center mx-auto">
+      <div className="min-h-screen bg-[#F7F7F8] flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-white border border-[#E4E4E7] rounded-3xl p-6 text-center space-y-4 shadow-sm">
+          <div className="w-12 h-12 rounded-full bg-[#B91C1C] text-white flex items-center justify-center mx-auto">
             <ShieldAlert className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="font-display text-lg font-bold text-[#252B27]">Unauthorized Portal Access</h1>
-            <p className="text-xs text-[#5A635C] mt-1.5 leading-relaxed">
+            <h1 className="font-display text-lg font-bold text-[#252525]">Unauthorized Portal Access</h1>
+            <p className="text-xs text-[#71717A] mt-1.5 leading-relaxed">
               You are currently signed in as a <strong className="capitalize">{user.role}</strong> account and cannot
               access the <strong className="capitalize">{parsedRoute.portal}</strong> dashboard.
             </p>
@@ -395,14 +398,14 @@ function AppContent() {
             <button
               type="button"
               onClick={() => navigateToPath(`/${user.role}/dashboard`, true)}
-              className="h-9 px-4 rounded-lg bg-[#174D35] hover:bg-[#113B29] text-white text-xs font-semibold transition-colors"
+              className="h-9 px-5 rounded-full bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-semibold transition-colors"
             >
               Go to My Dashboard
             </button>
             <button
               type="button"
               onClick={handleLogout}
-              className="h-9 px-4 rounded-lg border border-[#E6E2D3] text-xs font-medium text-[#252B27] hover:bg-[#FAF8F0] transition-colors"
+              className="h-9 px-5 rounded-full border border-[#E4E4E7] text-xs font-medium text-[#252525] hover:bg-[#F7F7F8] transition-colors"
             >
               Sign Out
             </button>
@@ -450,6 +453,7 @@ function AppContent() {
           return (
             <PosBilling
               settings={settings}
+              cashierName={user.full_name}
               canBarcode={canBarcode}
               canCreateBills={canCreateBills}
               canApplyDiscounts={canApplyDiscounts}
@@ -560,7 +564,7 @@ function AppContent() {
             settings ? (
               <SettingsPage settings={settings} onSettingsUpdated={setSettings} isAdmin={isAdmin} />
             ) : (
-              <div className="bg-white border border-[#E6E2D3] rounded-xl p-8 text-center text-xs text-[#5A635C]">
+              <div className="bg-white border border-[#E4E4E7] rounded-2xl p-8 text-center text-xs text-[#71717A]">
                 Loading store settings...
               </div>
             )
