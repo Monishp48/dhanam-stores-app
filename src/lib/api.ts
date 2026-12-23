@@ -10,8 +10,7 @@ function getEffectiveApiBaseUrl(): string {
   if (
     host === 'localhost' ||
     host === '127.0.0.1' ||
-    host.endsWith('.run.app') ||
-    host.endsWith('.vercel.app')
+    host.endsWith('.run.app')
   ) {
     return '';
   }
