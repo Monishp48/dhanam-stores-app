@@ -48,6 +48,7 @@ import {
   buildUpiUri,
   formatINR,
   formatNumberIN,
+  isMissingEndpointError,
   parseVoiceProductQuery,
   type ParsedVoiceCommand,
 } from '../lib/api';
@@ -921,6 +922,13 @@ export function PosBilling({
       notify(`New bill ${res.bill_number} started — Ready to Scan.`, 'success');
       focusBarcodeSoon();
     } catch (err: any) {
+      if (isMissingEndpointError(err)) {
+        setScanStatus('ready');
+        setViewMode('full_bill');
+        notify('New bill started — Ready to Scan.', 'success');
+        focusBarcodeSoon();
+        return;
+      }
       notify(err.message || 'Could not reserve a new bill number.', 'error');
     } finally {
       setStartingNewBill(false);
@@ -963,7 +971,12 @@ export function PosBilling({
       focusBarcodeSoon();
     } catch (err: any) {
       playBarcodeErrorSound();
-      notify(err.message || 'Could not assign barcode.', 'error');
+      notify(
+        isMissingEndpointError(err)
+          ? 'Variant barcode assignment is not yet available on the live server. Edit the main product barcode in Products.'
+          : err.message || 'Could not assign barcode.',
+        'error'
+      );
       setAssignBarcodeModal((m) => (m ? { ...m, saving: false } : m));
     }
   };

@@ -74,6 +74,7 @@ import {
   formatDateTimeIST,
   formatINR,
   formatNumberIN,
+  isMissingEndpointError,
   resolveApiUrl,
 } from '../lib/api';
 import { getCategoryVisualAsset, STORE_ASSETS } from '../lib/assets';
@@ -375,19 +376,29 @@ export function CustomerPortal({
     setLoadingCatalog(true);
     try {
       if (!user) {
-        const pubRes = await apiFetch<{
-          products: Product[];
-          combos: Combo[];
-          offers: StoreOffer[];
-          coupons: Coupon[];
-          best_seller_ids: number[];
-        }>('/api/storefront/public');
-        setProducts(pubRes.products || []);
-        setCombos((pubRes.combos || []).filter((c) => c.is_active));
-        setStoreOffers(pubRes.offers || []);
-        setAvailableCoupons(pubRes.coupons || []);
-        setBestSellerIds(pubRes.best_seller_ids || []);
-        setFrequentIds([]);
+        try {
+          const pubRes = await apiFetch<{
+            products: Product[];
+            combos: Combo[];
+            offers: StoreOffer[];
+            coupons: Coupon[];
+            best_seller_ids: number[];
+          }>('/api/storefront/public');
+          setProducts(pubRes.products || []);
+          setCombos((pubRes.combos || []).filter((c) => c.is_active));
+          setStoreOffers(pubRes.offers || []);
+          setAvailableCoupons(pubRes.coupons || []);
+          setBestSellerIds(pubRes.best_seller_ids || []);
+          setFrequentIds([]);
+        } catch (err: any) {
+          if (!isMissingEndpointError(err)) throw err;
+          setProducts([]);
+          setCombos([]);
+          setStoreOffers([]);
+          setAvailableCoupons([]);
+          setBestSellerIds([]);
+          setFrequentIds([]);
+        }
       } else {
         const [pRes, cRes, wRes, offRes] = await Promise.all([
           apiFetch<{ products: Product[] }>('/api/products?active=true'),

@@ -13,7 +13,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import type { BarcodeFormat, Product, ProductVariant, StoreSettings } from '../types';
-import { apiFetch, formatINR } from '../lib/api';
+import { apiFetch, formatINR, isMissingEndpointError } from '../lib/api';
 import { detectBarcodeFormat, generateBarcodeValue } from '../lib/barcode';
 import { Modal, SafeImage, useToast } from './UiPrimitives';
 import { BarcodeScannerModal } from './BarcodeScannerModal';
@@ -121,6 +121,14 @@ export function VariantManagerModal({
         setAssignVariantId(null);
       }
     } catch (err: any) {
+      if (isMissingEndpointError(err)) {
+        const list = ((product?.variants || []) as ProductVariant[]).filter((v) => v.is_active !== 0);
+        setVariants(list);
+        const nextDrafts: Record<number, VariantDraft> = {};
+        for (const v of list) nextDrafts[v.id] = toDraft(v);
+        setDrafts(nextDrafts);
+        return;
+      }
       notify(err.message || 'Could not load variants.', 'error');
     } finally {
       setLoading(false);
@@ -192,7 +200,12 @@ export function VariantManagerModal({
       await loadVariants(product.id);
       await onSaved();
     } catch (err: any) {
-      notify(err.message || 'Could not save variant.', 'error');
+      notify(
+        isMissingEndpointError(err)
+          ? 'Variant editing is not yet available on the live server. Edit the main product directly.'
+          : err.message || 'Could not save variant.',
+        'error'
+      );
     } finally {
       setSavingId(null);
     }
@@ -231,8 +244,11 @@ export function VariantManagerModal({
         setAssignVariantId(null);
       }
     } catch (err: any) {
-      setBarcodeError(err.message || 'Could not assign barcode.');
-      notify(err.message || 'Barcode assignment failed.', 'error');
+      const msg = isMissingEndpointError(err)
+        ? 'Variant barcode assignment is not yet available on the live server. Edit the main product barcode directly.'
+        : err.message || 'Could not assign barcode.';
+      setBarcodeError(msg);
+      notify(msg, 'error');
       barcodeInputRef.current?.select();
     } finally {
       setAssigning(false);
@@ -288,7 +304,12 @@ export function VariantManagerModal({
       await loadVariants(product.id);
       await onSaved();
     } catch (err: any) {
-      notify(err.message || 'Could not add variant.', 'error');
+      notify(
+        isMissingEndpointError(err)
+          ? 'Adding pack variants is not yet available on the live server.'
+          : err.message || 'Could not add variant.',
+        'error'
+      );
     } finally {
       setAdding(false);
     }
@@ -306,7 +327,12 @@ export function VariantManagerModal({
       await loadVariants(product.id);
       await onSaved();
     } catch (err: any) {
-      notify(err.message || 'Could not deactivate variant.', 'error');
+      notify(
+        isMissingEndpointError(err)
+          ? 'Variant removal is not yet available on the live server.'
+          : err.message || 'Could not deactivate variant.',
+        'error'
+      );
     } finally {
       setDeactivatingId(null);
     }

@@ -39,7 +39,7 @@ import {
   type StoreSettings,
   type SupplierRecord,
 } from '../types';
-import { apiFetch, exportToExcel, formatDateTimeIST, formatINR, formatNumberIN } from '../lib/api';
+import { apiFetch, exportToExcel, formatDateTimeIST, formatINR, formatNumberIN, isMissingEndpointError } from '../lib/api';
 import { detectBarcodeFormat, generateBarcodeValue, verifyBarcodePattern } from '../lib/barcode';
 import { getCategoryVisualAsset } from '../lib/assets';
 import { lookupProductByBarcode } from '../lib/barcodeLookup';
@@ -454,6 +454,66 @@ export function ProductsPage({
       const res = await apiFetch<ProductHistoryResponse>(`/api/products/${p.id}/history`);
       setHistoryData(res);
     } catch (err: any) {
+      if (isMissingEndpointError(err)) {
+        try {
+          const [adjRes, ordRes, supRes] = await Promise.all([
+            apiFetch<{ adjustments: any[] }>('/api/stock-adjustments').catch(() => ({ adjustments: [] })),
+            apiFetch<{ orders: any[] }>('/api/orders').catch(() => ({ orders: [] })),
+            apiFetch<{ purchases: any[] }>('/api/suppliers').catch(() => ({ purchases: [] })),
+          ]);
+          const adjustments = (adjRes.adjustments || []).filter((a: any) => Number(a.product_id) === Number(p.id));
+          const sales: any[] = [];
+          for (const o of ordRes.orders || []) {
+            const items = Array.isArray(o.items) ? o.items : [];
+            for (const it of items) {
+              if (Number(it.product_id) === Number(p.id)) {
+                sales.push({
+                  order_id: o.id,
+                  invoice_number: o.invoice_number,
+                  channel: o.channel,
+                  customer_name: o.customer_name,
+                  quantity: Number(it.quantity || 0),
+                  unit_price: Number(it.unit_price || 0),
+                  line_total: Number(it.line_total || 0),
+                  payment_status: o.payment_status,
+                  order_status: o.order_status,
+                  created_at: o.created_at,
+                });
+              }
+            }
+          }
+          const purchases: any[] = [];
+          for (const pur of supRes.purchases || []) {
+            try {
+              const items = typeof pur.items_json === 'string' ? JSON.parse(pur.items_json || '[]') : pur.items || [];
+              for (const it of items) {
+                if (Number(it.product_id) === Number(p.id)) {
+                  purchases.push({
+                    id: pur.id,
+                    supplier_name: pur.supplier_name,
+                    invoice_ref: pur.invoice_ref || '',
+                    quantity: Number(it.quantity || 0),
+                    buying_price: Number(it.buying_price || 0),
+                    line_total: Number(it.quantity || 0) * Number(it.buying_price || 0),
+                    status: pur.status,
+                    created_at: pur.created_at,
+                  });
+                }
+              }
+            } catch {
+              // ignore malformed purchase JSON
+            }
+          }
+          const groupKey = String(p.base_product_group || '').trim();
+          const variants = groupKey
+            ? products.filter((x) => x.id !== p.id && x.is_active !== 0 && String(x.base_product_group || '').trim() === groupKey)
+            : [];
+          setHistoryData({ product: p, variants, sales, purchases, adjustments });
+          return;
+        } catch {
+          // fall through to notify below
+        }
+      }
       notify(err.message || 'Could not load product history.', 'error');
     } finally {
       setHistoryLoading(false);
@@ -464,10 +524,23 @@ export function ProductsPage({
     const nextActive = p.is_active === 0;
     setTogglingStatusId(p.id);
     try {
-      await apiFetch(`/api/products/${p.id}/status`, {
-        method: 'PATCH',
-        json: { is_active: nextActive },
-      });
+      try {
+        await apiFetch(`/api/products/${p.id}/status`, {
+          method: 'PATCH',
+          json: { is_active: nextActive },
+        });
+      } catch (err: any) {
+        if (!isMissingEndpointError(err)) throw err;
+        if (!nextActive) {
+          // Live Hostinger API exposes DELETE /api/products/:id as a soft-deactivate (preserves history)
+          await apiFetch(`/api/products/${p.id}`, { method: 'DELETE' });
+        } else {
+          await apiFetch(`/api/products/${p.id}`, {
+            method: 'PUT',
+            json: { is_active: true },
+          });
+        }
+      }
       notify(
         nextActive
           ? `Reactivated "${p.english_name}".`

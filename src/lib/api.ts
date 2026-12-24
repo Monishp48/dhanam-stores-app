@@ -65,6 +65,12 @@ export class ApiError extends Error {
   }
 }
 
+export function isMissingEndpointError(err: unknown): boolean {
+  const status = Number((err as any)?.status || 0);
+  const msg = String((err as any)?.message || '');
+  return status === 404 && /endpoint not found|route not found|cannot (get|post|put|patch|delete)/i.test(msg);
+}
+
 export function normalizeFriendlyError(raw: unknown, status?: number): string {
   const msg = typeof raw === 'string' ? raw.trim() : raw instanceof Error ? raw.message : '';
   if (!msg) {
