@@ -3,6 +3,7 @@
   "appId": "1:833834732346:web:68b6ad4386f88be8fa1e03",
   "apiKey": "AIzaSyDEDBNyVRi1LXtt_93pf6IG67HZaIIZixA",
   "authDomain": "lateral-cable-3lcf1.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-dhanamstores-1f072a8c-dca7-488a-b98e-2cae4ce4078d",
   "storageBucket": "lateral-cable-3lcf1.firebasestorage.app",
   "messagingSenderId": "833834732346",
   "measurementId": "",

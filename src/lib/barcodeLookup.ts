@@ -18,8 +18,37 @@ export function normalizeScannedBarcode(raw: string): string {
 
 /**
  * Shared barcode lookup used across POS Billing, Products, Inventory, and Water Supply.
- * Queries /api/barcode/lookup/:code (searches product_variants.barcode first, then products.barcode/product_code).
+ * Queries /api/products/barcode/:code (supported on both the Node server and live Hostinger PHP API),
+ * searching variants first then parent product barcode/product_code.
  */
+function findInLocalProducts(code: string, localProducts?: Product[]): BarcodeLookupResult | null {
+  if (!localProducts || !localProducts.length) return null;
+  const target = code.toLowerCase();
+  for (const p of localProducts) {
+    const vMatch = (p.variants || []).find(
+      (v) =>
+        v.is_active !== 0 &&
+        ((v.barcode && v.barcode.toLowerCase() === target) ||
+          v.variant_code.toLowerCase() === target)
+    );
+    if (vMatch) return { found: true, code, product: p, variant: vMatch };
+  }
+  const local = localProducts.find(
+    (p) =>
+      (p.barcode && p.barcode.toLowerCase() === target) ||
+      p.product_code.toLowerCase() === target
+  );
+  if (local) {
+    return {
+      found: true,
+      code,
+      product: local,
+      variant: local.variants?.[0] || null,
+    };
+  }
+  return null;
+}
+
 export async function lookupProductByBarcode(
   rawCode: string,
   localProducts?: Product[]
@@ -35,12 +64,14 @@ export async function lookupProductByBarcode(
   }
 
   try {
-    const res = await apiFetch<{ found: boolean; product?: Product; variant?: ProductVariant | null }>(
-      `/api/barcode/lookup/${encodeURIComponent(code)}`
+    const res = await apiFetch<{ found?: boolean; product?: Product; variant?: ProductVariant | null }>(
+      `/api/products/barcode/${encodeURIComponent(code)}`
     );
-    if (res.found && res.product) {
+    if (res && res.product) {
       return { found: true, code, product: res.product, variant: res.variant || null };
     }
+    const localHit = findInLocalProducts(code, localProducts);
+    if (localHit) return localHit;
     return {
       found: false,
       code,
@@ -49,20 +80,15 @@ export async function lookupProductByBarcode(
     };
   } catch (err: any) {
     const msg = String(err?.message || '');
-    if (localProducts && msg.toLowerCase().includes('network')) {
-      for (const p of localProducts) {
-        const vMatch = (p.variants || []).find(
-          (v) => v.is_active !== 0 && ((v.barcode && v.barcode.toLowerCase() === code.toLowerCase()) || v.variant_code.toLowerCase() === code.toLowerCase())
-        );
-        if (vMatch) return { found: true, code, product: p, variant: vMatch };
-      }
-      const local = localProducts.find(
-        (p) => (p.barcode && p.barcode.toLowerCase() === code.toLowerCase()) || p.product_code.toLowerCase() === code.toLowerCase()
-      );
-      if (local) {
-        return { found: true, code, product: local, variant: null };
-      }
+    const status = Number(err?.status || 0);
+    const isEndpointMissing = status === 404 && /endpoint not found|route not found|cannot get/i.test(msg);
+    const isNetworkError = status === 0 || /network|unable to reach|failed to fetch/i.test(msg);
+
+    if (isEndpointMissing || isNetworkError) {
+      const localHit = findInLocalProducts(code, localProducts);
+      if (localHit) return localHit;
     }
+
     const reason = msg.toLowerCase().includes('inactive')
       ? 'inactive'
       : msg.toLowerCase().includes('invalid')
@@ -72,7 +98,9 @@ export async function lookupProductByBarcode(
       found: false,
       code,
       reason,
-      message: msg || `Unknown barcode "${code}".`,
+      message: isEndpointMissing
+        ? `No product or pack size matches barcode "${code}".`
+        : msg || `Unknown barcode "${code}".`,
     };
   }
 }

@@ -1,6 +1,8 @@
 import * as XLSX from 'xlsx';
 
-export const API_BASE_URL = String(import.meta.env.VITE_API_BASE_URL || '')
+export const LIVE_API_BASE_URL = 'https://dhanamstores.zuvwi.com';
+
+export const API_BASE_URL = String(import.meta.env.VITE_API_BASE_URL || LIVE_API_BASE_URL)
   .trim()
   .replace(/\/+$/, '');
 
